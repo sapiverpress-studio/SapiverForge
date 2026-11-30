@@ -1,0 +1,472 @@
+{
+  "searchEntryPoint": {
+    "renderedContent": "<style>\n.container {\n  align-items: center;\n  border-radius: 8px;\n  display: flex;\n  font-family: Google Sans, Roboto, sans-serif;\n  font-size: 14px;\n  line-height: 20px;\n  padding: 8px 12px;\n}\n.chip {\n  display: inline-block;\n  border: solid 1px;\n  border-radius: 16px;\n  min-width: 14px;\n  padding: 5px 16px;\n  text-align: center;\n  user-select: none;\n  margin: 0 8px;\n  -webkit-tap-highlight-color: transparent;\n}\n.carousel {\n  overflow: auto;\n  scrollbar-width: none;\n  white-space: nowrap;\n  margin-right: -12px;\n}\n.headline {\n  display: flex;\n  margin-right: 4px;\n}\n.gradient-container {\n  position: relative;\n}\n.gradient {\n  position: absolute;\n  transform: translate(3px, -9px);\n  height: 36px;\n  width: 9px;\n}\n@media (prefers-color-scheme: light) {\n  .container {\n    background-color: #fafafa;\n    box-shadow: 0 0 0 1px #0000000f;\n  }\n  .headline-label {\n    color: #1f1f1f;\n  }\n  .chip {\n    background-color: #ffffff;\n    border-color: #d2d2d2;\n    color: #5e5e5e;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #f2f2f2;\n  }\n  .chip:focus {\n    background-color: #f2f2f2;\n  }\n  .chip:active {\n    background-color: #d8d8d8;\n    border-color: #b6b6b6;\n  }\n  .logo-dark {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #fafafa 15%, #fafafa00 100%);\n  }\n}\n@media (prefers-color-scheme: dark) {\n  .container {\n    background-color: #1f1f1f;\n    box-shadow: 0 0 0 1px #ffffff26;\n  }\n  .headline-label {\n    color: #fff;\n  }\n  .chip {\n    background-color: #2c2c2c;\n    border-color: #3c4043;\n    color: #fff;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #353536;\n  }\n  .chip:focus {\n    background-color: #353536;\n  }\n  .chip:active {\n    background-color: #464849;\n    border-color: #53575b;\n  }\n  .logo-light {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #1f1f1f 15%, #1f1f1f00 100%);\n  }\n}\n</style>\n<div class=\"container\">\n  <div class=\"headline\">\n    <svg class=\"logo-light\" width=\"18\" height=\"18\" viewBox=\"9 9 35 35\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M42.8622 27.0064C42.8622 25.7839 42.7525 24.6084 42.5487 23.4799H26.3109V30.1568H35.5897C35.1821 32.3041 33.9596 34.1222 32.1258 35.3448V39.6864H37.7213C40.9814 36.677 42.8622 32.2571 42.8622 27.0064V27.0064Z\" fill=\"#4285F4\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 43.8555C30.9659 43.8555 34.8687 42.3195 37.7213 39.6863L32.1258 35.3447C30.5898 36.3792 28.6306 37.0061 26.3109 37.0061C21.8282 37.0061 18.0195 33.9811 16.6559 29.906H10.9194V34.3573C13.7563 39.9841 19.5712 43.8555 26.3109 43.8555V43.8555Z\" fill=\"#34A853\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M16.6559 29.8904C16.3111 28.8559 16.1074 27.7588 16.1074 26.6146C16.1074 25.4704 16.3111 24.3733 16.6559 23.3388V18.8875H10.9194C9.74388 21.2072 9.06992 23.8247 9.06992 26.6146C9.06992 29.4045 9.74388 32.022 10.9194 34.3417L15.3864 30.8621L16.6559 29.8904V29.8904Z\" fill=\"#FBBC05\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 16.2386C28.85 16.2386 31.107 17.1164 32.9095 18.8091L37.8466 13.8719C34.853 11.082 30.9659 9.3736 26.3109 9.3736C19.5712 9.3736 13.7563 13.245 10.9194 18.8875L16.6559 23.3388C18.0195 19.2636 21.8282 16.2386 26.3109 16.2386V16.2386Z\" fill=\"#EA4335\"/>\n    </svg>\n    <svg class=\"logo-dark\" width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" xmlns=\"http://www.w3.org/2000/svg\">\n      <circle cx=\"24\" cy=\"23\" fill=\"#FFF\" r=\"22\"/>\n      <path d=\"M33.76 34.26c2.75-2.56 4.49-6.37 4.49-11.26 0-.89-.08-1.84-.29-3H24.01v5.99h8.03c-.4 2.02-1.5 3.56-3.07 4.56v.75l3.91 2.97h.88z\" fill=\"#4285F4\"/>\n      <path d=\"M15.58 25.77A8.845 8.845 0 0 0 24 31.86c1.92 0 3.62-.46 4.97-1.31l4.79 3.71C31.14 36.7 27.65 38 24 38c-5.93 0-11.01-3.4-13.45-8.36l.17-1.01 4.06-2.85h.8z\" fill=\"#34A853\"/>\n      <path d=\"M15.59 20.21a8.864 8.864 0 0 0 0 5.58l-5.03 3.86c-.98-2-1.53-4.25-1.53-6.64 0-2.39.55-4.64 1.53-6.64l1-.22 3.81 2.98.22 1.08z\" fill=\"#FBBC05\"/>\n      <path d=\"M24 14.14c2.11 0 4.02.75 5.52 1.98l4.36-4.36C31.22 9.43 27.81 8 24 8c-5.93 0-11.01 3.4-13.45 8.36l5.03 3.85A8.86 8.86 0 0 1 24 14.14z\" fill=\"#EA4335\"/>\n    </svg>\n    <div class=\"gradient-container\"><div class=\"gradient\"></div></div>\n  </div>\n  <div class=\"carousel\">\n<a class=\"chip\" href=\"https://www.google.com/search?q=Match+Act+ASML+EU+Jamieson+Greer+Bloomberg+2026&client=app-vertex-grounding&safesearch=active\">Match Act ASML EU Jamieson Greer Bloomberg 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=Google+backtracks+AI+training+policy+search+history+TechCrunch+Sarah+Perez+2026&client=app-vertex-grounding&safesearch=active\">Google backtracks AI training policy search history TechCrunch Sarah Perez 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=Nvidia+compliance+chief+report+to+Jensen+Huang+Reuters+2026&client=app-vertex-grounding&safesearch=active\">Nvidia compliance chief report to Jensen Huang Reuters 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=Nvidia+AI+infrastructure+buildout+Israel+Crusoe+Nebius+2026&client=app-vertex-grounding&safesearch=active\">Nvidia AI infrastructure buildout Israel Crusoe Nebius 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=Nvidia+board+overhaul+Semafor+Rohan+Goswami+2026&client=app-vertex-grounding&safesearch=active\">Nvidia board overhaul Semafor Rohan Goswami 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=UltraMob+Apple+App+Store+404+Media+2026&client=app-vertex-grounding&safesearch=active\">UltraMob Apple App Store 404 Media 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=OpenRouter+spend+Google+Anthropic+Nov+29+2026&client=app-vertex-grounding&safesearch=active\">OpenRouter spend Google Anthropic Nov 29 2026</a>\n  </div>\n</div>"
+  },
+  "groundingChunks": [
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGm4dk71RfOc4bpiX1ZAVhlNHxPZ4_9NfdIVRvJ5GLq8IcXl2Hds_649umAIQs09ePZRRxcRWruNwbZmM6bYyDFl-IoZRqYwquGpmabhMkShBcfLhLy6LMeZndSJ3EXlqYLZ8nJWeCieliUdBmbEx7HCTtZsZZyT5HHE9JQfUwBxql3rCVS4LieDh1kwowmx5XVglO2_vcYB6RutGiaTlfiIw5bAkyhmHQ7A_Br_Ao=",
+        "title": "euronext.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHFne6X2rTwe4WK-zo42kV9Eqt617xqsbrR7zO72QshflIvgacq7Hh6pUDlVk64vbi9N9HAIi33nNc0CftyaaGH13LvLVgsfRqSyUDgOhKh7z0allJnQ6jWVH1Ime8JHl9R7ARgnStQqGrHvoK9C3hleyrWbUa67Qi6M5HqKsSttQpR003ixNsOBvtHDDuPD5aIQYQjJb3jxtinMU9YGGU5pw==",
+        "title": "engadget.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFf8qBGNSIh-VxXElM5_rPBWiUrWlg6eJKHodDcAzFy9Q4QlTqXSE6oiWmMMyHrrLomBOrCa_Qt84BFqqUdgGRWK875HKozj1exL-EPOZr-d9E-C8EJ_hk5hT9sTpVVMbKeyGalEvOb_G6n467mcutdiUowXYHMuc76uzDWkiiLXOYuWvNh6YXOFYlxIg==",
+        "title": "thenextweb.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF651VUZzW7o3Pin1jzbAu1t6Yk0OPYWCYQsvS_RCu4Z9e-vyqtIcwVaxJA_ho77SEMEkGEK5raHdIRp-1eW7JvR-OGVSL4fOYqEuAnvS8_XpeiQ4mX-gmttLrDwZ4S3t4=",
+        "title": "bdnews24.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH5Of7IC_OjNfbX3Kv1qOm5kbRsbTFHfIW7yxqJaAJbHUIwUvn7lxIdQeF36p4O9lOm-scXSA6MHRmSBVoThXqD0ulreQ5-HjrlDiQynVW-zPeosXQClnbstYTmMBWM9HMSqN_4PnDEQzITS30G4AwM8FoYfP5z26uUueoNQ5RGe893Qkjh8H1ze4gUAa4CHvepXZdxHroVt7NKSV5vhY-hQaX3kTOJL_9p",
+        "title": "gvwire.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEFyWK_VLQn2wNTGVQvUwNmPsA2WM4ZLYRiMtkTm0iGHjOo9uU6tJV2l7PN9ZpUYTl3-Nhdmf133c7wBQaEBXMAI88xm77Io2-wOMUictT9YgFJcsB7J8gSg5lgxgsaavcFn1BHRfMdhKkuhgVm5h47RsuHB9nEHSwPhvX1jNx58_5PrxDTI-PmFnusaA==",
+        "title": "apnews.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG75wl2LBUy1ykAOriFYGctht2ZhNFVnZRy8nK9jGBEz5Gjh4ZyEy7aBX0jJcuhCvFDV8Aijl_0po7a_YXxpkzqp5YZACuQppgaIXxDz__2YuvEwbAZKWroQ_5UJ1qioUGMjBfQb8CS4N6zQI0BdIx94Usdp6ttKmIrarKlfC8P1b6-0nfUOFtfB84QJVS8zASczgDmWFuy-oXOkleYEoRhVlQUiL2BLtryfzOp2swvo4xwmaIvVrAXEBYGdD62-fZ7ZHIF",
+        "title": "morningstar.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF3kYCKX1sAv-Yj6VnRHTQvuc2zCIaYECu5q547XMV5cDtzDfnkUB6FNQXHkToOrXTYyreu0VYsa4Gx4EM5cSwXRRTVRKnJsXBUCBjrosNcXGJettu2wigxdwYqrBHZvrwC_dOZXSgr1YwQdKYltVRaFA9hL_65ht3ns7Xf-u44gfpW4VhInnNvmleqqxWxTLBJi6OLOKVUhM8G4big9U8TSQIn2208",
+        "title": "wmbdradio.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEwL6FJ5ksjnLNBkGEE73Zq2AJtj7gV7YAFB1PiChMBNv_Z-Fk0LAfuNGhfSqTdO65BoAcXFRPucqBIJvLYd9xGrNPGe9lPzd11BG0kAs50_G5HzTszk2-KeasjydqVTHiNjkPDYCSNNpAFV754F1tkMiQ=",
+        "title": "jpost.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHM0vDifGl0k1Qo6SAnrh2U5f5OkSv9BSes6C6zJN1ZUcWKlxBVJMJ_ieZM9fsIBtKkkT1nLnD7ft-63PlTUAT8a9Ca167pprBx2-bQUInJMTGW0ijvZGFbPxK_m-w1B-J3QoNwyBYSg9VwA7MCnLmSM1f33NAJd4Qax1W7eAMPO128vABdC-ZJ3Hgb_ib70-4=",
+        "title": "theenergymag.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEKXqQNSeFZtzsmZU3dUoLVi9OBrdFUilZFgU4aGCDaFHNbJ-KkQTmP4rBuzrwpBLgYGs72n9NStW6K3z9njNMjT5ViGmokq9iCNkuSxsQxFZ0o8vnf3LjvKj6XdvsabbUrFjUEP-jLCG-wLdLV7UQgiSuZ1zGKNgjc3w55rHWFospX0bbrF5Rb3f3WWdM=",
+        "title": "techcrunch.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFlb4bBMOASWpqzzfZfRBV7OOny4HXAncUORB5fPHf1Vy-61EZWt1Rl1QK4WNVgV9WNGqIYesFKRYIHvCGSfmTm5zIbvSMGcYK3UYh0vsVvCCEnPRZHXjmug_k5P73OIOvh5DTtZksewzhNS-bIHvf_kKdDziWAOK3Gfr92k1QK5Xq1NDI1vtW3z_sxfSo=",
+        "title": "briefs.co"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFDliclxlg_B7Pk3oPzNV0NNivPHldYeiyAwtKDfW-j0yRVJwj5HPswghBHWCkDs4jVobMgXSorEoNSxAOtX3pdNvKIgnuiVMM38mHCL67b5kwSWh1b8G6XW1Pl95wO846ibqh6BBgV4CQDroAhDMVZRtJ9X6REcjmQ5Wq7eCsoLZavPxWbdnLStmHMVc8o1BmnS3TkrEmEZg9qVL8ZY3S6Mf_Ll63Ib1UVaRGZS2jMNM5hL81TWNgrRQNcc30lRMM=",
+        "title": "economictimes.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEne6o6l2Z6_LeXS9EVONT8xsYc-J9ckrCHyGd43qqCKAwIH1Y1ppFaw3sxuOF_kvZhYecryLLNYWB7pOYUVbe8ULaU_wEs3sdA-GXipQTnhqxBAfD8bCPO",
+        "title": "techmeme.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHYaS8YXNJGGGm8ZPJbI04A0oH1JFcrOmQlLiJrRjT7QrXiE-LHuff8Vz1Fr685w90PE_J-Laupr-C5AOMhuuA60zrdYtgVe4eqcApifIH_6Xu2gH17eKnO1vdOfuXUawQoYDGcfTyAG9-9dC2HwCx9ydfibkl93nZozb4D05U3s2Qkuj5UXrqJmIGR545H7DMyfpO8s8K6bJyVfcQdWUvqoRYmoh28WQjGOnzPqF0=",
+        "title": "techzine.eu"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGzzGk2IjSGNaeA_cfXxBDyvS6eZWSp8x_-u0gGZTY3NMpskRrMpvT8RhKnoig7oexawcNLyqZ414-oOdcJvyKR2aHl3uQi79eDRb7d5_pPO2zlIcrOSvRnG3XAJLYtiGdd9SAtVEAi9ZAJUds7vWyJjHqTjEDBmXx-f8XSllYpQsNc0c5FI4xSDQHclcNKTw==",
+        "title": "mlq.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEleqMSguDBhQYV2PLd3K0j96zv3F_6D3xLt-JqqAJ_HNRb_wM3YSmp85D7oMCZXI9TQTXgROW4nVPbdaUhF5inFHHW-iFPu2-KFBGOTQEKg33u7AqBBHUJAEF0GftRin7Ol-l8nGMQ0KJr1NHRb8BOxXdHpw4DbacMz9PdVc_gCIYiVi6jiYWNKKoQYJZTifPu5ljH7oiDejZ10mGpXE8=",
+        "title": "aiweekly.co"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFlX_d4mPYcHwYaCqpO0kGXsNYwAh1wR8S3hr77m-qdieTC712r3gWOojD5DdoJi-_zifbCNk9Csn06SftYTy5ExPuuZ98EErRWeKtaDt_kjHVwXJwlcKQ87DEgCgLk4_eyjTXCVFdpvLQJ8x5A-Nyj2kC__utj0kyDnkN3GKQvWYD4jys1YcR_itqkD2q3ICw0GpdPf2rm-_R_5J4ubiQdFGl2gNNL1BEsow==",
+        "title": "tugatech.com.pt"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHWFZjw1PlBTBVg6_ZJ5Y3hCv6s64KH3HwzCjabEQ4NVowOlADPvzQvv-q8VBhb2AXX_6qa-OcCdbnq4TQMOCTrqZMPEIoGH9kvMkbJszC2Sdq4GEjh55r8_d8AQpVYb-e-uksqk9YLlo5cl5GoKWwfP1H9s5ryiq-m_EpOXegPPdOMuBTrjhqCOIJ3Nf8lT1f-IYc8fRTljJXLhkBHX0IFcuQAZ7g5-OYMksj6JuE=",
+        "title": "dnews.gr"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGulMbhKhd6ULuf1abSh31UyOcxPPpgfk3izF6p7dMfCQQD7xd6bbCe3yKkDgbY4wqncz_hmbAXssESHHKdFj3GwUoi8jhCwEw2cRKniE2_N6SAgtkjDyhWVMnHNuD2UAARLE1DKtyWzg9Dsn-rlLk38grVaeh_6YQ9ymhU4U5oEgNbZHAUK9HjU4l9ue-eJDrcEGc=",
+        "title": "404media.co"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFYpqRMJadpkd1kxDxerpcxZu7xat3SNNq-7D8rCFYr7HvKlFgQ7hpMhbZSMn3Ae6URGmTy4jJEWuBqgQazllUYcx0NFvo0fwx2A9gAzMjjmV4-nVE=",
+        "title": "digg.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEQzH1Sv-XRxAxBfevMo1IQI68nv5cTKeqemSgEyB-pJQldFzPXDmhSckuf0nsj0OQnYeqJ30fp5-mDrJCH6i6ZVmEBhZEhyXrNsWm-YOys_j_Srba3PODpww==",
+        "title": "techmeme.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFYQLkz0zhe-s5jn5-ExhzvX7QRaNlBvWZhvRrpZu_9ZjHcNJrw1mCkz1CFbslR9fExtPMijvRwWlnEMHXsET7TI2n3MeA1rO858TZadrXljeaDiYm3i5mV3Vb2ILMk9t5yIlmvpPXcHopRj19btpVGVllTXV5vtg_S32KXkRunAzMeVtpCn6yzQKOAVqRFIhk1vQ==",
+        "title": "mlq.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEu-CNG4jBmZxltLS7trTXflC8VPhRKsS1qP7f05jeUfLP47VhDGejau5cc7MJl8Lhysdm0_sphY3GHdNtQwYiqIZTPvGQfnb21HbAJGPnvCxoGqpi21lfZ",
+        "title": "techmeme.com"
+      }
+    }
+  ],
+  "groundingSupports": [
+    {
+      "segment": {
+        "startIndex": 234,
+        "endIndex": 393,
+        "text": "**What is confirmed:** Reuters, Engadget, and official company announcements confirm that Nvidia updated its compliance oversight structure on 30 November 2026"
+      },
+      "groundingChunkIndices": [
+        0,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 395,
+        "endIndex": 615,
+        "text": "Three new senior roles—Chief Compliance Officer, Chief Security Officer, and Vice President of Global Intelligence/National Security—will report directly to CEO Jensen Huang (with the CCO also reporting to the board)"
+      },
+      "groundingChunkIndices": [
+        0
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 617,
+        "endIndex": 724,
+        "text": "This reverses a plan announced a week prior where the CCO reported strictly to a board governance committee"
+      },
+      "groundingChunkIndices": [
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 726,
+        "endIndex": 959,
+        "text": "Nvidia also announced it will mandate its \"Fleet Intelligence\" verification software for non-US neocloud providers to track hardware location and feed US Department of Commerce export audits ahead of Huang’s congressional testimony"
+      },
+      "groundingChunkIndices": [
+        2,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 963,
+        "endIndex": 1234,
+        "text": "**Important caveats:** Corporate governance experts and analysts noted that routing the compliance chief directly through Huang raises potential conflicts of interest and governance concerns, given Huang’s recent brief ouster and reinstatement following export scrutiny"
+      },
+      "groundingChunkIndices": [
+        0,
+        3
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1298,
+        "endIndex": 1374,
+        "text": "Primary source press releases and Reuters reporting confirm the announcement"
+      },
+      "groundingChunkIndices": [
+        0,
+        4
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1474,
+        "endIndex": 1702,
+        "text": "**What is confirmed:** The Associated Press, Reuters, Wall Street Journal, and Nvidia press updates confirm Nvidia is partnering with Crusoe, Highrise AI, Nebius, and SDS AI on a multi-year AI infrastructure deployment in Israel"
+      },
+      "groundingChunkIndices": [
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1704,
+        "endIndex": 1809,
+        "text": "The initiative plans to bring online over 200,000 Blackwell and Rubin GPUs across regional \"AI factories\""
+      },
+      "groundingChunkIndices": [
+        8,
+        9
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1813,
+        "endIndex": 1961,
+        "text": "**Important caveats:** The project is a phased multi-year commercial deployment running through 2030 rather than an immediately operational facility"
+      },
+      "groundingChunkIndices": [
+        8
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1963,
+        "endIndex": 2092,
+        "text": "Nvidia did not formally disclose total financial terms, though industry analysts estimate the buildout at several billion dollars"
+      },
+      "groundingChunkIndices": [
+        8,
+        7
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2156,
+        "endIndex": 2217,
+        "text": "Fully corroborated by official announcements and wire reports"
+      },
+      "groundingChunkIndices": [
+        5,
+        7
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2321,
+        "endIndex": 2461,
+        "text": "**What is confirmed:** TechCrunch and Google official updates confirm Google is reversing a controversial policy change from earlier in 2026"
+      },
+      "groundingChunkIndices": [
+        10
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2463,
+        "endIndex": 2680,
+        "text": "Google will introduce a dedicated privacy control allowing users to opt out of having their Search service activity used to train generative AI models without forcing them to turn off Search history recording entirely"
+      },
+      "groundingChunkIndices": [
+        10
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2684,
+        "endIndex": 2835,
+        "text": "**Important caveats:** Google stated the granular setting will roll out globally over the coming months rather than taking effect universally overnight"
+      },
+      "groundingChunkIndices": [
+        10
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2892,
+        "endIndex": 2980,
+        "text": "Clear product and privacy policy shift confirmed by TechCrunch and Google communications"
+      },
+      "groundingChunkIndices": [
+        10
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3077,
+        "endIndex": 3398,
+        "text": "**What is confirmed:** Bloomberg, Reuters, and EU ministerial statements confirm that during a Brussels meeting with US Trade Representative Jamieson Greer on 30 November 2026, EU trade ministers (including representatives from France, the Netherlands, and Ireland) formally raised objections to the proposed US MATCH Act"
+      },
+      "groundingChunkIndices": [
+        11,
+        12,
+        13
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3400,
+        "endIndex": 3586,
+        "text": "EU representatives warned that US extraterritorial export limits on semiconductor equipment sales to China would inflict substantial economic damage on European companies, primarily ASML"
+      },
+      "groundingChunkIndices": [
+        14,
+        12
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3590,
+        "endIndex": 3736,
+        "text": "**Important caveats:** The MATCH Act remains proposed draft legislation under debate in the US Congress; no final vote or law has been enacted yet"
+      },
+      "groundingChunkIndices": [
+        14,
+        15
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3793,
+        "endIndex": 3913,
+        "text": "Major transatlantic technology policy and semiconductor trade story confirmed by financial media and official statements"
+      },
+      "groundingChunkIndices": [
+        14,
+        13
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4003,
+        "endIndex": 4370,
+        "text": "**What is confirmed:** 404 Media and digital rights research groups (Osservatorio Nessuno, corroborated by Amnesty International and Citizen Lab) confirmed that a government surveillance tool named \"UltraMob\" sat on Apple’s App Store for six months (April to September 2026) disguised as a network diagnostic app called 'MySupport' (developed by Italian firm Robco)"
+      },
+      "groundingChunkIndices": [
+        16
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4372,
+        "endIndex": 4543,
+        "text": "The app abused standard iOS permissions and background audio tricks to record microphone audio, track locations, and exfiltrate media/WhatsApp data before Apple removed it"
+      },
+      "groundingChunkIndices": [
+        16,
+        17
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4547,
+        "endIndex": 4693,
+        "text": "**Important caveats:** The spyware relied on social engineering and specific target activation codes rather than an unpatched iOS zero-day exploit"
+      },
+      "groundingChunkIndices": [
+        17,
+        18
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4695,
+        "endIndex": 4742,
+        "text": "Total estimated downloads were fewer than 5,000"
+      },
+      "groundingChunkIndices": [
+        16,
+        17
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4799,
+        "endIndex": 4894,
+        "text": "Well-documented mobile security investigation by 404 Media and independent security researchers"
+      },
+      "groundingChunkIndices": [
+        19,
+        16
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4977,
+        "endIndex": 5241,
+        "text": "**What is confirmed:** Semafor (Rohan Goswami) reported on 30 November 2026 that Nvidia directors are considering expanding the board or replacing existing members in response to scrutiny over board oversight during CEO Jensen Huang's recent exit and reinstatement"
+      },
+      "groundingChunkIndices": [
+        20,
+        21
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5245,
+        "endIndex": 5381,
+        "text": "**Important caveats:** Based on anonymous sources; Nvidia has not publicly confirmed any board changes or specified timelines/candidates"
+      },
+      "groundingChunkIndices": [
+        20
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5659,
+        "endIndex": 5878,
+        "text": "**What is confirmed:** OpenRouter posted on X on 30 November 2026 that developer spend on Google models exceeded spend on Anthropic models on 29 November 2026 for the first time in 2026, led by adoption of Gemini 4 Neon"
+      },
+      "groundingChunkIndices": [
+        22,
+        23
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5882,
+        "endIndex": 6058,
+        "text": "**Important caveats:** Represents a single day of user spend on one third-party model routing platform, not total enterprise market share or multi-month industry revenue trends"
+      },
+      "groundingChunkIndices": [
+        22
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6132,
+        "endIndex": 6200,
+        "text": "Useful signal on developer usage shifts on third-party API platforms"
+      },
+      "groundingChunkIndices": [
+        22
+      ]
+    }
+  ],
+  "webSearchQueries": [
+    "Match Act ASML EU Jamieson Greer Bloomberg 2026",
+    "Google backtracks AI training policy search history TechCrunch Sarah Perez 2026",
+    "Nvidia compliance chief report to Jensen Huang Reuters 2026",
+    "Nvidia AI infrastructure buildout Israel Crusoe Nebius 2026",
+    "Nvidia board overhaul Semafor Rohan Goswami 2026",
+    "UltraMob Apple App Store 404 Media 2026",
+    "OpenRouter spend Google Anthropic Nov 29 2026"
+  ]
+}

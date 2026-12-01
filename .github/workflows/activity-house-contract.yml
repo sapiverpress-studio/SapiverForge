@@ -13,11 +13,22 @@ permissions:
   contents: read
 jobs:
   contract:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          sparse-checkout: |
+            lib/activity-house
+            lib/companion-book-route.mjs
+            scripts/approved-companion-sync.mjs
+            scripts/sync-activity-house.mjs
+            scripts/package-approved-companion.py
+            test/activity-house.test.mjs
+            test/activity-house-browser.mjs
+            test/companion-book-route.test.mjs
+            test/approved-companion-sync.test.mjs
+          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -28,7 +39,7 @@ jobs:
       - name: Install isolated pinned browser test tools
         run: |
           npm install --prefix "$RUNNER_TEMP/house-browser" --no-audit --no-fund --no-package-lock playwright@1.56.1
-          node "$RUNNER_TEMP/house-browser/node_modules/playwright/cli.js" install chromium
+          node "$RUNNER_TEMP/house-browser/node_modules/playwright/cli.js" install chromium --with-deps
       - name: Verify seven learning tools on mobile with real CSP
         run: |
           HOUSE_PLAYWRIGHT_ENTRY="$RUNNER_TEMP/house-browser/node_modules/playwright/index.mjs" node test/activity-house-browser.mjs

@@ -22,7 +22,7 @@ jobs:
     env:
       SITE_ID: 47bda30e-4698-4cf5-bcd4-d59785e1f399
       PILOT_BOOK: hb-15ed22b4be729d22510939e09f96d719
-      BASELINE_DEPLOY: 6b0eabb4decf34f5329aff47
+      BASELINE_DEPLOY: 6b0eae51286ac335c8011762
     steps:
       - uses: actions/checkout@v4
         with:
@@ -46,6 +46,7 @@ jobs:
           node --input-type=module <<'NODE'
           import {getStore} from '@netlify/blobs';
           import {createActivityHouseHandler} from './lib/activity-house/route.mjs';
+          import {libraryHandler,listLibraryBooks} from './lib/activity-house/book-library.mjs';
           import {createHash} from 'node:crypto';
           const token=process.env.NETLIFY_AUTH_TOKEN, id=process.env.PILOT_BOOK;
           const base='https://suite.sapiverpress.co.uk/activity-books/'+id+'/';
@@ -63,6 +64,12 @@ jobs:
             if(res.status!==200)throw Error('Pilot handler failed '+p);
             if(p==='book.json'){const data=await res.json();if(data.bookId!==id||data.activities.length!==35)throw Error('Pilot identity mismatch');}
           }
+          const books=await listLibraryBooks(dest);
+          if(books.length<4||!books.some(b=>b.bookId===id))throw Error('Approved catalogue missing expected books');
+          const library=await libraryHandler(new Request('https://suite.sapiverpress.co.uk/activity-books/'),dest);
+          const libraryHtml=await library.text();
+          if(library.status!==200||!libraryHtml.includes('Book Library')||libraryHtml.includes('href="/"'))throw Error('Library isolation preflight failed');
+          console.log('Library preflight verified '+books.length+' approved editions');
           console.log('Exact pilot approved, legacy unchanged, all six house assets available in handler preflight');
           NODE
       - name: Reconcile exact live static site snapshot
@@ -85,7 +92,7 @@ jobs:
         run: |
           set -euo pipefail
           node ../scripts/activity-house-live-baseline.tmp.mjs public
-          npx --yes netlify-cli@27.5.2 deploy --prod --no-build --dir=public --site="$SITE_ID" --auth="$NETLIFY_AUTH_TOKEN" --json --message="Activity House default QR route, preserve immutable legacy" > "$RUNNER_TEMP/house-deploy.json"
+          npx --yes netlify-cli@27.5.2 deploy --prod --no-build --dir=public --site="$SITE_ID" --auth="$NETLIFY_AUTH_TOKEN" --json --message="Hen and Bea isolated book library, preserve existing website" > "$RUNNER_TEMP/house-deploy.json"
           jq -er '.deploy_id' "$RUNNER_TEMP/house-deploy.json"
       - name: Verify both live book routes and exact book JSON
         run: |
@@ -107,6 +114,10 @@ jobs:
             if(p==='house/app.js'&&sha(Buffer.from(await r.arrayBuffer()))!==sha(houseJs))throw Error('V2 runtime differs from tested release');
             console.log('HTTP 200 '+p);
           }
+          const library=await fetch('https://suite.sapiverpress.co.uk/activity-books/',{redirect:'error',cache:'no-store'});
+          const html=await library.text();
+          if(library.status!==200||!html.includes('Book Library')||html.includes('href="/"')||!html.includes('id="'+process.env.PILOT_BOOK+'"')||(html.match(/data-book-id="/g)||[]).length<4)throw Error('Live isolated book library verification failed');
+          console.log('Book Library live with '+(html.match(/data-book-id="/g)||[]).length+' editions');
           console.log('Activity House canonical live: '+base);
           NODE
       - name: Backfill and verify all exactly approved published editions

@@ -63,5 +63,10 @@ if __name__=='__main__':
     out=Path(a.output);out.mkdir(mode=0o700,parents=True,exist_ok=False)
     (out/'pages').mkdir()
     for n,b in assets.items():(out/n).write_bytes(b)
+    # Preserve the exact approved manifest in private staging only; not a public asset.
+    with zipfile.ZipFile(a.source) as z:
+        manifest=z.read('BOOK_PLAN.json')
+    if SHA(manifest)!=receipt['manifestHash']: raise ValueError('Manifest changed')
+    (out/'house-manifest.json').write_bytes(manifest)
     (out/'receipt.json').write_text(json.dumps(receipt,separators=(',',':')),encoding='utf-8')
     print('Validated 39 exact companion assets; book ID '+receipt['bookId'])

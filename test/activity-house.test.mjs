@@ -25,7 +25,7 @@ test('permanent QR root falls back to original companion for missing or corrupt 
 
 test('house sync verification checks exact JSON and canonical route, and rejects legacy-only routing',async()=>{const s=store();await installHouseManifest(s,raw,receipt);const h=createActivityHouseHandler(s),request=async u=>h(new Request(u));assert.equal(await verifyHousePublic(receipt,raw,request),url);await assert.rejects(verifyHousePublic(receipt,raw,async u=>String(u)===url?new Response('legacy',{status:200}):request(u)),/Permanent QR URL/);await assert.rejects(verifyHousePublic(receipt,raw,async u=>String(u)===url+'house/book.json'?Response.json({bookId,activities:[]}):request(u)),/public data differs/);});
 
-import {libraryHandler,listLibraryBooks} from '../lib/activity-house/book-library.mjs';
+import {libraryHandler,listLibraryBooks,registerPaperback,paperbackAsin,paperbackKey,ASSOCIATE_TAG} from '../lib/activity-house/book-library.mjs';
 function libraryFixture({title='Winter Canal Walk',status='published',age='5-6',cover=true,verified=true,corrupt=false}={}){
  const manifest=Buffer.from(JSON.stringify({title,age,pages:Array.from({length:35},(_,i)=>({page:i+1,area:'hand',variant:'trace',title:'Trace',words:['secretword']})),endMatter:[36,37,38,39,40]}));
  const manifestHash=sha(manifest),interiorHash=sha('interior'),sourceHash=sha('source'),id='hb-'+sha('sapiver-book-v1\n'+manifestHash+'\n'+interiorHash).slice(0,32),url='https://suite.sapiverpress.co.uk/activity-books/'+id+'/',prefix='books/'+id+'/';
@@ -33,33 +33,49 @@ function libraryFixture({title='Winter Canal Walk',status='published',age='5-6',
 }
 function libraryStore(fixtures){
  const data=new Map(fixtures.flatMap(f=>f.entries));
- return {get:async k=>data.get(k)??null,list:async function*({prefix}){const keys=[...data.keys()].filter(k=>k.startsWith(prefix));yield {blobs:keys.slice(0,2).map(key=>({key}))};yield {blobs:keys.slice(2).map(key=>({key}))}}};
+ return {get:async k=>data.get(k)??null,setJSON:async(k,v)=>data.set(k,v),list:async function*({prefix}){const keys=[...data.keys()].filter(k=>k.startsWith(prefix));yield {blobs:keys.slice(0,2).map(key=>({key}))};yield {blobs:keys.slice(2).map(key=>({key}))}}};
 }
 test('library includes only exact verified publicly approved editions',async()=>{
  const a=libraryFixture(),b=libraryFixture({title:'Woodland Adventure',age:'6-7'});
  const s=libraryStore([a,b,libraryFixture({title:'Private book',status:'pilot'}),libraryFixture({title:'Unverified book',verified:false}),libraryFixture({title:'Corrupt book',corrupt:true}),libraryFixture({title:'No cover',cover:false})]);
- const mapping={[a.id]:{title:'Winter Canal Walk',format:'paperback',status:'in_review'},[b.id]:{title:'Woodland Adventure',format:'paperback',status:'in_review'}};
- assert.equal((await listLibraryBooks(s,{mapping:{}})).length,0);
- assert.equal((await listLibraryBooks(s,{mapping:{[a.id]:mapping[a.id]}})).length,1);
- const books=await listLibraryBooks(s,{mapping});
+ const books=await listLibraryBooks(s);
  assert.equal(books.length,2);assert.equal(books.find(x=>x.bookId===a.id).counts.hand,35);
  assert.equal(books[0].pages,40);assert.equal(books[0].activities,35);
  assert.ok(!JSON.stringify(books).includes('secretword'));
- assert.equal(books[0].amazon.confirmed,false);assert.equal(books[0].amazon.url,null);
+ assert.equal(books[0].amazon,null);
  const base='https://suite.sapiverpress.co.uk/activity-books/';
- const response=await libraryHandler(new Request(base),s,{mapping}),html=await response.text();
+ const response=await libraryHandler(new Request(base),s),html=await response.text();
  assert.equal(response.status,200);assert.match(html,/Winter Canal Walk/);assert.match(html,/Woodland Adventure/);
  assert.ok(html.includes('id="'+a.id+'"'));assert.ok(!html.includes('href="/"'));
  assert.ok(!/href="[^"]*(?:clearforge|daily-brief|newsletter|\/news\/)/i.test(html));
- assert.ok(!html.includes('secretword'));assert.ok(!html.includes('amazon.co.uk/s?'));assert.ok(!html.includes('sapiverprints.etsy.com'));assert.match(html,/Paperback coming soon/);assert.ok(!html.includes('Private book'));
+ assert.ok(!html.includes('secretword'));assert.ok(!html.includes('amazon.co.uk/s?'));assert.ok(!html.includes('sapiverprints.etsy.com'));assert.ok(!html.includes('Buy paperback on Amazon UK'));assert.ok(!html.includes('Private book'));
  assert.equal((await libraryHandler(new Request(base,{method:'POST'}),s)).status,405);
  assert.equal((await libraryHandler(new Request(base,{method:'HEAD'}),s)).status,200);
  const redir=await libraryHandler(new Request(base.slice(0,-1)+'?age=5-6'),s);
  assert.equal(redir.status,308);assert.equal(redir.headers.get('location'),'/activity-books/?age=5-6');
- const filtered=await (await libraryHandler(new Request(base+'?age=5-6'),s,{mapping})).text();
+ const filtered=await (await libraryHandler(new Request(base+'?age=5-6'),s)).text();
  assert.match(filtered,/Winter Canal Walk/);assert.ok(!filtered.includes('Woodland Adventure'));
  const escaped=await (await libraryHandler(new Request(base+'?q=%3Cscript%3E'),s)).text();
  assert.ok(!escaped.includes('<script>'));assert.ok(escaped.includes('&lt;script&gt;'));
- const mapped=await listLibraryBooks(s,{mapping:{[a.id]:{title:'Winter Canal Walk',asin:'B012345678',format:'paperback',status:'live',verifiedAt:'2026-12-01T09:00:00Z'}}});
- assert.equal(mapped.find(x=>x.bookId===a.id).amazon.url,'https://www.amazon.co.uk/dp/B012345678');
+ await assert.rejects(registerPaperback(s,{bookId:a.id,title:'Wrong title',product:'B012345678',confirmed:true}));
+ await assert.rejects(registerPaperback(s,{bookId:a.id,title:'Winter Canal Walk',product:'B012345678',confirmed:false}));
+ await assert.rejects(registerPaperback(s,{bookId:a.id,title:'Winter Canal Walk',product:'https://evil.example/dp/B012345678',confirmed:true}));
+ const record=await registerPaperback(s,{bookId:a.id,title:'Winter Canal Walk',product:'https://www.amazon.co.uk/dp/B012345678?tag='+ASSOCIATE_TAG,confirmed:true});
+ assert.equal(record.amazon.url,'https://www.amazon.co.uk/dp/B012345678?tag='+ASSOCIATE_TAG);
+ const mapped=await listLibraryBooks(s);
+ assert.equal(mapped.length,2);
+ assert.equal(mapped.find(x=>x.bookId===a.id).amazon.url,record.amazon.url);
+ assert.equal(mapped.find(x=>x.bookId===b.id).amazon,null);
+ const linked=await (await libraryHandler(new Request(base),s)).text();
+ assert.match(linked,/Ad · Amazon affiliate link/);
+ assert.match(linked,/As an Amazon Associate I earn from qualifying purchases/);
+ assert.ok(linked.includes('rel="sponsored noopener noreferrer"'));
+ await registerPaperback(s,{bookId:a.id,title:'Winter Canal Walk',operation:'remove',confirmed:true});
+ assert.equal((await listLibraryBooks(s)).find(x=>x.bookId===a.id).amazon,null);
+ assert.equal((await listLibraryBooks(s)).length,2);
+});
+test('paperback input rejects arbitrary URLs and foreign tags',()=>{
+ assert.equal(paperbackAsin('B012345678'),'B012345678');
+ assert.equal(paperbackAsin('https://amazon.co.uk/Title/dp/B012345678/ref=x?tag='+ASSOCIATE_TAG),'B012345678');
+ for(const s of ['https://amazon.co.uk.evil.example/dp/B012345678','http://amazon.co.uk/dp/B012345678','https://amazon.co.uk/dp/B012345678?tag=wrong-21','https://amzn.to/short','https://amazon.co.uk/s?k=book','javascript:alert(1)'])assert.throws(()=>paperbackAsin(s));
 });

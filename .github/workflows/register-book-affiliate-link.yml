@@ -1,0 +1,60 @@
+name: Register Hen & Bea Amazon affiliate link
+on:
+  workflow_dispatch:
+    inputs:
+      book_id:
+        description: Companion book ID (hb- followed by 32 characters)
+        required: true
+        type: string
+      title:
+        description: Book title as shown in the library
+        required: true
+        type: string
+      product:
+        description: Full Amazon UK product URL or paperback ASIN (blank to remove)
+        required: false
+        type: string
+      operation:
+        description: Add/update or remove purchase link
+        type: choice
+        options: [set, remove]
+        default: set
+      confirmed:
+        description: I confirm the correct live paperback edition and approved Associates website
+        required: true
+        type: boolean
+permissions:
+  contents: read
+concurrency:
+  group: hen-bea-paperback-link
+  cancel-in-progress: false
+jobs:
+  register:
+    if: github.repository == 'sapiverpress-studio/SapiverForge' && github.ref == 'refs/heads/main' && inputs.confirmed
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Validate and save book purchase link (no deployment)
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          BOOK_ID: ${{ inputs.book_id }}
+          BOOK_TITLE: ${{ inputs.title }}
+          PRODUCT: ${{ inputs.product }}
+          OPERATION: ${{ inputs.operation }}
+        run: |
+          node --input-type=module <<'NODE'
+          import {getStore} from '@netlify/blobs';
+          import {registerPaperback} from './lib/activity-house/book-library.mjs';
+          const store=getStore({name:'hen-bea-companion-books',siteID:'47bda30e-4698-4cf5-bcd4-d59785e1f399',token:process.env.NETLIFY_AUTH_TOKEN,consistency:'strong'});
+          const result=await registerPaperback(store,{bookId:process.env.BOOK_ID,title:process.env.BOOK_TITLE,product:process.env.PRODUCT,operation:process.env.OPERATION,confirmed:true});
+          console.log('Registered purchase information for '+result.title);
+          console.log('Book page: https://suite.sapiverpress.co.uk/activity-books/#'+result.bookId);
+          if(result.amazon)console.log('Purchase URL: '+result.amazon.url);
+          NODE

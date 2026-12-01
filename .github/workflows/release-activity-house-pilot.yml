@@ -22,7 +22,6 @@ jobs:
     env:
       SITE_ID: 47bda30e-4698-4cf5-bcd4-d59785e1f399
       PILOT_BOOK: hb-15ed22b4be729d22510939e09f96d719
-      BASELINE_DEPLOY: 6b0eae51286ac335c8011762
     steps:
       - uses: actions/checkout@v4
         with:
@@ -65,13 +64,20 @@ jobs:
             if(p==='book.json'){const data=await res.json();if(data.bookId!==id||data.activities.length!==35)throw Error('Pilot identity mismatch');}
           }
           const books=await listLibraryBooks(dest);
-          if(books.length<4||!books.some(b=>b.bookId===id))throw Error('Approved catalogue missing expected books');
+          if(books.length!==2||!books.some(b=>b.bookId===id)||!books.some(b=>b.bookId==='hb-ea561103a16d3258a942360548866675'))throw Error('KDP catalogue missing expected registered paperbacks');
           const library=await libraryHandler(new Request('https://suite.sapiverpress.co.uk/activity-books/'),dest);
           const libraryHtml=await library.text();
           if(library.status!==200||!libraryHtml.includes('Book Library')||libraryHtml.includes('href="/"'))throw Error('Library isolation preflight failed');
           console.log('Library preflight verified '+books.length+' approved editions');
           console.log('Exact pilot approved, legacy unchanged, all six house assets available in handler preflight');
           NODE
+      - name: Identify current production snapshot
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          baseline=$(curl --fail --silent --show-error -H "Authorization: Bearer $NETLIFY_AUTH_TOKEN" "https://api.netlify.com/api/v1/sites/$SITE_ID" | jq -er --arg site "$SITE_ID" 'select(.id==$site) | .published_deploy.id | select(test("^[a-f0-9]{24}$"))')
+          echo "BASELINE_DEPLOY=$baseline" >> "$GITHUB_ENV"
       - name: Reconcile exact live static site snapshot
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
@@ -92,7 +98,7 @@ jobs:
         run: |
           set -euo pipefail
           node ../scripts/activity-house-live-baseline.tmp.mjs public
-          npx --yes netlify-cli@27.5.2 deploy --prod --no-build --dir=public --site="$SITE_ID" --auth="$NETLIFY_AUTH_TOKEN" --json --message="Hen and Bea isolated book library, preserve existing website" > "$RUNNER_TEMP/house-deploy.json"
+          npx --yes netlify-cli@27.5.2 deploy --prod --no-build --dir=public --site="$SITE_ID" --auth="$NETLIFY_AUTH_TOKEN" --json --message="Hen and Bea KDP-only paperback library, preserve existing website" > "$RUNNER_TEMP/house-deploy.json"
           jq -er '.deploy_id' "$RUNNER_TEMP/house-deploy.json"
       - name: Verify both live book routes and exact book JSON
         run: |
@@ -116,7 +122,7 @@ jobs:
           }
           const library=await fetch('https://suite.sapiverpress.co.uk/activity-books/',{redirect:'error',cache:'no-store'});
           const html=await library.text();
-          if(library.status!==200||!html.includes('Book Library')||html.includes('href="/"')||!html.includes('id="'+process.env.PILOT_BOOK+'"')||(html.match(/data-book-id="/g)||[]).length<4)throw Error('Live isolated book library verification failed');
+          if(library.status!==200||!html.includes('Book Library')||html.includes('href="/"')||!html.includes('id="'+process.env.PILOT_BOOK+'"')||(html.match(/data-book-id="/g)||[]).length!==2||!html.includes('id="hb-ea561103a16d3258a942360548866675"'))throw Error('Live isolated book library verification failed');
           console.log('Book Library live with '+(html.match(/data-book-id="/g)||[]).length+' editions');
           console.log('Activity House canonical live: '+base);
           NODE

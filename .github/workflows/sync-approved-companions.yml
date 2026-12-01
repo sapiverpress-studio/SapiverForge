@@ -1,5 +1,8 @@
 name: Sync approved activity-book companions
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sync-approved-companions.yml']
   workflow_dispatch:
     inputs:
       revision:
@@ -29,11 +32,13 @@ jobs:
       - name: Validate companion sync contract before touching storage
         run: node --test test/approved-companion-sync.test.mjs test/companion-book-route.test.mjs test/activity-house.test.mjs
       - name: Sync approved queue without a Netlify site build
+        id: legacy_sync
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           COMPANION_REVISION: ${{ inputs.revision }}
         run: node scripts/approved-companion-sync.mjs
       - name: Stage verified Activity House edition data without rebuilding the site
+        if: ${{ !cancelled() && (steps.legacy_sync.outcome == 'success' || steps.legacy_sync.outcome == 'failure') }}
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           COMPANION_REVISION: ${{ inputs.revision }}

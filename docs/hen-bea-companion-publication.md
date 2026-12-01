@@ -1,4 +1,18 @@
-# Hen & Bea companion publications — 27 November 2026
+# Hen & Bea companion publications — Activity House standard (1 December 2026)
+
+## Current production contract
+
+- One shared Activity House engine on the existing SapiverForge suite; no separate site or build per book. Original Music House remains independent.
+- Worksheet Forge produces the complete ZIP once. The immutable book ID remains derived from the exact original BOOK_PLAN.json and KDP interior hashes. The owner explicitly approves public use (including the puzzles and answers) in the existing Etsy uploader.
+- Use the permanent URL https://suite.sapiverpress.co.uk/activity-books/{bookId}/ in QR covers and listings. When the validated approved manifest is present, it redirects to /house/. Original index.html and publication.json retain their existing byte/receipt contracts; old or protected editions are not promoted without the exact approved manifest.
+- Use .github/workflows/sync-approved-companions.yml (scheduled at :07 and :37, or manual exact revision). It verifies the original assets at index.html and registers the exact manifest, checks the public Activity House JSON, tool assets and permanent QR redirect, and writes a separate verified Activity House sync record. An Etsy publication receipt is not proof of a live companion. Retry only the companion sync; never republish Etsy to fix a website.
+- Use .github/workflows/release-activity-house-pilot.yml (display name Release Activity House) only when shared engine code needs a release. Its expected baseline must be the actual current production deploy and the original static site hashes must reconcile. The older standalone project and historical protected-pilot install/import workflows below are historical recovery references, not the active publication path.
+- Keep KDP QR identity and existing print assets unchanged. Website checks should read publication.json and follow the canonical redirect for navigation; if verifying the original interactiveHash, fetch index.html explicitly. Never compare the new shared HTML with the legacy hash or regenerate a QR for /house/.
+- The private original source archive and manifest are not distributed as downloads; the approved projection of activities (including answers) is client-readable for interactive checking. No print PDF, font binaries, credentials or private receipts are served. Retain explicit approval and exact hash checks.
+
+## Historical notes (superseded operational instructions)
+
+## Hen & Bea companion publications — 27 November 2026
 
 Owner requested that the Christmas pilot use the existing suite.sapiverpress.co.uk website controlled by SapiverForge, not the separate Netlify project or Comic.
 

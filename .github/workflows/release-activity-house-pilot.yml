@@ -22,7 +22,7 @@ jobs:
     env:
       SITE_ID: 47bda30e-4698-4cf5-bcd4-d59785e1f399
       PILOT_BOOK: hb-15ed22b4be729d22510939e09f96d719
-      BASELINE_DEPLOY: 6b0ea5f8e4a886c803ecf4e5
+      BASELINE_DEPLOY: 6b0eabb4decf34f5329aff47
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,36 +39,25 @@ jobs:
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           node --test test/activity-house.test.mjs test/companion-book-route.test.mjs test/approved-companion-sync.test.mjs
-      - name: Validate and register exact previously approved pilot data
+      - name: Validate exact previously approved pilot data and canonical routing
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
         run: |
           node --input-type=module <<'NODE'
           import {getStore} from '@netlify/blobs';
-          import {syncHouseOne} from './scripts/sync-activity-house.mjs';
           import {createActivityHouseHandler} from './lib/activity-house/route.mjs';
           import {createHash} from 'node:crypto';
           const token=process.env.NETLIFY_AUTH_TOKEN, id=process.env.PILOT_BOOK;
           const base='https://suite.sapiverpress.co.uk/activity-books/'+id+'/';
-          const source=getStore({name:'sapiver-poster-uploads',siteID:'d1753fca-2098-4b96-a684-75921df7c3da',token,consistency:'strong'});
           const dest=getStore({name:'hen-bea-companion-books',siteID:process.env.SITE_ID,token,consistency:'strong'});
-          const before=await fetch(base,{redirect:'error',cache:'no-store'});
+          const before=await fetch(base+'index.html',{redirect:'error',cache:'no-store'});
           if(before.status!==200)throw Error('Existing QR URL is not available');
           const sha=createHash('sha256').update(Buffer.from(await before.arrayBuffer())).digest('hex');
           const receipt=await dest.get('books/'+id+'/receipt',{type:'json'});
           if(receipt?.status!=='published'||receipt.interactiveHash!==sha)throw Error('Pilot receipt mismatch');
-          let matched=0;
-          for await(const page of source.list({prefix:'companion-requests/',paginate:true}))for(const b of page.blobs){
-            const revision=b.key.slice('companion-requests/'.length);
-            if(!/^[A-Za-z0-9_-]{32}$/.test(revision))continue;
-            const done=await dest.get('companion-sync/'+revision,{type:'json'});
-            if(done?.url!==base||done.phase!=='verified')continue;
-            const r=await syncHouseOne({source,dest,revision});
-            if(!['already_ready','manifest_ready'].includes(r.phase))throw Error('Pilot is not authorised for migration');
-            matched++;
-          }
-          if(!matched)throw Error('No exact approved uploader edition matches pilot');
           const handler=createActivityHouseHandler(dest);
+          const canonical=await handler(new Request(base));
+          if(canonical.status!==302||new URL(canonical.headers.get('location'),base).href!==base+'house/')throw Error('Canonical route failed preflight');
           for(const p of ['','book.json','app.js','style.css','keyboard','keyboard.js']){
             const res=await handler(new Request(base+'house/'+p));
             if(res.status!==200)throw Error('Pilot handler failed '+p);
@@ -96,7 +85,7 @@ jobs:
         run: |
           set -euo pipefail
           node ../scripts/activity-house-live-baseline.tmp.mjs public
-          npx --yes netlify-cli@27.5.2 deploy --prod --no-build --dir=public --site="$SITE_ID" --auth="$NETLIFY_AUTH_TOKEN" --json --message="Activity House v2 learning tools, preserve original book links" > "$RUNNER_TEMP/house-deploy.json"
+          npx --yes netlify-cli@27.5.2 deploy --prod --no-build --dir=public --site="$SITE_ID" --auth="$NETLIFY_AUTH_TOKEN" --json --message="Activity House default QR route, preserve immutable legacy" > "$RUNNER_TEMP/house-deploy.json"
           jq -er '.deploy_id' "$RUNNER_TEMP/house-deploy.json"
       - name: Verify both live book routes and exact book JSON
         run: |
@@ -106,9 +95,11 @@ jobs:
           const sha=b=>createHash('sha256').update(b).digest('hex');
           const base='https://suite.sapiverpress.co.uk/activity-books/'+process.env.PILOT_BOOK+'/';
           const pub=await (await fetch(base+'publication.json',{cache:'no-store'})).json();
-          const old=await fetch(base,{redirect:'error',cache:'no-store'});
+          const old=await fetch(base+'index.html',{redirect:'error',cache:'no-store'});
           if(old.status!==200||sha(Buffer.from(await old.arrayBuffer()))!==pub.interactiveHash)throw Error('Original QR HTML differs');
-          for(const p of ['', 'publication.json','house/','house/book.json','house/app.js','house/style.css','house/keyboard','house/keyboard.js']){
+          const canonical=await fetch(base,{redirect:'manual',cache:'no-store'});
+          if(canonical.status!==302||new URL(canonical.headers.get('location'),base).href!==base+'house/')throw Error('Canonical QR redirect failed');
+          for(const p of ['index.html', 'publication.json','house/','house/book.json','house/app.js','house/style.css','house/keyboard','house/keyboard.js']){
             const r=await fetch(base+p,{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(30000)});
             if(r.status!==200)throw Error('Live route failed: '+p+' HTTP '+r.status);
             if(p==='house/book.json'){const b=await r.json();if(b.bookId!==process.env.PILOT_BOOK||b.activities.length!==35)throw Error('Wrong edition');}
@@ -116,5 +107,9 @@ jobs:
             if(p==='house/app.js'&&sha(Buffer.from(await r.arrayBuffer()))!==sha(houseJs))throw Error('V2 runtime differs from tested release');
             console.log('HTTP 200 '+p);
           }
-          console.log('Activity House v2 live: '+base+'house/');
+          console.log('Activity House canonical live: '+base);
           NODE
+      - name: Backfill and verify all exactly approved published editions
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: node scripts/sync-activity-house.mjs

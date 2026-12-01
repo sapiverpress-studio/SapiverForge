@@ -19,6 +19,8 @@ export async function syncHouseOne({source,dest,revision,packageArchive=stageArc
  if(!m)throw Error('Invalid verified URL');
  const id=m[1],prefix='books/'+id+'/',live=await dest.get(prefix+'receipt',GET);
  if(live?.bookId!==id||live.url!==done.url||live.status!=='published'||!Number.isFinite(Date.parse(live.publicApprovedAt))||live.sourceArchiveHash!==request.sourceHash)throw Error('Invalid live receipt');
+ const prior=await dest.get(prefix+'house-v1/manifest',BIN);
+ if(prior!==null){await installHouseManifest(dest,Buffer.from(prior),live);return {phase:'already_ready',url:live.url+'house/'};}
  const raw=await source.get(state.archiveKey,BIN);
  if(!raw||SHA(Buffer.from(raw))!==request.sourceHash)throw Error('Approved archive changed');
  const {receipt,manifest}=packageArchive(Buffer.from(raw),request.sourceHash);

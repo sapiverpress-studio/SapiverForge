@@ -1,4 +1,4 @@
-name: Release Activity House pilot
+name: Release Activity House
 on:
   push:
     branches: [main]
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       confirm:
-        description: Type RELEASE to deploy only the Activity House pilot
+        description: Type RELEASE to deploy the Activity House engine only
         required: true
         type: string
 permissions:
@@ -22,7 +22,7 @@ jobs:
     env:
       SITE_ID: 47bda30e-4698-4cf5-bcd4-d59785e1f399
       PILOT_BOOK: hb-15ed22b4be729d22510939e09f96d719
-      BASELINE_DEPLOY: 6b096b8b906178df6a96ff86
+      BASELINE_DEPLOY: 6b0ea5f8e4a886c803ecf4e5
     steps:
       - uses: actions/checkout@v4
         with:
@@ -96,17 +96,25 @@ jobs:
         run: |
           set -euo pipefail
           node ../scripts/activity-house-live-baseline.tmp.mjs public
-          npx --yes netlify-cli@27.5.2 deploy --prod --no-build --dir=public --site="$SITE_ID" --auth="$NETLIFY_AUTH_TOKEN" --json --message="Activity House pilot, preserve original book links" > "$RUNNER_TEMP/house-deploy.json"
+          npx --yes netlify-cli@27.5.2 deploy --prod --no-build --dir=public --site="$SITE_ID" --auth="$NETLIFY_AUTH_TOKEN" --json --message="Activity House v2 learning tools, preserve original book links" > "$RUNNER_TEMP/house-deploy.json"
           jq -er '.deploy_id' "$RUNNER_TEMP/house-deploy.json"
       - name: Verify both live book routes and exact book JSON
         run: |
           node --input-type=module <<'NODE'
+          import {createHash} from 'node:crypto';
+          import {houseJs} from './lib/activity-house/runtime.mjs';
+          const sha=b=>createHash('sha256').update(b).digest('hex');
           const base='https://suite.sapiverpress.co.uk/activity-books/'+process.env.PILOT_BOOK+'/';
+          const pub=await (await fetch(base+'publication.json',{cache:'no-store'})).json();
+          const old=await fetch(base,{redirect:'error',cache:'no-store'});
+          if(old.status!==200||sha(Buffer.from(await old.arrayBuffer()))!==pub.interactiveHash)throw Error('Original QR HTML differs');
           for(const p of ['', 'publication.json','house/','house/book.json','house/app.js','house/style.css','house/keyboard','house/keyboard.js']){
             const r=await fetch(base+p,{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(30000)});
             if(r.status!==200)throw Error('Live route failed: '+p+' HTTP '+r.status);
             if(p==='house/book.json'){const b=await r.json();if(b.bookId!==process.env.PILOT_BOOK||b.activities.length!==35)throw Error('Wrong edition');}
+            if(p==='house/'&&!((await r.text()).includes('Learning tools')))throw Error('V2 navigation absent');
+            if(p==='house/app.js'&&sha(Buffer.from(await r.arrayBuffer()))!==sha(houseJs))throw Error('V2 runtime differs from tested release');
             console.log('HTTP 200 '+p);
           }
-          console.log('Activity House pilot live: '+base+'house/');
+          console.log('Activity House v2 live: '+base+'house/');
           NODE

@@ -7,6 +7,7 @@ on:
       - 'scripts/*companion*'
       - 'scripts/sync-activity-house.mjs'
       - 'test/activity-house.test.mjs'
+      - 'test/activity-house-browser.mjs'
       - '.github/workflows/activity-house-contract.yml'
 permissions:
   contents: read
@@ -24,3 +25,10 @@ jobs:
       - name: Parse repository-pinned client scripts
         run: |
           node --input-type=module -e "import {houseJs} from './lib/activity-house/runtime.mjs';import {keyboardJs} from './lib/activity-house/music-house-assets.mjs';new Function(houseJs);new Function(keyboardJs);console.log('Client scripts parse')"
+      - name: Install isolated pinned browser test tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/house-browser" --no-audit --no-fund --no-package-lock playwright@1.56.1
+          node "$RUNNER_TEMP/house-browser/node_modules/playwright/cli.js" install chromium
+      - name: Verify seven learning tools on mobile with real CSP
+        run: |
+          HOUSE_PLAYWRIGHT_ENTRY="$RUNNER_TEMP/house-browser/node_modules/playwright/index.mjs" node test/activity-house-browser.mjs

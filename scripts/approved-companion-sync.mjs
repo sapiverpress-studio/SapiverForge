@@ -23,7 +23,7 @@ export function stageArchive(raw,expected){
   execFileSync('python3',[fileURLToPath(new URL('./package-approved-companion.py',import.meta.url)),source,expected,out],{stdio:'pipe',timeout:60000});
   const receipt=JSON.parse(readFileSync(join(out,'receipt.json'),'utf8'));
   const assets=Object.fromEntries(['index.html',...PAGES].map(n=>[n,readFileSync(join(out,n))]));
-  return {receipt,assets};
+  return {receipt,assets,manifest:readFileSync(join(out,'house-manifest.json'))};
  }finally{rmSync(temp,{recursive:true,force:true});}
 }
 export async function publishExact({dest,receipt,assets,approvedAt}){

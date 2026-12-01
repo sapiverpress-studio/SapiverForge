@@ -1,0 +1,26 @@
+name: Activity House contract
+on:
+  pull_request:
+    paths:
+      - 'lib/activity-house/**'
+      - 'netlify/functions/companion-book.mjs'
+      - 'scripts/*companion*'
+      - 'scripts/sync-activity-house.mjs'
+      - 'test/activity-house.test.mjs'
+      - '.github/workflows/activity-house-contract.yml'
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test test/activity-house.test.mjs test/companion-book-route.test.mjs test/approved-companion-sync.test.mjs
+      - name: Parse repository-pinned client scripts
+        run: |
+          node --input-type=module -e "import {houseJs} from './lib/activity-house/runtime.mjs';import {keyboardJs} from './lib/activity-house/music-house-assets.mjs';new Function(houseJs);new Function(keyboardJs);console.log('Client scripts parse')"

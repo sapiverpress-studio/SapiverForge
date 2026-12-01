@@ -27,9 +27,14 @@ jobs:
           node-version: '24'
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Validate companion sync contract before touching storage
-        run: node --test test/approved-companion-sync.test.mjs test/companion-book-route.test.mjs
+        run: node --test test/approved-companion-sync.test.mjs test/companion-book-route.test.mjs test/activity-house.test.mjs
       - name: Sync approved queue without a Netlify site build
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           COMPANION_REVISION: ${{ inputs.revision }}
         run: node scripts/approved-companion-sync.mjs
+      - name: Stage verified Activity House edition data without rebuilding the site
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          COMPANION_REVISION: ${{ inputs.revision }}
+        run: node scripts/sync-activity-house.mjs

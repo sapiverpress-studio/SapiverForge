@@ -2,10 +2,23 @@
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {authorisedRevision,stageArchive} from './approved-companion-sync.mjs';
+import {verifyHousePlan} from '../lib/activity-house/book-data.mjs';
 import {installHouseManifest} from '../lib/activity-house/route.mjs';
 const SHA=b=>createHash('sha256').update(b).digest('hex'),REV=/^[A-Za-z0-9_-]{32}$/;
 const GET={type:'json',consistency:'strong'},BIN={type:'arrayBuffer',consistency:'strong'};
-export async function syncHouseOne({source,dest,revision,packageArchive=stageArchive}){
+export async function verifyHousePublic(receipt,manifest,request=fetch){
+ const url=receipt.url,expected=verifyHousePlan(manifest,receipt);
+ const get=async(path,type)=>{const r=await request(url+path,{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000)});if(r.status!==200||!r.headers.get('content-type')?.startsWith(type))throw Error('Activity House asset unavailable: '+path);return r;};
+ const data=await (await get('house/book.json','application/json')).json();
+ if(JSON.stringify(data)!==JSON.stringify(expected))throw Error('Activity House public data differs from approved manifest');
+ const html=await (await get('house/','text/html')).text();
+ if(!html.includes('Learning tools')||!html.includes('integrity="sha256-'))throw Error('Activity House shell missing');
+ await Promise.all([get('house/app.js','application/javascript'),get('house/style.css','text/css'),get('house/keyboard','text/html'),get('house/keyboard.js','application/javascript')]);
+ const root=await request(url,{redirect:'manual',cache:'no-store',signal:AbortSignal.timeout(15000)});
+ if(root.status!==302||new URL(root.headers.get('location')||'',url).href!==url+'house/')throw Error('Permanent QR URL not routed to Activity House');
+ return url;
+}
+export async function syncHouseOne({source,dest,revision,packageArchive=stageArchive,verify=verifyHousePublic}){
  if(!REV.test(revision))throw Error('Invalid revision');
  const request=await source.get('companion-requests/'+revision,GET);
  if(!request)return {phase:'not_requested'};
@@ -20,13 +33,17 @@ export async function syncHouseOne({source,dest,revision,packageArchive=stageArc
  const id=m[1],prefix='books/'+id+'/',live=await dest.get(prefix+'receipt',GET);
  if(live?.bookId!==id||live.url!==done.url||live.status!=='published'||!Number.isFinite(Date.parse(live.publicApprovedAt))||live.sourceArchiveHash!==request.sourceHash)throw Error('Invalid live receipt');
  const prior=await dest.get(prefix+'house-v1/manifest',BIN);
- if(prior!==null){await installHouseManifest(dest,Buffer.from(prior),live);return {phase:'already_ready',url:live.url+'house/'};}
+ const readyKey='activity-house-sync/'+revision;
+ const ready=await dest.get(readyKey,GET);
+ if(prior!==null){await installHouseManifest(dest,Buffer.from(prior),live);if(ready?.phase==='verified'&&ready.manifestHash===live.manifestHash&&ready.sourceHash===request.sourceHash&&ready.url===live.url)return {phase:'already_ready',url:live.url};await verify(live,Buffer.from(prior));await dest.setJSON(readyKey,{phase:'verified',manifestHash:live.manifestHash,sourceHash:request.sourceHash,url:live.url,verifiedAt:new Date().toISOString()});return {phase:'already_ready',url:live.url};}
  const raw=await source.get(state.archiveKey,BIN);
  if(!raw||SHA(Buffer.from(raw))!==request.sourceHash)throw Error('Approved archive changed');
  const {receipt,manifest}=packageArchive(Buffer.from(raw),request.sourceHash);
  if(receipt.bookId!==id||receipt.manifestHash!==live.manifestHash||receipt.interiorHash!==live.interiorHash||receipt.interactiveHash!==live.interactiveHash||receipt.url!==live.url)throw Error('Edition mismatch');
  await installHouseManifest(dest,manifest,live);
- return {phase:'manifest_ready',url:live.url+'house/'};
+ await verify(live,manifest);
+ await dest.setJSON(readyKey,{phase:'verified',manifestHash:live.manifestHash,sourceHash:request.sourceHash,url:live.url,verifiedAt:new Date().toISOString()});
+ return {phase:'manifest_ready',url:live.url};
 }
 async function main(){
  if(process.env.GITHUB_REPOSITORY!=='sapiverpress-studio/SapiverForge'||process.env.GITHUB_REF!=='refs/heads/main'||!process.env.NETLIFY_AUTH_TOKEN)throw Error('Unapproved context');

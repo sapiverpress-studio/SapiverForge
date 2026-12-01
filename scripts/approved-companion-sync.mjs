@@ -48,7 +48,7 @@ export async function verifyPublic(receipt,request=fetch){
  const get=async (part,mime,max)=>{const r=await request(url+part,{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000)});if(r.status!==200||String(r.headers.get('content-type')||'').split(';')[0]!==mime)throw Error('Public companion unavailable');const chunks=[];let size=0;for await(const chunk of r.body||[]){size+=chunk.byteLength;if(size>max)throw Error('Public response too large');chunks.push(Buffer.from(chunk));}return Buffer.concat(chunks);};
  const pub=JSON.parse((await get('publication.json','application/json',100_000)).toString('utf8'));
  if(pub.status!=='published'||['bookId','manifestHash','interiorHash','interactiveHash','url'].some(k=>pub[k]!==receipt[k])||Object.keys(pub.pages||{}).length!==38||PAGES.some(k=>pub.pages[k]!==receipt.pages[k]))throw Error('Public receipt mismatch');
- if(SHA(await get('','text/html',2_000_000))!==receipt.interactiveHash)throw Error('Public HTML mismatch');
+ if(SHA(await get('index.html','text/html',2_000_000))!==receipt.interactiveHash)throw Error('Public HTML mismatch');
  for(let i=0;i<PAGES.length;i+=4)await Promise.all(PAGES.slice(i,i+4).map(async n=>{if(SHA(await get(n,'image/jpeg',5_000_000))!==receipt.pages[n])throw Error('Public page mismatch');}));
  return url;
 }

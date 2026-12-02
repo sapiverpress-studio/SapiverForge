@@ -1,0 +1,81 @@
+Here are the verification notes from the evidence desk for the **2026-12-02 UK morning briefing**.
+
+---
+
+### Strongest In-Scope Candidates
+
+#### **Candidate [1]: Amazon Ergo: A fast, cost-effective open-weights model**
+* **What is confirmed:** On December 1, 2026, Amazon (AWS / Frontier Model Research) introduced **Amazon Ergo**, its first frontier open-weights model designed specifically for software engineering and agentic workflows. It is a 1.1-trillion parameter Mixture-of-Experts (MoE) model with 55B active parameters per token and a 1M token context window. It is available on Amazon Bedrock ($1.00/M input, $3.00/M output tokens) and has downloadable weights hosted on Hugging Face.
+* **Important caveats:** While Amazon reports Ergo leads U.S. open-weights models on coding benchmarks like DeepSWE (74.2% pass@1), Chinese models such as Moonshot AI’s Kimi K3.1 Pro still outrank it on several public benchmarks. The "Amazon Ergo Open-Weights License" includes usage and non-circumvention restrictions, which some open-source developers note differs from traditional OSI open-source definitions.
+* **Publication recommendation:** **Suitable for publication today.** (Lead AI news story)
+
+---
+
+#### **Candidate [4]: Ty 1.0: Fast Python type checker and language server**
+* **What is confirmed:** Astral released version 1.0 of **`ty`**, its Rust-based Python type checker and Language Server Protocol (LSP) tool. OpenAI confirmed `ty` is now its default type checker across millions of lines of internal Python code, providing a median 24x speedup and 73% reduction in peak memory usage during migration.
+* **Important caveats:** Benchmark metrics are published by Astral. Conformance suite pass rates have reached ~97%, but community feedback notes ongoing edge-case development for complex dynamic patterns (e.g., specific framework plugins like Django/DRF). 
+* **Publication recommendation:** **Suitable for publication today.** (Strong developer tooling lead)
+
+---
+
+#### **Candidate [5]: Hackers stole 125K+ files from Canadian military export permit system in suspected AI-enabled breach**
+* **What is confirmed:** Canadian Foreign Affairs Minister Anita Anand confirmed that Global Affairs Canada detected an unauthorized intrusion into its New Export Controls Online System (NEXCOL), resulting in the exfiltration of over 125,000 files containing sensitive commercial and military export permit data. Canadian government officials publicly attributed the breach attempt to malicious actors utilizing AI-enabled cyber capabilities.
+* **Important caveats:** The specific identity or nation-state attribution of the threat actor has not been officially named. Technical forensics detailing exactly how AI tools were applied during the exploit have not been published beyond government statements.
+* **Publication recommendation:** **Suitable for publication today.** (High-priority tech policy and security story)
+
+---
+
+#### **Candidate [7]: GOP Sen. Kennedy says Howard Lutnick is "no longer willing to appear" before Senate Banking Committee on chip exports**
+* **What is confirmed:** On December 1, 2026, Republican Senators Tim Scott (Banking Committee Chair) and John Kennedy disclosed that US Commerce Secretary Howard Lutnick backed out of a scheduled December 10 hearing regarding US semiconductor export controls, oversight of Nvidia, and potential chip diversion via third-party entities. Both senators publicly stated they are prepared to issue a subpoena to compel his testimony.
+* **Important caveats:** The Commerce Department has not issued a formal public response to the subpoena threat, and scheduling negotiations remain fluid.
+* **Publication recommendation:** **Suitable for publication today.** (Major semiconductor regulation and policy story)
+
+---
+
+#### **Candidate [14]: AWS to rebuild analytics stack around DuckDB starting with Amazon Athena**
+* **What is confirmed:** At AWS re:Invent 2026, AWS announced it is standardizing its cloud analytics infrastructure (Amazon Athena, Redshift, and EMR) around the open-source in-process analytical engine **DuckDB**, following its August 2026 acquisition of DuckLabs. A DuckDB-powered preview engine for Amazon Athena was launched immediately.
+* **Important caveats:** Performance claims (up to 2x faster queries and 50% cost reductions) are AWS self-reported. Full integration across EMR and Redshift will roll out progressively through 2027.
+* **Publication recommendation:** **Suitable for publication today.**
+
+---
+
+#### **Candidate [13]: Google unveils Favorites and reports Search AI clicks in Search Console**
+* **What is confirmed:** Google announced **Favorites**, a feature unifying Preferred Sources in Search and Follows in Discover. Crucially for digital business and publishers, Search Console has begun rolling out explicit click tracking for Search AI features (such as AI Overviews and AI Mode) globally.
+* **Important caveats:** Reporting granularity in Search Console is rolling out progressively to webmasters.
+* **Publication recommendation:** **Suitable for publication today.**
+
+---
+
+#### **Candidate [8]: Claude 5-minute prompt cache vs GPT 30-minute cache: the cost of pauses**
+* **What is confirmed:** AI observability vendor Requesty.ai published telemetry analyzing 30 days of coding-agent usage (Claude Code, OpenCode, Codex, etc.). The data indicates that Anthropic's 5-minute default prompt cache TTL causes developers to lose 15.2% of their API bill to cache rebuilding during typical 5-to-30-minute breaks, compared to 0.8% for OpenAI's GPT models (which use a 30-minute cache TTL).
+* **Important caveats:** Findings rely on single-vendor telemetry; caching behavior can vary based on custom client configuration settings or subscription plans vs. raw API usage.
+* **Publication recommendation:** **Suitable for publication today** as a technical analysis piece.
+
+---
+
+#### **Candidate [15]: Marvell reports Q3 revenue up 52% YoY to $3.16B**
+* **What is confirmed:** Marvell Technology reported fiscal Q3 revenue of $3.16 billion (up 52% YoY), driven by strong data center AI demand. 
+* **Important caveats:** Despite meeting Q3 revenue expectations, its Q4 guidance missed upper-bound analyst expectations, triggering a ~9% drop in after-hours trading.
+* **Publication recommendation:** **Suitable for publication today** (Secondary business listing).
+
+---
+
+### In-Scope Research Papers (Candidates [16]–[19])
+*Note: Evaluated as author claims per guidelines.*
+
+* **Candidate [16] (*Omni-modal Compression can be Surprisingly Simple*):** Proposes Simple Omni Compression (SOC), a training-free framework that relies on intrinsic attention saliency rather than complex heuristics to compress multimodal LLM inputs. **Suitable for research coverage.**
+* **Candidate [17] (*Scaling Mixture-of-Experts Image Generators with Better Representations*):** Introduces Repr-MoE, grounding visual generators in pretrained visual encoders to overcome performance plateaus in MoE image models. **Suitable for research coverage.**
+* **Candidate [18] (*PersonaFactory*):** Presents a synthetic persona generation framework resulting in 740k personas across 85 languages to improve diversity in LLM user prompt synthesis. **Suitable for research coverage.**
+* **Candidate [19] (*Memryoshka*):** Proposes an adaptive-fidelity video memory allocation method using nested bitstreams to retain broader temporal context for streaming vision-language models (VLMs). **Suitable for research coverage.**
+
+---
+
+### Out of Scope Candidates (Do Not Publish)
+
+* **Candidate [0] & Candidate [6] (Warren Buffett dies at 96):** Marked/categorized as general finance/celebrity obituary. Out of scope for Sapiver Forge's AI & tech core briefing.
+* **Candidate [2] (Michael Caine dies):** Out of scope (Arts/Celebrity obituary).
+* **Candidate [3] (Cryptopocalypse - argmin.net):** Marked OUT OF SCOPE.
+* **Candidate [9] (US House passes BAAJA permitting overhaul):** Out of scope (General energy grid/environmental legislation).
+* **Candidate [10] (Goals don't work - adam.ci):** Out of scope (Lifestyle/Personal development blog).
+* **Candidate [11] (MongoDB Q3 earnings):** Marked OUT OF SCOPE.
+* **Candidate [12] (Micromorts - hugo0.com):** Out of scope (General probability/lifestyle).

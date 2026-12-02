@@ -79,3 +79,32 @@ test('paperback input rejects arbitrary URLs and foreign tags',()=>{
  assert.equal(paperbackAsin('https://amazon.co.uk/Title/dp/B012345678/ref=x?tag='+ASSOCIATE_TAG),'B012345678');
  for(const s of ['https://amazon.co.uk.evil.example/dp/B012345678','http://amazon.co.uk/dp/B012345678','https://amazon.co.uk/dp/B012345678?tag=wrong-21','https://amzn.to/short','https://amazon.co.uk/s?k=book','javascript:alert(1)'])assert.throws(()=>paperbackAsin(s));
 });
+
+import {approveLaunch,launchFeed} from '../lib/activity-house/book-launch.mjs';
+import {bookLaunchHandler} from '../lib/activity-house/book-launch-route.mjs';
+test('launch approval updates only exact existing library card and queues its library destination',async()=>{
+ const a=libraryFixture(),b=libraryFixture({title:'Other book'}),s=libraryStore([a,b]),r=a.entries[0][1];
+ const input={bookId:a.id,title:'Winter Canal Walk',manifestHash:r.manifestHash,interiorHash:r.interiorHash,product:'B012345678',confirmed:true};
+ const base='https://suite.sapiverpress.co.uk';
+ const request=(secret,origin=base)=>new Request(base+'/api/book-launch',{method:'POST',headers:{authorization:'Bearer '+secret,origin,'content-type':'application/json'},body:JSON.stringify(input)});
+ assert.equal((await bookLaunchHandler(request('wrong'),s,{password:'secret'})).status,401);
+ assert.equal((await bookLaunchHandler(request('secret','https://evil.example'),s,{password:'secret'})).status,403);
+ assert.equal((await launchFeed(s)).items.length,0);
+ await assert.rejects(approveLaunch(s,{...input,confirmed:false}));
+ await assert.rejects(approveLaunch(s,{...input,manifestHash:'a'.repeat(64)}));
+ const result=await bookLaunchHandler(request('secret'),s,{password:'secret'});
+ assert.equal(result.status,202);
+ const queued=await result.json();
+ assert.equal(queued.pin.link,base+'/activity-books/?book='+a.id);
+ assert.equal((await launchFeed(s)).items.length,1);
+ assert.deepEqual((await launchFeed(s)).items[0],queued.pin);
+ const page=await (await libraryHandler(new Request(queued.pin.link),s)).text();
+ assert.equal((page.match(/data-book-id="/g)||[]).length,1);assert.ok(page.includes(a.id));assert.ok(!page.includes(b.id));assert.ok(page.includes('B012345678?tag='+ASSOCIATE_TAG));assert.ok(!page.includes('href="/"'));
+ assert.equal((await listLibraryBooks(s)).find(x=>x.bookId===b.id).amazon,null);
+ assert.equal((await approveLaunch(s,input)).phase,'queued');
+ await assert.rejects(approveLaunch(s,{...input,product:'B987654321'}));
+ const posted=await bookLaunchHandler(new Request(base+'/api/book-launch?book_id='+a.id),s,{fetchImpl:async()=>new Response(JSON.stringify({byBookId:{[a.id]:{pinId:'123',link:queued.pin.link}}}),{status:200})});
+ assert.equal((await posted.json()).phase,'posted');
+ await registerPaperback(s,{bookId:a.id,title:'Winter Canal Walk',operation:'remove',confirmed:true});
+ assert.equal((await launchFeed(s)).items.length,0);
+});

@@ -135,7 +135,7 @@ jobs:
           import {readFileSync} from 'node:fs';
           const base='https://suite.sapiverpress.co.uk';
           const hash=b=>createHash('sha256').update(b).digest('hex');
-          for(const p of ['index.html','app.mjs','zip.mjs','style.css']){
+          for(const p of ['index.html','app.mjs','zip.mjs','guide.mjs','style.css']){
             const r=await fetch(base+'/book-launch/'+(p==='index.html'?'':p),{redirect:'error',cache:'no-store'});
             if(!r.ok||hash(Buffer.from(await r.arrayBuffer()))!==hash(readFileSync('public/book-launch/'+p)))throw Error('Live launch asset differs: '+p);
           }

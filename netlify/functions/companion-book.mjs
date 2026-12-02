@@ -10,7 +10,7 @@ export default async request=>{
  }
  const store=getStore({name:'hen-bea-companion-books',consistency:'strong'});
  if(path==='/api/book-launch'||path==='/api/book-launch-feed')return bookLaunchHandler(request,store,{password:Netlify.env.get('BOOK_LAUNCH_PASSWORD')||Netlify.env.get('VIDEO_UPLOAD_PASSWORD')||''});
- if(path==='/activity-books'||path==='/activity-books/')return libraryHandler(request,store);
+ if(path==='/activity-books'||path==='/activity-books/'||path==='/activity-books/sitemap.xml')return libraryHandler(request,store);
  return createActivityHouseHandler(store)(request);
 };
 export const config={path:['/activity-books','/activity-books/','/activity-books/:id','/activity-books/:id/*','/api/book-launch','/api/book-launch-feed']};

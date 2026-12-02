@@ -35,3 +35,20 @@ test('real deflated ZIP with original manifest and interior produces the same ed
  const out=await inspectCompleteBook(Buffer.concat([...parts,cd,end]));
  assert.equal(out.manifestHash,hash(manifest));assert.equal(out.interiorHash,hash(interior));assert.equal(out.bookId,'hb-'+hash('sapiver-book-v1\n'+hash(manifest)+'\n'+hash(interior)).slice(0,32));
 });
+
+import {guideHtml,chooseSamples} from '../public/book-launch/guide.mjs';
+import {resolvePaperbackProduct} from '../lib/activity-house/book-launch-route.mjs';
+test('offline guide contains exact ASIN, numbered downloads, escaped text, and copy controls',()=>{
+ const plan={title:'<script>unsafe</script>',age:'5-6',pages:[{page:1,area:'math'},{page:2,area:'spell'},{page:3,area:'music'}]};
+ const images=chooseSamples(plan).map(p=>({...p,dataUrl:'data:image/jpeg;base64,abcd'}));
+ const html=guideHtml({plan,bookId:id,asin:'B012345678',images});
+ assert.ok(html.includes('&lt;script&gt;unsafe&lt;/script&gt;'));assert.ok(!html.includes('<script>unsafe</script>'));
+ assert.ok(html.includes('B012345678'));assert.equal((html.match(/download="Aplus-/g)||[]).length,3);assert.ok(html.includes('Copy Headline'));assert.ok(html.includes('Standard Three Images and Text'));
+ assert.throws(()=>guideHtml({plan,bookId:id,asin:'bad',images}));
+});
+test('only approved Amazon short redirects are resolved and foreign hosts never fetched',async()=>{
+ const calls=[],fetchImpl=async url=>{calls.push(url);return new Response(null,{status:302,headers:{location:'https://www.amazon.co.uk/dp/B012345678?tag=sapiverpres03-21'}});};
+ assert.equal(await resolvePaperbackProduct('https://link.amazon/abc',fetchImpl),'https://www.amazon.co.uk/dp/B012345678?tag=sapiverpres03-21');assert.equal(calls.length,1);
+ await assert.rejects(resolvePaperbackProduct('https://link.amazon/abc',async()=>new Response(null,{status:302,headers:{location:'https://evil.test/dp/B012345678'}})),/Amazon UK/);
+ assert.equal(await resolvePaperbackProduct('B012345678',fetchImpl),'B012345678');
+});

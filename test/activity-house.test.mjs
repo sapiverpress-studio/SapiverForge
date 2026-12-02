@@ -108,3 +108,23 @@ test('launch approval updates only exact existing library card and queues its li
  await registerPaperback(s,{bookId:a.id,title:'Winter Canal Walk',operation:'remove',confirmed:true});
  assert.equal((await launchFeed(s)).items.length,0);
 });
+
+test('Google sitemap follows confirmed paperback registrations, never companion-only or private editions',async()=>{
+ const a=libraryFixture({title:'Snow & Ice'}),b=libraryFixture({title:'Companion only'}),p=libraryFixture({title:'Private',status:'pilot'});
+ const s=libraryStore([a,b,p]),base='https://suite.sapiverpress.co.uk/activity-books/',mapUrl=base+'sitemap.xml',detail=base+'?book='+a.id;
+ const read=async()=>{const r=await libraryHandler(new Request(mapUrl),s);assert.equal(r.status,200);assert.match(r.headers.get('content-type'),/^application\/xml/);return r.text()};
+ assert.equal(((await read()).match(/<loc>/g)||[]).length,1);
+ await registerPaperback(s,{bookId:a.id,title:'Snow & Ice',product:'B012345678',confirmed:true});
+ let xml=await read();assert.ok(xml.includes('<loc>'+detail+'</loc>'));assert.ok(!xml.includes(b.id));assert.ok(!xml.includes(p.id));assert.ok(!xml.includes('/house/'));
+ const page=await libraryHandler(new Request(detail),s),html=await page.text();
+ assert.equal(page.status,200);assert.ok(html.includes('<link rel="canonical" href="'+detail+'">'));assert.match(html,/<title>Snow &amp; Ice \| Activity book for ages 5-6/);assert.ok(!html.includes(b.id));
+ assert.ok((await (await libraryHandler(new Request(base),s)).text()).includes('href="'+detail+'"'));
+ assert.match(await (await libraryHandler(new Request(base+'?book='+b.id),s)).text(),/name="robots" content="noindex, follow"/);
+ assert.equal((await libraryHandler(new Request(base+'?book='+p.id),s)).status,404);
+ assert.equal((await libraryHandler(new Request(mapUrl,{method:'POST'}),s)).status,405);
+ assert.equal(await (await libraryHandler(new Request(mapUrl,{method:'HEAD'}),s)).text(),'');
+ await registerPaperback(s,{bookId:a.id,title:'Snow & Ice',operation:'remove',confirmed:true});
+ assert.ok(!(await read()).includes(a.id));
+ const broken={async *list(){throw Error('storage unavailable')}};
+ assert.equal((await libraryHandler(new Request(mapUrl),broken)).status,503);
+});

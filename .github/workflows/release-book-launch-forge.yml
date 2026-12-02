@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
-    if: github.repository == 'sapiverpress-studio/SapiverForge' && github.ref == 'refs/heads/main' && (inputs.confirm == 'RELEASE' || (github.event_name == 'push' && github.actor == 'sapiverpress-studio' && github.event.head_commit.message == '[skip netlify] Owner approved Book Launch Forge production release 2026-12-02'))
+    if: github.repository == 'sapiverpress-studio/SapiverForge' && github.ref == 'refs/heads/main' && (inputs.confirm == 'RELEASE' || (github.event_name == 'push' && github.actor == 'sapiverpress-studio' && github.event.head_commit.message == '[skip netlify] Owner approved ordered launch and A+ HTML production release 2026-12-02'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:

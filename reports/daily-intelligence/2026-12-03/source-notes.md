@@ -1,5 +1,8 @@
-# Sources for The CEO, the clearance, and the chip leak
+# Sources and notes
 
-- [Politico: Jensen Huang was visibly rattled by Elizabeth Warren, who suggested he should be prosecuted if he lied about China sales; Trump mocked Warren for the "grilling" (Politico)](https://www.politico.com/live-updates/2026/12/03/congress/warren-huang-nvidia-hearing-01191561)
-- Daily Brief date: 2026-12-03
-- Confidence: 0.95
+- [Associated Press](https://apnews.com/article/b4765a51b25d9f93477cf2a3a2f161ff)
+- https://www.banking.senate.gov/hearings/protecting-americas-ai-advantage-oversight-of-us-export-controls
+- https://www.reuters.com/world/china/us-senators-grill-nvidia-ceo-jensen-huang-over-china-first-public-hearing-2026-12-03/
+- https://time.com/article/2026/12/03/jensen-huang-hearing-highlights-takeaways/
+
+Removed erroneous claim that the clearance itself was undisclosed and unsupported admission of confirmed diversion. AP reports questions about relationship disclosure; Senate notice confirms hearing.

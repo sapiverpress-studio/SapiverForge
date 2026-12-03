@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "type": "sapiver_forge_news_intelligence",
-  "date": "2026-12-02",
-  "generated_at": "2026-12-02T02:08:07.008Z",
+  "date": "2026-12-03",
+  "generated_at": "2026-12-03T07:02:23.397Z",
   "source_set": [
     "Techmeme",
     "Reuters",
@@ -15,7 +15,7 @@
       "name": "Techmeme",
       "ok": true,
       "item_count": 12,
-      "elapsed_ms": 459,
+      "elapsed_ms": 617,
       "collection_mode": "rss",
       "original_link_count": 12
     },
@@ -23,22 +23,22 @@
       "name": "Reuters",
       "ok": false,
       "item_count": 0,
-      "elapsed_ms": 237,
+      "elapsed_ms": 428,
       "error": "401 HTTP Forbidden"
     },
     {
       "name": "Hacker News",
       "ok": true,
       "item_count": 10,
-      "elapsed_ms": 367,
+      "elapsed_ms": 428,
       "collection_mode": "api",
-      "original_link_count": 10
+      "original_link_count": 9
     },
     {
       "name": "Hugging Face",
       "ok": true,
       "item_count": 12,
-      "elapsed_ms": 319,
+      "elapsed_ms": 370,
       "collection_mode": "api",
       "original_link_count": 12
     },
@@ -46,7 +46,7 @@
       "name": "Sifted",
       "ok": false,
       "item_count": 0,
-      "elapsed_ms": 1404,
+      "elapsed_ms": 1912,
       "error": "Sifted returned no usable articles: 404 Not Found"
     }
   ],
@@ -59,92 +59,76 @@
     "Reuters, Sifted unavailable during discovery; edition proceeded with 3/5 source families."
   ],
   "release_blockers": [],
-  "newsletter_subject": "Sapiver Forge Daily Brief — 2026-12-02",
-  "overall_confidence": 0.88,
+  "newsletter_subject": "Sapiver Forge Daily Brief — 2026-12-03",
+  "overall_confidence": 0.9,
   "stories": [
     {
       "category": "lead",
-      "headline": "Amazon enters the open-weights arena with Ergo",
-      "confirmed_fact": "Amazon has released Ergo, a 1.1-trillion parameter Mixture-of-Experts model designed for software engineering, available on AWS Bedrock and Hugging Face. It features a 1M token context window and 55B active parameters per token.",
-      "why_it_matters": "As a frontier model specifically tuned for coding and agentic workflows, Ergo aims to compete in the developer tooling space, though it currently trails some Chinese models on public coding benchmarks.",
-      "interpretation": "Amazon is clearly trying to capture the developer ecosystem by offering a model that balances performance with cost-effective open-weights access, though the restrictive license suggests they are keeping a tight leash on how it is used.",
+      "headline": "NSA Urges Urgent Shift to Post-Quantum Cryptography",
+      "confirmed_fact": "The NSA has advised operators of National Security Systems to immediately accelerate their migration to CNSA 2.0 post-quantum standards following recent AI-driven mathematical discoveries. A joint statement from the NSA, CISA, and ONCD confirmed that while these discoveries affect active cryptographic systems, there is currently no evidence of widespread threat.",
+      "why_it_matters": "This marks a significant escalation in the urgency of protecting critical infrastructure against future quantum-enabled decryption, moving from long-term planning to immediate implementation.",
+      "interpretation": "The coordinated nature of this guidance, backed by major tech firms, suggests the industry is moving to standardise its defensive posture before the threat landscape shifts further.",
       "confidence": 0.95,
-      "source": "aboutamazon.com",
+      "source": "nsa.gov",
       "discovered_via": "Hacker News",
-      "source_title": "Amazon Ergo: A fast, cost-effective open-weights model",
-      "url": "https://www.aboutamazon.com/amazon-ergo",
-      "discovery_url": "https://news.ycombinator.com/item?id=50718402",
+      "source_title": "NSA advises immediate transition to post-quantum cryptography",
+      "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/",
+      "discovery_url": "https://news.ycombinator.com/item?id=50730738",
       "link_quality": "original",
-      "published_at": "2026-12-01T17:52:30.000Z",
-      "discovery_score": 8.776
-    },
-    {
-      "category": "technology",
-      "headline": "Canadian military export system hit by AI-enabled breach",
-      "confirmed_fact": "Global Affairs Canada confirmed that over 125,000 files were stolen from its NEXCOL export permit system in an unauthorized intrusion. Government officials have publicly attributed the breach to actors using AI-enabled cyber capabilities.",
-      "why_it_matters": "The theft of sensitive military and commercial export data represents a significant security failure, highlighting the potential risks when state systems are targeted by sophisticated, AI-augmented adversaries.",
-      "interpretation": "While the government has pointed to AI as a factor, the lack of specific technical forensics means we are seeing the political fallout of a major breach before we fully understand the mechanics of the attack.",
-      "confidence": 0.85,
-      "source": "Christopher Nardi/National Post",
-      "discovered_via": "Techmeme",
-      "source_title": "Canadian Foreign Affairs Minister Anita Anand says hackers stole 125K+ files from a military export permit system, as part of a suspected AI-enabled breach (Christopher Nardi/National Post)",
-      "url": "https://nationalpost.com/news/canadian-politics/hackers-stole-at-least-125000-files-from-sensitive-government-military-export-system/",
-      "discovery_url": "https://www.techmeme.com/261201/p58",
-      "link_quality": "original",
-      "published_at": "2026-12-02T00:55:01.000Z",
-      "discovery_score": 8.05
+      "published_at": "2026-12-02T15:52:27.000Z",
+      "discovery_score": 8.219
     },
     {
       "category": "business",
-      "headline": "AWS pivots analytics stack to DuckDB",
-      "confirmed_fact": "AWS is standardizing its core analytics services—including Athena, Redshift, and EMR—around the open-source engine DuckDB. A preview of the DuckDB-powered Athena engine is now available.",
-      "why_it_matters": "This is a major architectural shift for AWS, aiming to improve query speeds and reduce costs for users by integrating the technology acquired through its recent purchase of DuckLabs.",
-      "interpretation": "AWS is betting that in-process analytical engines are the future of cloud data, effectively betting its entire analytics portfolio on the performance gains of DuckDB.",
+      "headline": "Jensen Huang Softens Stance on Megaspeed Scandal",
+      "confirmed_fact": "In prepared testimony for the Senate Banking Committee, Nvidia CEO Jensen Huang adjusted his language regarding the Megaspeed chip diversion scandal, shifting from a definitive denial to a statement of personal belief. He also highlighted new internal compliance tools, dubbed 'Fleet Intelligence', as part of the company's response.",
+      "why_it_matters": "The shift in phrasing from his earlier House testimony suggests a more cautious legal strategy as Congressional scrutiny intensifies.",
+      "interpretation": "Huang is attempting to pivot the narrative toward internal remediation, though the effectiveness of these new compliance tools remains to be tested in practice.",
       "confidence": 0.9,
-      "source": "Paul Sawers/The New Stack",
+      "source": "Nikole Killion/CBS News",
       "discovered_via": "Techmeme",
-      "source_title": "AWS plans to move its analytics portfolio onto open-source database DuckDB, starting with Amazon Athena, three months after acquiring DuckDB developer DuckLabs (Paul Sawers/The New Stack)",
-      "url": "https://thenewstack.io/aws-duckdb-athena-redshift-emr/",
-      "discovery_url": "https://www.techmeme.com/261201/p52",
+      "source_title": "Prepared statement to the Senate Banking Committee: Jensen Huang vows to \"get to the bottom of\" the Megaspeed scandal and cooperate on any investigations (Nikole Killion/CBS News)",
+      "url": "https://www.cbsnews.com/news/nvidia-ceo-jensen-huang-opening-statement-senate-banking-committee/",
+      "discovery_url": "https://www.techmeme.com/261202/p52",
       "link_quality": "original",
-      "published_at": "2026-12-01T22:20:00.000Z",
-      "discovery_score": 7.462
+      "published_at": "2026-12-03T04:20:46.000Z",
+      "discovery_score": 7.588
+    },
+    {
+      "category": "business",
+      "headline": "DayOne Data Centers Cuts Ties with Megaspeed Unit",
+      "confirmed_fact": "DayOne Data Centers has begun terminating contracts with Speedmatrix, a Malaysian subsidiary of Megaspeed, following the US Commerce Department's decision to add the firm to the Entity List in late November.",
+      "why_it_matters": "This move demonstrates the tangible, immediate impact of US trade restrictions on global data centre operations and the broader supply chain.",
+      "interpretation": "The ripple effect of the Megaspeed blacklisting is prompting infrastructure providers to rapidly decouple from affected entities to avoid potential regulatory exposure.",
+      "confidence": 0.88,
+      "source": "Kari Soo Lindberg/Bloomberg",
+      "discovered_via": "Techmeme",
+      "source_title": "Sources: DayOne told lenders last week it's cutting ties with Megaspeed's Malaysian unit, after Megaspeed and its subsidiaries were added to the US' Entity List (Kari Soo Lindberg/Bloomberg)",
+      "url": "https://www.bloomberg.com/news/articles/2026-12-03/dayone-cuts-ties-with-megaspeed-unit-following-us-chip-curbs",
+      "discovery_url": "https://www.techmeme.com/261202/p50",
+      "link_quality": "original",
+      "published_at": "2026-12-03T03:50:37.000Z",
+      "discovery_score": 7.407
     },
     {
       "category": "developer",
-      "headline": "Astral releases ty 1.0, adopted by OpenAI",
-      "confirmed_fact": "Astral has launched version 1.0 of 'ty', a Rust-based Python type checker and LSP tool. OpenAI has migrated its internal Python codebase to the tool, reporting a 24x speedup and 73% reduction in memory usage.",
-      "why_it_matters": "For large-scale Python projects, the performance gains reported by OpenAI suggest that 'ty' could significantly reduce the overhead of maintaining type safety in complex, dynamic codebases.",
-      "interpretation": "When a company the size of OpenAI swaps out its core tooling for a new Rust-based alternative, it is a strong signal that the developer tooling market is moving away from slower, legacy Python-based checkers.",
-      "confidence": 0.9,
-      "source": "astral.sh",
+      "headline": "WireGuard Initiates Post-Quantum v2 Development",
+      "confirmed_fact": "Following recent AI-related cryptographic discoveries, the WireGuard project has begun exploratory work on 'WireGuard v2' to integrate post-quantum standards. Creator Jason A. Donenfeld noted that users can currently use 256-bit pre-shared keys as a temporary mitigation.",
+      "why_it_matters": "This is a direct, practical response from the open-source community to the broader security concerns highlighted by the NSA's recent advisory.",
+      "interpretation": "The project is prioritising long-term resilience, though it remains in the early design phase with no formal standards or code yet available.",
+      "confidence": 0.85,
+      "source": "lists.zx2c4.com",
       "discovered_via": "Hacker News",
-      "source_title": "Ty 1.0: Fast Python type checker and language server",
-      "url": "https://astral.sh/blog/ty-1.0",
-      "discovery_url": "https://news.ycombinator.com/item?id=50717444",
+      "source_title": "Post Quantum WireGuard, WireGuard v2, ongoing AI discoveries, and so forth",
+      "url": "https://lists.zx2c4.com/pipermail/wireguard/2026-December/009817.html",
+      "discovery_url": "https://news.ycombinator.com/item?id=50736464",
       "link_quality": "original",
-      "published_at": "2026-12-01T16:55:20.000Z",
-      "discovery_score": 8.066
-    },
-    {
-      "category": "ai",
-      "headline": "The hidden cost of short prompt caches",
-      "confirmed_fact": "Telemetry from Requesty.ai shows that Anthropic's 5-minute prompt cache TTL leads to 15.2% of API bills being spent on cache rebuilding during short breaks, compared to 0.8% for OpenAI's 30-minute TTL.",
-      "why_it_matters": "Developers using coding agents may be paying a significant 'pause tax' due to aggressive cache expiration, which can silently inflate costs during standard development workflows.",
-      "interpretation": "It is a classic case of a technical default having a very real financial impact; developers who take a quick coffee break might be inadvertently paying for the privilege.",
-      "confidence": 0.8,
-      "source": "requesty.ai",
-      "discovered_via": "Hacker News",
-      "source_title": "Claude 5-minute prompt cache vs GPT 30-minute cache: the cost of pauses",
-      "url": "https://www.requesty.ai/blog/claude-5-minute-prompt-cache",
-      "discovery_url": "https://news.ycombinator.com/item?id=50717029",
-      "link_quality": "original",
-      "published_at": "2026-12-01T16:27:59.000Z",
-      "discovery_score": 7.808
+      "published_at": "2026-12-02T21:26:00.000Z",
+      "discovery_score": 8.13
     }
   ],
-  "practical_takeaway": "If you are managing large Python codebases, consider testing Astral's 'ty' for performance gains. For teams using AI coding agents, be aware that short prompt cache TTLs can lead to unexpected API costs during breaks; check your provider's caching policy and adjust your workflows accordingly.",
-  "watch_next": "Monitor the upcoming Senate Banking Committee hearings regarding semiconductor export controls, as the potential subpoena of Secretary Lutnick could signal a shift in how the US regulates chip diversion.",
+  "practical_takeaway": "Organisations should review the NSA's CNSA 2.0 guidance immediately. While the mandate applies to National Security Systems, the industry-wide backing from major tech firms suggests that commercial infrastructure will likely follow suit. If you rely on WireGuard, consider implementing the 256-bit pre-shared key feature as a stopgap while awaiting future v2 developments.",
+  "watch_next": "Monitor the upcoming Senate Banking Committee hearing for further details on Nvidia's 'Fleet Intelligence' compliance tools and any additional evidence regarding the Megaspeed chip diversion.",
   "daily_email_extras": {
     "learn": {
       "label": "Sapiver Learn · Day 034",
@@ -153,21 +137,21 @@
       "url": "https://suite.sapiverpress.co.uk/learn/lessons/day-034/"
     },
     "parents": {
-      "label": "AI Inquisitive Parents · Day 091",
-      "title": "My Multi-Timer Kitchen",
-      "summary": "Run up to six named cooking timers together, restore active countdowns after refresh and keep favourite family timings ready to reuse.",
-      "url": "https://suite.sapiverpress.co.uk/parents/projects/day-091/",
-      "image": "https://suite.sapiverpress.co.uk/parents/projects/day-091/poster.png"
+      "label": "AI Inquisitive Parents · Day 093",
+      "title": "Our Family Flip Discs",
+      "summary": "Trap and flip the computer’s discs on 6×6 or 8×8 boards, with legal-move guidance, two opponent levels and a private local match record.",
+      "url": "https://suite.sapiverpress.co.uk/parents/projects/day-093/",
+      "image": "https://suite.sapiverpress.co.uk/parents/projects/day-093/poster.png"
     }
   },
   "social": {
-    "date": "2026-12-02",
-    "lead_headline": "Amazon enters the open-weights arena with Ergo",
-    "facebook_post": "Amazon enters the open-weights arena with Ergo\n\nAs a frontier model specifically tuned for coding and agentic workflows, Ergo aims to compete in the developer tooling space, though it currently trails some Chinese models on public coding benchmarks.\n\nToday's Sapiver Forge Daily Brief covers 5 developments across AI, technology and business.\n\nhttps://suite.sapiverpress.co.uk/daily-brief/",
-    "pinterest_title": "Amazon enters the open-weights arena with Ergo",
-    "pinterest_description": "As a frontier model specifically tuned for coding and agentic workflows, Ergo aims to compete in the developer tooling space, though it currently trails some Chinese models on public coding benchmarks.\n\nRead today's Sapiver Forge Daily Brief: https://suite.sapiverpress.co.uk/daily-brief/",
-    "tiktok_caption": "Amazon enters the open-weights arena with Ergo. Today's Sapiver Forge Daily Brief separates what is confirmed from what it might mean. #SapiverForge #AI #Technology #Business",
-    "spoken_script": "Amazon enters the open-weights arena with Ergo. Amazon has released Ergo, a 1.1-trillion parameter Mixture-of-Experts model designed for software engineering, available on AWS Bedrock and Hugging Face. Read the Sapiver Forge Daily Brief."
+    "date": "2026-12-03",
+    "lead_headline": "NSA Urges Urgent Shift to Post-Quantum Cryptography",
+    "facebook_post": "NSA Urges Urgent Shift to Post-Quantum Cryptography\n\nThis marks a significant escalation in the urgency of protecting critical infrastructure against future quantum-enabled decryption, moving from long-term planning to immediate implementation.\n\nToday's Sapiver Forge Daily Brief covers 4 developments across AI, technology and business.\n\nhttps://suite.sapiverpress.co.uk/daily-brief/",
+    "pinterest_title": "NSA Urges Urgent Shift to Post-Quantum Cryptography",
+    "pinterest_description": "This marks a significant escalation in the urgency of protecting critical infrastructure against future quantum-enabled decryption, moving from long-term planning to immediate implementation.\n\nRead today's Sapiver Forge Daily Brief: https://suite.sapiverpress.co.uk/daily-brief/",
+    "tiktok_caption": "NSA Urges Urgent Shift to Post-Quantum Cryptography. Today's Sapiver Forge Daily Brief separates what is confirmed from what it might mean. #SapiverForge #AI #Technology #Business",
+    "spoken_script": "NSA Urges Urgent Shift to Post-Quantum Cryptography. The NSA has advised operators of National Security Systems to immediately accelerate their migration to CNSA 2.0 post-quantum standards following recent AI-driven mathematical discoveries. Read the Sapiver Forge Daily Brief."
   },
-  "candidate_id": "48b3466ef83cb5a2a0d709b1bfa27a0c0d645c46cc4ccb062d21925bbf625aab"
+  "candidate_id": "9297f257625762e86a93e3416dc5989c48e3c1e02fbaa9f43cc547070530216a"
 }

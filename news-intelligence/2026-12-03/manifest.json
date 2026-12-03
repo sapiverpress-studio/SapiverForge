@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "type": "sapiver_forge_news_intelligence",
+  "date": "2026-12-03",
+  "generated_at": "2026-12-03T07:02:23.397Z",
+  "source_set": [
+    "Techmeme",
+    "Reuters",
+    "Hacker News",
+    "Hugging Face",
+    "Sifted"
+  ],
+  "source_status": [
+    {
+      "name": "Techmeme",
+      "ok": true,
+      "item_count": 12,
+      "elapsed_ms": 617,
+      "collection_mode": "rss",
+      "original_link_count": 12
+    },
+    {
+      "name": "Reuters",
+      "ok": false,
+      "item_count": 0,
+      "elapsed_ms": 428,
+      "error": "401 HTTP Forbidden"
+    },
+    {
+      "name": "Hacker News",
+      "ok": true,
+      "item_count": 10,
+      "elapsed_ms": 428,
+      "collection_mode": "api",
+      "original_link_count": 9
+    },
+    {
+      "name": "Hugging Face",
+      "ok": true,
+      "item_count": 12,
+      "elapsed_ms": 370,
+      "collection_mode": "api",
+      "original_link_count": 12
+    },
+    {
+      "name": "Sifted",
+      "ok": false,
+      "item_count": 0,
+      "elapsed_ms": 1912,
+      "error": "Sifted returned no usable articles: 404 Not Found"
+    }
+  ],
+  "healthy_source_count": 3,
+  "human_approval_required": true,
+  "approved_for_automatic_distribution": false,
+  "newsletter_ready_for_human_approval": true,
+  "quality_status": "ready_with_warnings",
+  "quality_warnings": [
+    "Reuters, Sifted unavailable during discovery; edition proceeded with 3/5 source families."
+  ],
+  "release_blockers": [],
+  "newsletter_subject": "Sapiver Forge Daily Brief — 2026-12-03",
+  "overall_confidence": 0.9,
+  "stories": [
+    {
+      "category": "lead",
+      "headline": "NSA Urges Urgent Shift to Post-Quantum Cryptography",
+      "confirmed_fact": "The NSA has advised operators of National Security Systems to immediately accelerate their migration to CNSA 2.0 post-quantum standards following recent AI-driven mathematical discoveries. A joint statement from the NSA, CISA, and ONCD confirmed that while these discoveries affect active cryptographic systems, there is currently no evidence of widespread threat.",
+      "why_it_matters": "This marks a significant escalation in the urgency of protecting critical infrastructure against future quantum-enabled decryption, moving from long-term planning to immediate implementation.",
+      "interpretation": "The coordinated nature of this guidance, backed by major tech firms, suggests the industry is moving to standardise its defensive posture before the threat landscape shifts further.",
+      "confidence": 0.95,
+      "source": "nsa.gov",
+      "discovered_via": "Hacker News",
+      "source_title": "NSA advises immediate transition to post-quantum cryptography",
+      "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/",
+      "discovery_url": "https://news.ycombinator.com/item?id=50730738",
+      "link_quality": "original",
+      "published_at": "2026-12-02T15:52:27.000Z",
+      "discovery_score": 8.219
+    },
+    {
+      "category": "business",
+      "headline": "Jensen Huang Softens Stance on Megaspeed Scandal",
+      "confirmed_fact": "In prepared testimony for the Senate Banking Committee, Nvidia CEO Jensen Huang adjusted his language regarding the Megaspeed chip diversion scandal, shifting from a definitive denial to a statement of personal belief. He also highlighted new internal compliance tools, dubbed 'Fleet Intelligence', as part of the company's response.",
+      "why_it_matters": "The shift in phrasing from his earlier House testimony suggests a more cautious legal strategy as Congressional scrutiny intensifies.",
+      "interpretation": "Huang is attempting to pivot the narrative toward internal remediation, though the effectiveness of these new compliance tools remains to be tested in practice.",
+      "confidence": 0.9,
+      "source": "Nikole Killion/CBS News",
+      "discovered_via": "Techmeme",
+      "source_title": "Prepared statement to the Senate Banking Committee: Jensen Huang vows to \"get to the bottom of\" the Megaspeed scandal and cooperate on any investigations (Nikole Killion/CBS News)",
+      "url": "https://www.cbsnews.com/news/nvidia-ceo-jensen-huang-opening-statement-senate-banking-committee/",
+      "discovery_url": "https://www.techmeme.com/261202/p52",
+      "link_quality": "original",
+      "published_at": "2026-12-03T04:20:46.000Z",
+      "discovery_score": 7.588
+    },
+    {
+      "category": "business",
+      "headline": "DayOne Data Centers Cuts Ties with Megaspeed Unit",
+      "confirmed_fact": "DayOne Data Centers has begun terminating contracts with Speedmatrix, a Malaysian subsidiary of Megaspeed, following the US Commerce Department's decision to add the firm to the Entity List in late November.",
+      "why_it_matters": "This move demonstrates the tangible, immediate impact of US trade restrictions on global data centre operations and the broader supply chain.",
+      "interpretation": "The ripple effect of the Megaspeed blacklisting is prompting infrastructure providers to rapidly decouple from affected entities to avoid potential regulatory exposure.",
+      "confidence": 0.88,
+      "source": "Kari Soo Lindberg/Bloomberg",
+      "discovered_via": "Techmeme",
+      "source_title": "Sources: DayOne told lenders last week it's cutting ties with Megaspeed's Malaysian unit, after Megaspeed and its subsidiaries were added to the US' Entity List (Kari Soo Lindberg/Bloomberg)",
+      "url": "https://www.bloomberg.com/news/articles/2026-12-03/dayone-cuts-ties-with-megaspeed-unit-following-us-chip-curbs",
+      "discovery_url": "https://www.techmeme.com/261202/p50",
+      "link_quality": "original",
+      "published_at": "2026-12-03T03:50:37.000Z",
+      "discovery_score": 7.407
+    },
+    {
+      "category": "developer",
+      "headline": "WireGuard Initiates Post-Quantum v2 Development",
+      "confirmed_fact": "Following recent AI-related cryptographic discoveries, the WireGuard project has begun exploratory work on 'WireGuard v2' to integrate post-quantum standards. Creator Jason A. Donenfeld noted that users can currently use 256-bit pre-shared keys as a temporary mitigation.",
+      "why_it_matters": "This is a direct, practical response from the open-source community to the broader security concerns highlighted by the NSA's recent advisory.",
+      "interpretation": "The project is prioritising long-term resilience, though it remains in the early design phase with no formal standards or code yet available.",
+      "confidence": 0.85,
+      "source": "lists.zx2c4.com",
+      "discovered_via": "Hacker News",
+      "source_title": "Post Quantum WireGuard, WireGuard v2, ongoing AI discoveries, and so forth",
+      "url": "https://lists.zx2c4.com/pipermail/wireguard/2026-December/009817.html",
+      "discovery_url": "https://news.ycombinator.com/item?id=50736464",
+      "link_quality": "original",
+      "published_at": "2026-12-02T21:26:00.000Z",
+      "discovery_score": 8.13
+    }
+  ],
+  "practical_takeaway": "Organisations should review the NSA's CNSA 2.0 guidance immediately. While the mandate applies to National Security Systems, the industry-wide backing from major tech firms suggests that commercial infrastructure will likely follow suit. If you rely on WireGuard, consider implementing the 256-bit pre-shared key feature as a stopgap while awaiting future v2 developments.",
+  "watch_next": "Monitor the upcoming Senate Banking Committee hearing for further details on Nvidia's 'Fleet Intelligence' compliance tools and any additional evidence regarding the Megaspeed chip diversion.",
+  "daily_email_extras": {
+    "learn": {
+      "label": "Sapiver Learn · Day 034",
+      "title": "Fallbacks and Graceful Degradation",
+      "summary": "Learn how to design AI fallbacks and graceful degradation so workflows remain useful and safe when models, tools, data or external services fail.",
+      "url": "https://suite.sapiverpress.co.uk/learn/lessons/day-034/"
+    },
+    "parents": {
+      "label": "AI Inquisitive Parents · Day 093",
+      "title": "Our Family Flip Discs",
+      "summary": "Trap and flip the computer’s discs on 6×6 or 8×8 boards, with legal-move guidance, two opponent levels and a private local match record.",
+      "url": "https://suite.sapiverpress.co.uk/parents/projects/day-093/",
+      "image": "https://suite.sapiverpress.co.uk/parents/projects/day-093/poster.png"
+    }
+  },
+  "social": {
+    "date": "2026-12-03",
+    "lead_headline": "NSA Urges Urgent Shift to Post-Quantum Cryptography",
+    "facebook_post": "NSA Urges Urgent Shift to Post-Quantum Cryptography\n\nThis marks a significant escalation in the urgency of protecting critical infrastructure against future quantum-enabled decryption, moving from long-term planning to immediate implementation.\n\nToday's Sapiver Forge Daily Brief covers 4 developments across AI, technology and business.\n\nhttps://suite.sapiverpress.co.uk/daily-brief/",
+    "pinterest_title": "NSA Urges Urgent Shift to Post-Quantum Cryptography",
+    "pinterest_description": "This marks a significant escalation in the urgency of protecting critical infrastructure against future quantum-enabled decryption, moving from long-term planning to immediate implementation.\n\nRead today's Sapiver Forge Daily Brief: https://suite.sapiverpress.co.uk/daily-brief/",
+    "tiktok_caption": "NSA Urges Urgent Shift to Post-Quantum Cryptography. Today's Sapiver Forge Daily Brief separates what is confirmed from what it might mean. #SapiverForge #AI #Technology #Business",
+    "spoken_script": "NSA Urges Urgent Shift to Post-Quantum Cryptography. The NSA has advised operators of National Security Systems to immediately accelerate their migration to CNSA 2.0 post-quantum standards following recent AI-driven mathematical discoveries. Read the Sapiver Forge Daily Brief."
+  },
+  "candidate_id": "9297f257625762e86a93e3416dc5989c48e3c1e02fbaa9f43cc547070530216a"
+}

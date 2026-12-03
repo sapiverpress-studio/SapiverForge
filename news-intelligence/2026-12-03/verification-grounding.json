@@ -1,0 +1,564 @@
+{
+  "searchEntryPoint": {
+    "renderedContent": "<style>\n.container {\n  align-items: center;\n  border-radius: 8px;\n  display: flex;\n  font-family: Google Sans, Roboto, sans-serif;\n  font-size: 14px;\n  line-height: 20px;\n  padding: 8px 12px;\n}\n.chip {\n  display: inline-block;\n  border: solid 1px;\n  border-radius: 16px;\n  min-width: 14px;\n  padding: 5px 16px;\n  text-align: center;\n  user-select: none;\n  margin: 0 8px;\n  -webkit-tap-highlight-color: transparent;\n}\n.carousel {\n  overflow: auto;\n  scrollbar-width: none;\n  white-space: nowrap;\n  margin-right: -12px;\n}\n.headline {\n  display: flex;\n  margin-right: 4px;\n}\n.gradient-container {\n  position: relative;\n}\n.gradient {\n  position: absolute;\n  transform: translate(3px, -9px);\n  height: 36px;\n  width: 9px;\n}\n@media (prefers-color-scheme: light) {\n  .container {\n    background-color: #fafafa;\n    box-shadow: 0 0 0 1px #0000000f;\n  }\n  .headline-label {\n    color: #1f1f1f;\n  }\n  .chip {\n    background-color: #ffffff;\n    border-color: #d2d2d2;\n    color: #5e5e5e;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #f2f2f2;\n  }\n  .chip:focus {\n    background-color: #f2f2f2;\n  }\n  .chip:active {\n    background-color: #d8d8d8;\n    border-color: #b6b6b6;\n  }\n  .logo-dark {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #fafafa 15%, #fafafa00 100%);\n  }\n}\n@media (prefers-color-scheme: dark) {\n  .container {\n    background-color: #1f1f1f;\n    box-shadow: 0 0 0 1px #ffffff26;\n  }\n  .headline-label {\n    color: #fff;\n  }\n  .chip {\n    background-color: #2c2c2c;\n    border-color: #3c4043;\n    color: #fff;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #353536;\n  }\n  .chip:focus {\n    background-color: #353536;\n  }\n  .chip:active {\n    background-color: #464849;\n    border-color: #53575b;\n  }\n  .logo-light {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #1f1f1f 15%, #1f1f1f00 100%);\n  }\n}\n</style>\n<div class=\"container\">\n  <div class=\"headline\">\n    <svg class=\"logo-light\" width=\"18\" height=\"18\" viewBox=\"9 9 35 35\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M42.8622 27.0064C42.8622 25.7839 42.7525 24.6084 42.5487 23.4799H26.3109V30.1568H35.5897C35.1821 32.3041 33.9596 34.1222 32.1258 35.3448V39.6864H37.7213C40.9814 36.677 42.8622 32.2571 42.8622 27.0064V27.0064Z\" fill=\"#4285F4\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 43.8555C30.9659 43.8555 34.8687 42.3195 37.7213 39.6863L32.1258 35.3447C30.5898 36.3792 28.6306 37.0061 26.3109 37.0061C21.8282 37.0061 18.0195 33.9811 16.6559 29.906H10.9194V34.3573C13.7563 39.9841 19.5712 43.8555 26.3109 43.8555V43.8555Z\" fill=\"#34A853\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M16.6559 29.8904C16.3111 28.8559 16.1074 27.7588 16.1074 26.6146C16.1074 25.4704 16.3111 24.3733 16.6559 23.3388V18.8875H10.9194C9.74388 21.2072 9.06992 23.8247 9.06992 26.6146C9.06992 29.4045 9.74388 32.022 10.9194 34.3417L15.3864 30.8621L16.6559 29.8904V29.8904Z\" fill=\"#FBBC05\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 16.2386C28.85 16.2386 31.107 17.1164 32.9095 18.8091L37.8466 13.8719C34.853 11.082 30.9659 9.3736 26.3109 9.3736C19.5712 9.3736 13.7563 13.245 10.9194 18.8875L16.6559 23.3388C18.0195 19.2636 21.8282 16.2386 26.3109 16.2386V16.2386Z\" fill=\"#EA4335\"/>\n    </svg>\n    <svg class=\"logo-dark\" width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" xmlns=\"http://www.w3.org/2000/svg\">\n      <circle cx=\"24\" cy=\"23\" fill=\"#FFF\" r=\"22\"/>\n      <path d=\"M33.76 34.26c2.75-2.56 4.49-6.37 4.49-11.26 0-.89-.08-1.84-.29-3H24.01v5.99h8.03c-.4 2.02-1.5 3.56-3.07 4.56v.75l3.91 2.97h.88z\" fill=\"#4285F4\"/>\n      <path d=\"M15.58 25.77A8.845 8.845 0 0 0 24 31.86c1.92 0 3.62-.46 4.97-1.31l4.79 3.71C31.14 36.7 27.65 38 24 38c-5.93 0-11.01-3.4-13.45-8.36l.17-1.01 4.06-2.85h.8z\" fill=\"#34A853\"/>\n      <path d=\"M15.59 20.21a8.864 8.864 0 0 0 0 5.58l-5.03 3.86c-.98-2-1.53-4.25-1.53-6.64 0-2.39.55-4.64 1.53-6.64l1-.22 3.81 2.98.22 1.08z\" fill=\"#FBBC05\"/>\n      <path d=\"M24 14.14c2.11 0 4.02.75 5.52 1.98l4.36-4.36C31.22 9.43 27.81 8 24 8c-5.93 0-11.01 3.4-13.45 8.36l5.03 3.85A8.86 8.86 0 0 1 24 14.14z\" fill=\"#EA4335\"/>\n    </svg>\n    <div class=\"gradient-container\"><div class=\"gradient\"></div></div>\n  </div>\n  <div class=\"carousel\">\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Dictator%22+%22Telemarket%22+%22Gram+Foundation%22+Telegram+Dubai&client=app-vertex-grounding&safesearch=active\">&quot;Dictator&quot; &quot;Telemarket&quot; &quot;Gram Foundation&quot; Telegram Dubai</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22DayOne%22+%22Megaspeed%22+Malaysian+unit+Bloomberg&client=app-vertex-grounding&safesearch=active\">&quot;DayOne&quot; &quot;Megaspeed&quot; Malaysian unit Bloomberg</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Tim+Teter%22+%22Greg+Meeks%22+Nvidia+Jensen+Huang+CEO&client=app-vertex-grounding&safesearch=active\">&quot;Tim Teter&quot; &quot;Greg Meeks&quot; Nvidia Jensen Huang CEO</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22NSA%22+%22post-quantum+cryptography%22+%222026%22+OR+%22December+2026%22&client=app-vertex-grounding&safesearch=active\">&quot;NSA&quot; &quot;post-quantum cryptography&quot; &quot;2026&quot; OR &quot;December 2026&quot;</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22joint+statement%22+%22post-quantum+cryptography%22+Anthropic+OpenAI+NIST+2026&client=app-vertex-grounding&safesearch=active\">&quot;joint statement&quot; &quot;post-quantum cryptography&quot; Anthropic OpenAI NIST 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Aikido+Security%22+%22370M%22+PSG+valuation&client=app-vertex-grounding&safesearch=active\">&quot;Aikido Security&quot; &quot;370M&quot; PSG valuation</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Nvidia%22+%22SpaceX%22+%22datacenters+into+space%22+2026&client=app-vertex-grounding&safesearch=active\">&quot;Nvidia&quot; &quot;SpaceX&quot; &quot;datacenters into space&quot; 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Jensen+Huang%22+%22Senate+Banking+Committee%22+Megaspeed&client=app-vertex-grounding&safesearch=active\">&quot;Jensen Huang&quot; &quot;Senate Banking Committee&quot; Megaspeed</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22WireGuard+v2%22+%22Post+Quantum+WireGuard%22+2026&client=app-vertex-grounding&safesearch=active\">&quot;WireGuard v2&quot; &quot;Post Quantum WireGuard&quot; 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22GameMaker%22+%22Godot%22+%22AI+policy%22+2026&client=app-vertex-grounding&safesearch=active\">&quot;GameMaker&quot; &quot;Godot&quot; &quot;AI policy&quot; 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22dwarkesh%22+%22internal+models%22+2026&client=app-vertex-grounding&safesearch=active\">&quot;dwarkesh&quot; &quot;internal models&quot; 2026</a>\n  </div>\n</div>"
+  },
+  "groundingChunks": [
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHaDhsV-WLyHy3RFhYNwbPA-A2sLVfMVZsa5KEkgjg3XAnoelmxUSbBugrdrLE0jjvzuD52_NPaiKOUCcupn_iWkP0VUbd5UdVeV1DhoMnWwH8rQZ3V6UXdnsi7dPJ9VtsxzUN87I_npKYdkdyo0q6ItFRQkdJfmiLvNAdVmQOaNMHwr9y1FLrhmJ5TfXg4zZ3wFj1tzjbNyH_UrhomOI25ZINYmd9kpGuPwX97q1e9p0Nc89NHui9mIoxMglr8vyhd-CZIIhidsnb28HuF3ofTSOwy8ju9lvzzjvZmviHu9rRfpw==",
+        "title": "nsa.gov"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGNhOQD-5lSZgxb3vrc-tSSO11Vgd3rdRIW9Efjl9CyR67bUNLF-CePIdf5dLq6L2QA3f_TEvfqvxMVMRfFeNSGIY8MnMNGU8GDmVCQtN5q9U7J_aKjW9zalqK1HjPsrUuUc3bV6Kip06o0Xyw4ihhmfNVSUyYN_bV4YbRcIJir",
+        "title": "sitg-consulting.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH27MEuNY1gMU6s8nASnIKHI0ZzF5xfx-4A3J6ePBxgSNlI-_DqJZLeFlJvC1PvzXWA6RM4xGAAV7qVFtxJm641wFbPf4kI8aKd4vLtleH0XNDeHvC8f2Y-TEAanTAv7alI2Pg3uM0HJp-iKvYhFQdNPnigpA2pHS2GixHkAv700nuhjKVurvGF0g3ZMpib",
+        "title": "thequantuminsider.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEEBkPS4MQls7V8TSqOJKs6-V8irTV8tub5JvmpypGCCtBl3xojxgue44Mvp3jUITZS9_wVFkJMC4pffR6NP0JpFlmW_fdE9S11_0pOrtypGN3krwO9GcCQGX1N5wVNHW9Xeh857nxq433T_Mojcp-hp2FulQi6-d68",
+        "title": "redtigersecurity.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF7rfSZNuiJ-kq3QZoPpvFVBaKBbe0CgOQrQpypsfJmzhJ7vPYjjlCyDkg-LBiuejk3fxhLR-_dm_R78ZbDb6iAF6DK6SvxRKiFZ9bo22M3vrR7HDuKxpbem31X5gfvYRZoWteb8MAn3b9Cg8tgRqrRUqF8C7053n_C",
+        "title": "openai.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGmgqpAVoXW7M3s6v4h1O_bSmAyRdG9C8Y4F-ReWteQId4KeztwTt54XBbpr1-A5nq4SaBUKY5ngQnFT4hSOGy28BqJb_2zBxYlpJZVY_8A_x0TpStD23yt5e5E5fTwen1tvqIF66xEGI74RgA2u7ZzoSlOLxC1irVx7cHfPBYTXRVUp12X71jfONyai4yRxA90DU23_awJM9IvRMWIjBjvCOYMBX02KrHBV2Uw",
+        "title": "superpowerdaily.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHwb_vb79rVQeom1wAKMswlpwNXc8GuIK4gV9MDOAKvEe3YTtGRAou47MmfOeHsKgSvUXhbnTB5npZcXF2JsAme6fjGG1qVrkrsfoJXwT1eHkB7uNMCDsisPvJXwninvFoVd1dtSVN6hxBpkQ==",
+        "title": "cellcog.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHfzgc9H0qPnQaBzO2pvpCIQFrSKvpI51xxifF3Cfs9jCFi91vnf7lPnJsKNvhEynB2rvCp2GOvO-PgHUZWeem0lb_DR73CsNKy25-CiiGbSAZm8kLzHKuiKLC8zUH8M_TX2LaZJrvPN64m0jeVvTMinjKIowTGYIFKWU8-T5-Xe7CripwTuzgQD3xiVraqsAhvSWiskdPMyTqm_SOdKst715Z7G8SaVrwdSb2l_Hcs2Ju5AQkhKunB38DslfJveEwjQjK0pO7mJMxd",
+        "title": "businesstimes.com.sg"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEkmbB-trjZqeCMS82SdTYW22Jo8dp0c5z4rmofRvwgYWz6VCnqUdJ26ntv8K4jZydu94DnQO8Vz_7TWhknwS2VhjSqSqBdfF80e47W1k0KRPrsBwpM8Wi2GRO2",
+        "title": "yallasyrianews.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEnIj121Pbu67YO_yHr1Ye8uQvO6rRHFHzW5aKg3tlpeXFgtVcAEd0xDXFeWC5F8-sRI_vUTiLij07AwvtPPBS2LExpf0B97vdBRp9M2SnPG-ukJzLvbLiu-bxHOaUXq0i_vHRLlK-W8rB_m9DUBusWGWv1K4EFI_rPZT7iPp2beqCie2XFMH0Q9F-0lamxsD6Bly44JqM=",
+        "title": "cbsnews.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEvcuHJAgnbIyOEeeUPtms22WHPTxbI7ed7EZq9sHuwCXmn95JBymc9rwbpA7qKckrKTJMsexw_nqMK-jci1YIv1m6_nIY90NeuBdgxQnziGu5QepGQOymCKSdq9sB4wkZ_G5_gGv8UsxWgiFhKaRN-4APlsWsXLAx_iBYG0oUTLLg1C6JmrwctOBKx-w8ruWEok65eN7_vqK0=",
+        "title": "washingtonexaminer.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGmLPpK4vMtRLvjeOG8Xl-EKDVZrbGrQd9MXjJeFg9Yvslith4a3rEo6JIfGqc1HcoYMqYPbX7HH5w478atTgjb9UBNRAEcJu7TQqGhigqCy-hUygQ8zLKdAZPCYQU2efUwGx8PxR-uKkN5UmuVU1Yle-dmrfZLFVMGCv6GOLkIs6Bs0tRSFYMKdgr9SsL352xjWjwvkhd1",
+        "title": "newsweek.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH0lGVYlUq024Bo9_cj3UQB6PKNU6yUK9xT4LGhYD_5uv7rnXqMFup_TSxSbUS59_T9YNJ-M_j4z9chnZlPOotVMe4Fkyu7dzow7dXmd3zeAWZ-unSwhlfbJ8s_kTSDR2E8DCEFgybJniwNu4iNAihH8IlHDMyEYiuHqGaOJMal07g5NxSZercuwT1ZfJCtCDjud-kzJjHgye6QbME0OalcAhL_1-111P1v5v5oOt7CGDWbElR9W1e9DMTLi0V0_2wEVt0mGf4LOxYfvtMChEA=",
+        "title": "vnexpress.net"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE4dCk1qf_O7w8k68rLs5d7Egrti8-qxx5AnjPZrYTy_m3ku59vLNQ6a4CBB2ZDTJqLB8A6ELOUbWVNcbK-nJJezcdFWwr02YBpXy3tR1z6-4AdQJJsPXHpKhPogwz87flBUpVDcs6q1X8OJ1xGO73oP4qqPYCkW0P50g8vWXre3_EQrhXLYsv6jS2CT21mZBD_MCTcQnZZnOpftUVkAB_s5Cl6m4R4RLoe37k288M3q8vF68GrcWLPJn_5ZA==",
+        "title": "investing.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEc1iZqtT3Xe5FhXO-SS5c2SQxFc_XdH29dii3y9Fie2Jhdojo4Da9T2PR9hrv2b-rINVILm88MC44Yo2DYq5d3z-s5H2CDne0R5vfloxAzTh_vlVgN6IzmFi-rwuxog9hKOH4u2QstYA5gk5fpwtlLAUP_U6gG0164IsjwLzvn29cj9oG-bbxsLO5VWWAHbx2R66ugs10DacWejQoP7gXRQ9Yur0dT6gc2qv0sZg==",
+        "title": "malaysiakini.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF0_QV9-gARB8nKOmcswsYCJyXljgnZK0y86dqA0XWq2HrSwvKEvecJCbgHioOwwSYJwmA_bwhmqlaXcnV2RgUmeJ3Z3FM5WezBljUDkgqytP7DVvtpe2teL6OPC0dPSoKVNeox4HrK1J2mP-eBGdaXxNpQ3dCgNtsM5dB8Nj9dMhZivmDpnxEGafP1CbVLo4Bm4RDfy4ZdWnpoBWg=",
+        "title": "dealroom.co"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF0_QV9-gARB8nKOmcswsYCJyXljgnZK0y86dqA0XWq2HrSwvKEvecJCbgHioOwwSYJwmA_bwhmqlaXcnV2RgUmeJ3Z3FM5WezBljUDkgqytP7DVvtpe2teL6OPC0dPSoKVNeox4HrK1J2mP-eBGdaXxNpQ3dCgNtsM5dB8Nj9dMhZivmDpnxEGafP1CbVLo4Bm4RDfy4ZdWnpoBWg=",
+        "title": "dealroom.co"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGl1IIc2iJDgxhn4bxWqG6jTPz9pjikyax9hRvBQk23DDiUlEdP5mvzg8sNxUMCQE6ZilJCJJxqSEqKznoWGGFHdBMHmF5dgtlwZiWi2yHfr16SY_u_MsJAVb5sRdLj0cmjJJJKuz2B6vuDfNREOUFiCKLzKyrpUIMk37hTjJSmmnc6NZDLr6hFP1U=",
+        "title": "mlq.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG0WfIRxwVYeak-psC_0Ggai7VkpdRDoTYvYo6yWrS4aiUCSWHbrMxzckLab37JMuIi7tYbkHAl0vHo99AEv_-Pp10-No8jQ36iFRclfTXUoufhFotaQBFkr9mPR7PyMhAK4RcmjWkU09uaxwefP4u511J_UHpH0kByzX2Lfa__j2vUAwsbYvGM6LmZu9OAd5c6ALm0vdA=",
+        "title": "soon.tech"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGIG9kchJjeAOnd91wkcnkrgzKDP1kabU6mIPnVkUL5r8b6S3tvgMLqMCKs8_IjpfWAYGZELA3i2k8Pg8Mj3YuaBPzTfnXGnzY3Tsy3Ea8uMwYMJWr9a8Cye6p5BancFmL8aaPOU7PWljgMR6YB0ZGRZQU6Fkj3Tsw6iwcvoUaF707gqTxHXlk0G1GUqLMBR4nD_pWq9mmgX5Y=",
+        "title": "soon.tech"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG54jRQjvbzLW2rYmrcw1rALaMcP2Cre19BSd6dVaKvLhNFMybBl0wT4cyZa0dpnXBdH3J8icHKXe0QfKcYrutM92hGn-rJ5RpJj5gGRrJGv292GBz9aEpCEh4SS8PwKwu0eOxamPcstHq7Q26UZCWMSkQh6Eb-Op35CNKDtODn7-UlrzwMW_d-_A1woR9Ox2E8ECfNejUeDGRuEFUkGDKp6FIxWIi2632GjTzjQV7L7FAHz524bNls",
+        "title": "theblock.co"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFi86fePvushJgJvEoFLBL0YKfGaJl90E8HuDTKBiVwSNidmNsStxJ0tFIdYzMIn9qoumGICxxF3Zsz73Ti_d977wvog-OtOWtQZjtzQkTS3_U9AJp4ytNTOZczKlj4phKmH2-CQ6q8p_HpuZIEjHPZH4IXrE-IRZCNfx68Sa6UdavkfUDvu_l_Tfh8og1rCLcQOqBORkCjgGJFWMSKR_1y5TzIWdzS6Juh",
+        "title": "phemex.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFiN7usjewIAma5Cry9cjF-fMbKz4m-X18v_MOAV1KTnLLbz_IOZYcG94H5Sjq_NZVhK4Bui-vZD073FrrNMQnzHRL6Q-El0V8y3yRolIULblRA4dRnAf8QUVY7_b8K2-29ayCS6LEh_4hTKrLDCIrePkqmWZ8m2BwGBBOtAIV17mHdjv49BTQ1oe87loUjyzn3BhdshBFqbU2ZBAGCnQGrYHY=",
+        "title": "koinbulteni.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHeA1VqN1raFXPFBlRYDNdLrgnPJSMlWFsRsuc_KaEmdQX4GUnWfQBJaNnoKqcDfeMCmxyZ2RMf8EW9dN6kDl927fBi56UpSeZN9cI343efMbCg3lqGth7ZsXjDQDarVVx_yozUCzm_dYsCB-uIcfQ1P-5QzpM0babJWZN5STdyVozm2Epq5Hl9sZnJSA==",
+        "title": "mlq.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEx-FYwPDO-73RHhTCUdzz2lKcKEsjAmm2EOj6DTf-INs_2Eefg6tTBlwjbJEZd7_9m0Bl2C1gaVCe3KFYDUnWEAcktS7vbGs44gkBL3yLPIkSJ7ltIA0Rw40CHNUpg_eCcROzAI8fkBsJ4fBJmXHQAYx_i25WdNqShg1s=",
+        "title": "zx2c4.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEPvo0f9OOfSAIegqERdgiZZAgGH22HGg4xOdzIA-5AU_YRG1T4_DtUoDy5d18_q87_5oydkbR2qtPOJ4IM_9u3ARsACq_lyk9HCOAxShgFg4r1InCpBIGLuWOTynbrkeEzcBsZLIU8rGnR2xdVSJUwHFDhVBI_13cuFm8AS00uYlVmKOMytpn-qHNxzpWiH0zAg2-bdG09oDlQEiR3fxU=",
+        "title": "daily.dev"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEFdbPMHfbJeTbpV_3Hk5NcL63kEtt_bN7f7rBflQ8Or1svL4jo0rpwIwT74IYF2oT1uEXPJs3Puwiv9jjgaqzcvS-E-kFGOrvTrkjbGm9IDiAPwYGSDqRgpHlAwbzRPknlf_Xt_sfNqq1FOdUd2sElCX-hzksi3I96yCr1mPe9AJrT5KdXWOEYf1ErfQ==",
+        "title": "mlq.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHotI385ZHtgVfwPknUV8JonlZ0YI5_nfqzjyQlqARE8OxQ8Kk60QEXN7BtaLT0v3HcpLBwZ9_RStQNteERhpnOAwa79iuOzz2wABwXwdzq2nriqWGIcGlWvaoo45f6V-NTLA0JWsNPQ9gEPLLD2G9VBfWmaxUjze_Upt_ylLZM-ORRKWNYjkn6uPJx-yvXFXa53hGokfZMs8i1",
+        "title": "daily.dev"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHvgg3x5iqIk13Zgps8-K303Mf62GnYv0bn5nfqRNwX5cEUdnCJePVqH5uJ01JaBPHNTMaJvegrOkNdIXgNRIfekwuMvG44LJV5vW1tiL5ftNzlfbw6ee-HS0QoS0_52YodwLOuUHtQgrg=",
+        "title": "dwarkesh.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGefM-ajWx9CBfQRkIVlQvP2cP69W-Wdcoc3hvPwGzzhSxNai8FvjXHsMqCGgzz5eyh15X6yWu_G9FF5F2QJkTV3J_hfvNBa-PE9j8luDi7ae0iKXDP8_gDgHVk3xpgp9uefysJmMSZqRypAc5xYqRNrg2Ggj58I6ILF9OJ_yciab1OSchv-jyd-4wo1gOpxbBWrv7TwZnVHw==",
+        "title": "daily.dev"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEL8ipjPnMdyHK5b8en7wvUTBz8Ih9tj6iElCb2cTerL8Gb3aGwZ7hMfqr3bR8VNhgYWE2ZyNBOAksRy9QMLiYmsyYOCvi_yHK_5ztLxZglqwOF5yKxuJYV0cGt3tIDUHUNwsvDjJRhG-IVUzV0v7jTmhFGEZZngB8SZrar5RA_bwq-1kM8QzZUCHQUr8OhKW9b26Jx8KVAcNMl_P0OByDG",
+        "title": "aiweekly.co"
+      }
+    }
+  ],
+  "groundingSupports": [
+    {
+      "segment": {
+        "startIndex": 553,
+        "endIndex": 691,
+        "text": "**What is confirmed:** The US National Security Agency (NSA) released press release Article 4662430 and advisory PP-26-4956 on Dec 2, 2026"
+      },
+      "groundingChunkIndices": [
+        0,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 693,
+        "endIndex": 899,
+        "text": "The agency advised owners, operators, and vendors of National Security Systems (NSS) to immediately accelerate migration to Commercial National Security Algorithm Suite 2.0 (CNSA 2.0) post-quantum standards"
+      },
+      "groundingChunkIndices": [
+        0,
+        2
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 901,
+        "endIndex": 1151,
+        "text": "A joint statement from the NSA, CISA, and ONCD noted that US frontier AI companies recently disclosed mathematical discoveries affecting some active cryptographic systems, though government analysis determined there is no immediate, widespread threat"
+      },
+      "groundingChunkIndices": [
+        3,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1155,
+        "endIndex": 1345,
+        "text": "**Important caveats:** The official advisory specifically mandates action for US National Security Systems rather than establishing direct regulatory mandates for private commercial networks"
+      },
+      "groundingChunkIndices": [
+        0,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1347,
+        "endIndex": 1428,
+        "text": "Specific affected algorithms and disclosing AI labs were not named in the release"
+      },
+      "groundingChunkIndices": [
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1648,
+        "endIndex": 1828,
+        "text": "**What is confirmed:** Eight major technology companies—Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI, and Oracle—published a joint statement on Dec 2/3, 2026"
+      },
+      "groundingChunkIndices": [
+        4,
+        5
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1830,
+        "endIndex": 2017,
+        "text": "The statement formally endorses US government guidance urging organizations to accelerate the transition to NIST's Post-Quantum Cryptography (PQC) standards across internet infrastructure"
+      },
+      "groundingChunkIndices": [
+        4,
+        5
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2021,
+        "endIndex": 2235,
+        "text": "**Important caveats:** The statement is concise (two sentences) and establishes a unified policy stance, but does not commit the companies to a single shared compliance deadline or technical implementation timeline"
+      },
+      "groundingChunkIndices": [
+        5,
+        6
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2461,
+        "endIndex": 2757,
+        "text": "**What is confirmed:** Rep. Gregory Meeks (D-NY), ranking member of the House Foreign Affairs Committee, stated publicly that Nvidia General Counsel Tim Teter testified in a closed-door House meeting on Dec 2, 2026, expressing personal reservations regarding the reinstatement of CEO Jensen Huang"
+      },
+      "groundingChunkIndices": [
+        7
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2759,
+        "endIndex": 2932,
+        "text": "The testimony forms part of Congressional probes into Huang's extramarital relationship with former Megaspeed executive Alice Huang and potential AI chip diversions to China"
+      },
+      "groundingChunkIndices": [
+        7,
+        8
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3369,
+        "endIndex": 3522,
+        "text": "**What is confirmed:** Nvidia CEO Jensen Huang's prepared opening statement for his Dec 3 public hearing before the Senate Banking Committee was released"
+      },
+      "groundingChunkIndices": [
+        9
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3524,
+        "endIndex": 3771,
+        "text": "In the text, Huang states he \"did not believe Megaspeed was diverting chips to China,\" vows that Nvidia will continue to investigate and cooperate with federal inquiries, and highlights new internal compliance tracking tools (\"Fleet Intelligence\")"
+      },
+      "groundingChunkIndices": [
+        9,
+        10
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3775,
+        "endIndex": 4047,
+        "text": "**Important caveats:** News analyses (CBS, Newsweek) confirm Huang adjusted his phrasing from his earlier House opening statement (where he wrote \"Megaspeed did not divert chips... to the best of my knowledge\") to a narrower statement about his personal belief at the time"
+      },
+      "groundingChunkIndices": [
+        11,
+        10
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4275,
+        "endIndex": 4467,
+        "text": "**What is confirmed:** Data center provider DayOne Data Centers notified lenders that it is severing contracts with Megaspeed subsidiary Speedmatrix in Malaysia (which leased 18MW of capacity)"
+      },
+      "groundingChunkIndices": [
+        12,
+        13
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4469,
+        "endIndex": 4591,
+        "text": "The action follows the US Commerce Department adding Megaspeed and its affiliates to the Entity List in late November 2026"
+      },
+      "groundingChunkIndices": [
+        13,
+        14
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4595,
+        "endIndex": 4735,
+        "text": "**Important caveats:** DayOne has not issued a formal public press release; details were reported via Bloomberg citing lender communications"
+      },
+      "groundingChunkIndices": [
+        13,
+        14
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4942,
+        "endIndex": 5157,
+        "text": "**What is confirmed:** Ghent-based cybersecurity firm Aikido Security closed a $370 million late-stage funding round led by US private equity firm PSG, with participation from ADIA and Ontario Teachers' Pension Plan"
+      },
+      "groundingChunkIndices": [
+        15,
+        16
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5159,
+        "endIndex": 5217,
+        "text": "The round quadruples the company's valuation to $4 billion"
+      },
+      "groundingChunkIndices": [
+        15,
+        17
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5221,
+        "endIndex": 5415,
+        "text": "**Important caveats:** The claim that Aikido is \"Europe's most valuable private cybersecurity company\" is based on financial database and market data analysis relative to unlisted European peers"
+      },
+      "groundingChunkIndices": [
+        15
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5627,
+        "endIndex": 5860,
+        "text": "**What is confirmed:** Nvidia and SpaceX announced \"Kyber Galaxy\", a compact GPU computing module housing 72 Rubin GPUs and 32 Vera CPUs designed for SpaceX's planned Starmind satellite constellation, targeting a first launch in 2027"
+      },
+      "groundingChunkIndices": [
+        18,
+        19
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5864,
+        "endIndex": 5980,
+        "text": "**Important caveats:** This represents an early-stage architectural collaboration targeting 2027 hardware deployment"
+      },
+      "groundingChunkIndices": [
+        18,
+        19
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5982,
+        "endIndex": 6182,
+        "text": "Financial figures reported in secondary coverage (e.g., $19 billion annually in chip purchases) are market model projections based on potential satellite deployment scales, not binding purchase orders"
+      },
+      "groundingChunkIndices": [
+        18,
+        19
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6427,
+        "endIndex": 6793,
+        "text": "**What is confirmed:** At the Blockchain Life 2026 conference in Dubai, Telegram founder Pavel Durov and TON ecosystem leadership announced in-app liquid Gram token staking within Telegram Wallet, a standalone voice-controlled macOS AI automation tool named \"Dictator\", backing for the TON-based prediction market Telemarket, and the formation of the Gram Foundation"
+      },
+      "groundingChunkIndices": [
+        20,
+        21
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6797,
+        "endIndex": 6929,
+        "text": "**Important caveats:** \"Dictator\" is a desktop macOS application rather than a native mobile feature inside the core Telegram client"
+      },
+      "groundingChunkIndices": [
+        20,
+        21
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6931,
+        "endIndex": 7024,
+        "text": "Staking yields and prediction market operations depend on third-party TON ecosystem protocols"
+      },
+      "groundingChunkIndices": [
+        20,
+        22
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 7177,
+        "endIndex": 7430,
+        "text": "**What is confirmed:** WireGuard creator Jason A. Donenfeld announced on the project mailing list on Dec 2, 2026, that investigation has begun into \"WireGuard v2\" to introduce post-quantum cryptography in response to recent AI cryptanalysis developments"
+      },
+      "groundingChunkIndices": [
+        23,
+        24
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 7432,
+        "endIndex": 7556,
+        "text": "He noted users can currently employ WireGuard's 256-bit pre-shared key (PSK) feature as an immediate classical/PQ mitigation"
+      },
+      "groundingChunkIndices": [
+        25,
+        24
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 7560,
+        "endIndex": 7690,
+        "text": "**Important caveats:** WireGuard v2 is in early exploratory design; no code releases or formal draft standards have been published"
+      },
+      "groundingChunkIndices": [
+        24
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 7892,
+        "endIndex": 8044,
+        "text": "**What is confirmed:** GameMaker (via head of GameMaker Russell Kay) announced a policy update adopting the Godot Engine project's AI contribution rules"
+      },
+      "groundingChunkIndices": [
+        26
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 8046,
+        "endIndex": 8236,
+        "text": "The policy prohibits automated pull requests from AI agents, bans generative AI for user-facing documentation/assets, and caps AI-generated code additions at trivial edits (15 lines or less)"
+      },
+      "groundingChunkIndices": [
+        26,
+        27
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 8240,
+        "endIndex": 8432,
+        "text": "**Important caveats:** The policy governs external open-source/source-available engine code contributions; it does not restrict game developers using AI tools inside games built with GameMaker"
+      },
+      "groundingChunkIndices": [
+        26
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 8643,
+        "endIndex": 8907,
+        "text": "**What is confirmed:** Podcaster Dwarkesh Patel published an essay on Dec 2, 2026, proposing that frontier labs (Anthropic, OpenAI) be required to deploy new models publicly for at least 90 days before utilizing them internally for recursive self-improvement (RSI)"
+      },
+      "groundingChunkIndices": [
+        28,
+        29
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 8911,
+        "endIndex": 9100,
+        "text": "**Important caveats:** This is an opinion commentary by an independent podcaster amending a theoretical policy proposal by Dario Amodei, not an official industry policy or legislative draft"
+      },
+      "groundingChunkIndices": [
+        28,
+        30
+      ]
+    }
+  ],
+  "webSearchQueries": [
+    "\"Dictator\" \"Telemarket\" \"Gram Foundation\" Telegram Dubai",
+    "\"DayOne\" \"Megaspeed\" Malaysian unit Bloomberg",
+    "\"Tim Teter\" \"Greg Meeks\" Nvidia Jensen Huang CEO",
+    "\"NSA\" \"post-quantum cryptography\" \"2026\" OR \"December 2026\"",
+    "\"joint statement\" \"post-quantum cryptography\" Anthropic OpenAI NIST 2026",
+    "\"Aikido Security\" \"370M\" PSG valuation",
+    "\"Nvidia\" \"SpaceX\" \"datacenters into space\" 2026",
+    "\"Jensen Huang\" \"Senate Banking Committee\" Megaspeed",
+    "\"WireGuard v2\" \"Post Quantum WireGuard\" 2026",
+    "\"GameMaker\" \"Godot\" \"AI policy\" 2026",
+    "\"dwarkesh\" \"internal models\" 2026"
+  ]
+}

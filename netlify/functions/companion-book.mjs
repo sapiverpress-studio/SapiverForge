@@ -9,7 +9,7 @@ export default async request=>{
   return new Response(request.method==='HEAD'?null:'google-site-verification: google8b756219c74bb72c.html',{headers:{'Content-Type':'text/html; charset=utf-8'}});
  }
  const store=getStore({name:'hen-bea-companion-books',consistency:'strong'});
- if(path==='/api/book-launch'||path==='/api/book-launch-feed')return bookLaunchHandler(request,store,{password:Netlify.env.get('BOOK_LAUNCH_PASSWORD')||Netlify.env.get('VIDEO_UPLOAD_PASSWORD')||''});
+ if(path==='/api/book-launch'||path==='/api/book-launch-feed')return bookLaunchHandler(request,store,{password:Netlify.env.get('BOOK_LAUNCH_PASSWORD')||Netlify.env.get('VIDEO_UPLOAD_PASSWORD')||'',pinToken:Netlify.env.get('BOOK_PIN_GITHUB_TOKEN')||''});
  if(path==='/activity-books'||path==='/activity-books/'||path==='/activity-books/sitemap.xml')return libraryHandler(request,store);
  return createActivityHouseHandler(store)(request);
 };

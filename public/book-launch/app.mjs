@@ -1,5 +1,5 @@
 import {inspectCompleteBook,zipEntry,hex} from './zip.mjs';
-import {guideHtml,chooseSamples} from './guide.mjs';
+import {guideHtml,chooseSamples,containRect,SAMPLE_SIZE} from './guide.mjs';
 const $=id=>document.getElementById(id),labels={math:'Maths',music:'Music notation',bsl:'British Sign Language',spell:'Spelling',hand:'Handwriting',maze:'Mazes',color:'Colouring'};
 let book=null,approvedAsin='',busy=false;
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;};
@@ -10,7 +10,15 @@ function asin(value){const s=value.trim();if(/^[A-Z0-9]{10}$/.test(s))return s;t
 function shortLink(value){try{const u=new URL(value.trim());if(u.protocol==='https:'&&['link.amazon','amzn.to'].includes(u.hostname)&&!u.username&&!u.password&&!u.port&&/^\/[A-Za-z0-9_-]{1,80}\/?$/.test(u.pathname)&&!u.search&&!u.hash)return u.href;}catch{}return null;}
 function validProduct(value){return !!(asin(value)||shortLink(value));}
 function reset(){book=null;approvedAsin='';for(const id of ['details','aplus','publish','pinLink'])show(id,false);$('confirmed').checked=false;notice('guideStatus','');notice('launchResult','');}
-async function square(blob){const img=await createImageBitmap(blob);try{const c=el('canvas');c.width=600;c.height=600;const cx=c.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,600,600);const side=Math.min(img.width,img.height);const y=Math.min(Math.max(0,(img.height-side)*.30),img.height-side);cx.drawImage(img,(img.width-side)/2,y,side,side,0,0,600,600);const result=await new Promise(res=>c.toBlob(res,'image/jpeg',.92));if(!result||result.size>=2_000_000)throw Error('A+ image exceeds safe file size');return result;}finally{img.close();}}
+async function square(blob){
+ const img=await createImageBitmap(blob);
+ try{
+  const c=el('canvas');c.width=c.height=SAMPLE_SIZE;const cx=c.getContext('2d'),rect=containRect(img.width,img.height);
+  cx.fillStyle='#fff';cx.fillRect(0,0,SAMPLE_SIZE,SAMPLE_SIZE);cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
+  cx.drawImage(img,rect.x,rect.y,rect.w,rect.h);
+  const result=await new Promise(res=>c.toBlob(res,'image/jpeg',.94));if(!result||result.size>=2_000_000)throw Error('A+ image exceeds safe file size');return result;
+ }finally{img.close();}
+}
 async function prepare(){
  reset();$('inspect').disabled=true;
  try{

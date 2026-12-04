@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "type": "sapiver_forge_news_intelligence",
-  "date": "2026-12-03",
-  "generated_at": "2026-12-03T20:21:49.123Z",
+  "date": "2026-12-04",
+  "generated_at": "2026-12-04T14:44:03.993Z",
   "source_set": [
     "Techmeme",
     "Reuters",
@@ -15,7 +15,7 @@
       "name": "Techmeme",
       "ok": true,
       "item_count": 12,
-      "elapsed_ms": 704,
+      "elapsed_ms": 384,
       "collection_mode": "rss",
       "original_link_count": 12
     },
@@ -23,14 +23,14 @@
       "name": "Reuters",
       "ok": false,
       "item_count": 0,
-      "elapsed_ms": 200,
+      "elapsed_ms": 324,
       "error": "401 HTTP Forbidden"
     },
     {
       "name": "Hacker News",
       "ok": true,
       "item_count": 10,
-      "elapsed_ms": 394,
+      "elapsed_ms": 389,
       "collection_mode": "api",
       "original_link_count": 10
     },
@@ -38,7 +38,7 @@
       "name": "Hugging Face",
       "ok": true,
       "item_count": 12,
-      "elapsed_ms": 178,
+      "elapsed_ms": 264,
       "collection_mode": "api",
       "original_link_count": 12
     },
@@ -46,106 +46,91 @@
       "name": "Sifted",
       "ok": false,
       "item_count": 0,
-      "elapsed_ms": 1048,
+      "elapsed_ms": 1368,
       "error": "Sifted returned no usable articles: 404 Not Found"
     }
   ],
   "healthy_source_count": 3,
   "human_approval_required": true,
   "approved_for_automatic_distribution": false,
-  "newsletter_ready_for_human_approval": true,
-  "quality_status": "ready_with_warnings",
+  "newsletter_ready_for_human_approval": false,
+  "quality_status": "blocked",
   "quality_warnings": [
-    "Reuters, Sifted unavailable during discovery; edition proceeded with 3/5 source families.",
-    "Editorial review replaced unverified clearance and research-pause claims; original NYT and Politico pages could not be independently retrieved. Source statements and corroborating reports used instead."
+    "Reuters, Sifted unavailable during discovery; edition proceeded with 3/5 source families."
   ],
-  "release_blockers": [],
-  "newsletter_subject": "Sapiver Forge Daily Brief — 2026-12-03",
-  "overall_confidence": 0.92,
+  "release_blockers": [
+    "1 selected story has only a homepage, profile or invalid publication link."
+  ],
+  "newsletter_subject": "Sapiver Forge Daily Brief — 2026-12-04",
+  "overall_confidence": 0.93,
   "stories": [
     {
       "category": "lead",
-      "headline": "Nvidia CEO faces Senate scrutiny over chip export controls",
-      "confirmed_fact": "Jensen Huang appeared before the US Senate Banking Committee on 3 December. Senators questioned him about possible diversion of restricted chips to China and his security-clearance disclosures. Huang denied knowingly supplying customers he believed would divert restricted chips and pledged cooperation with investigations.",
-      "why_it_matters": "The hearing puts export-control compliance and downstream customer checks under scrutiny. Questions raised by lawmakers are not findings of wrongdoing.",
-      "interpretation": "Companies relying on complex international distribution should review end-user checks and document how suspected diversion is escalated.",
-      "confidence": 0.93,
-      "source": "Associated Press",
+      "headline": "King Charles III and AI leaders launch 'Dumfries House Principles'",
+      "confirmed_fact": "King Charles III hosted a reception at Buckingham Palace on 4 December 2026 to launch 10 voluntary, human-centred principles for AI development, backed by executives from OpenAI, Google DeepMind, Nvidia, Anthropic, Microsoft, and Amazon.",
+      "why_it_matters": "While these principles are voluntary and lack statutory force, they represent a high-profile attempt to align global AI industry leaders with a shared framework for safety and accountability ahead of upcoming G20 discussions.",
+      "interpretation": "The involvement of the UK monarchy and major tech firms suggests a concerted effort to establish a 'soft law' baseline for AI governance, though the lack of binding enforcement means the framework's real-world impact remains entirely dependent on corporate compliance.",
+      "confidence": 0.95,
+      "source": "Politico",
       "discovered_via": "Techmeme",
-      "source_title": "What Nvidia’s CEO told senators about his affair and his security clearance",
-      "url": "https://apnews.com/article/b4765a51b25d9f93477cf2a3a2f161ff",
-      "discovery_url": "https://www.techmeme.com/261203/p56",
+      "source_title": "King Charles and AI leaders unveil the Dumfries House Principles for AI, a set of 10 non-binding guiding principles for responsible AI development (Politico)",
+      "url": "http://www.politico.com/",
+      "discovery_url": "https://www.techmeme.com/261204/p16",
       "link_quality": "original",
-      "published_at": "2026-12-03",
-      "discovery_score": 7.984
-    },
-    {
-      "category": "ai",
-      "headline": "US agencies urge faster migration to post-quantum cryptography",
-      "confirmed_fact": "On 2 December the NSA, CISA and ONCD said AI companies had disclosed discoveries affecting some existing cryptography, but did not identify an immediate widespread threat. Eight technology companies backed faster adoption of NIST post-quantum standards.",
-      "why_it_matters": "Organisations need to assess exposure and migration requirements without assuming that existing encryption has already been universally broken.",
-      "interpretation": "Inventory cryptographic dependencies and ask suppliers for their migration plans; prioritise sensitive data and long-lived systems.",
-      "confidence": 0.94,
-      "source": "NSA",
-      "discovered_via": "Techmeme",
-      "source_title": "Joint statement on recent advances in cryptographic and cybersecurity capabilities",
-      "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/",
-      "discovery_url": "https://www.techmeme.com/261203/p57",
-      "link_quality": "original",
-      "published_at": "2026-12-02",
-      "discovery_score": 8.078
+      "published_at": "2026-12-04T14:40:03.000Z",
+      "discovery_score": 8.098
     },
     {
       "category": "technology",
-      "headline": "Meta explores a wider range of devices built around Muse AI",
-      "confirmed_fact": "Meta CTO Andrew Bosworth described a strategy centred on the Muse assistant and said the company was revisiting hardware ideas including watches and displays. In an interview reported on 3 December, he also expressed openness to a phone-like device.",
-      "why_it_matters": "The comments suggest Meta wants its assistant to work across multiple devices. They do not constitute a smartphone launch or a commitment to ship one.",
-      "interpretation": "The strategy is worth watching, but actual product releases and customer adoption will matter more than speculative device concepts.",
-      "confidence": 0.87,
-      "source": "Engadget",
+      "headline": "Chrome to drop support for ECDSA P-256 CA keys by March 2027",
+      "confirmed_fact": "Google will stop trusting TLS certificates chaining to Certificate Authority keys using the ECDSA P-256 algorithm starting 15 March 2027, urging site operators to adopt post-quantum hybrid key agreements.",
+      "why_it_matters": "This is a mandatory technical shift for web operations; sites failing to update their certificate chains by the deadline will trigger full-page security warnings for users.",
+      "interpretation": "Google is prompting the hand of the web ecosystem to accelerate post-quantum readiness, effectively treating the transition as a critical security hygiene requirement rather than an optional upgrade.",
+      "confidence": 0.98,
+      "source": "Google",
       "discovered_via": "Techmeme",
-      "source_title": "Meta won’t rule out a phone-like device for Muse AI",
-      "url": "https://www.engadget.com/2335192/meta-wont-rule-out-a-phone-like-device-for-muse-ai/",
-      "discovery_url": "https://www.techmeme.com/261203/p50",
+      "source_title": "Google plans to stop trusting CA keys using ECDSA P-256 in Chrome on March 15, 2027, citing post-quantum urgency; affected sites will need new certificates (Google)",
+      "url": "https://blog.google/security/keeping-https-connections-safe-in-chrome/",
+      "discovery_url": "https://www.techmeme.com/261204/p15",
       "link_quality": "original",
-      "published_at": "2026-12-03",
-      "discovery_score": 7.428
-    },
-    {
-      "category": "technology",
-      "headline": "Cloudflare targets full post-quantum readiness in 2027",
-      "confirmed_fact": "Cloudflare announced Project Quantum Leap on 3 December, bringing forward its target for full post-quantum cryptographic protection to 2027.",
-      "why_it_matters": "This is a company migration target, not a deadline imposed on every internet service or evidence that current encryption has failed.",
-      "interpretation": "Infrastructure teams can use the roadmap to evaluate their own dependencies and ask providers about compatibility and migration plans.",
-      "confidence": 0.92,
-      "source": "Cloudflare",
-      "discovered_via": "Hacker News",
-      "source_title": "Project Quantum Leap: Cloudflare will be fully post-quantum in 2027",
-      "url": "https://blog.cloudflare.com/project-quantum-leap/",
-      "discovery_url": "https://news.ycombinator.com/item?id=50744609",
-      "link_quality": "original",
-      "published_at": "2026-12-03",
-      "discovery_score": 8.36
+      "published_at": "2026-12-04T14:20:05.000Z",
+      "discovery_score": 8.004
     },
     {
       "category": "research",
-      "headline": "Google releases MedGemma 2 for health AI developers",
-      "confirmed_fact": "Google announced MedGemma 2 on 3 December, an open Gemma 4-based model family designed to support tool-enabled healthcare workflows such as querying authorised records and using supplied clinical references.",
-      "why_it_matters": "The models are development starting points, not validated clinical decision systems. Google requires appropriate adaptation, evaluation and independent verification before downstream use.",
-      "interpretation": "Healthcare developers should assess safety and privacy for the specific application rather than treating benchmark performance as proof of clinical readiness.",
-      "confidence": 0.93,
-      "source": "Google Research",
-      "discovered_via": "Techmeme",
-      "source_title": "Introducing MedGemma 2: Our most capable open model for health AI developers",
-      "url": "https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/",
-      "discovery_url": "https://www.techmeme.com/261203/p53",
+      "headline": "NSA urges shift to post-quantum cryptography",
+      "confirmed_fact": "The NSA, CISA, and the Office of the National Cyber Director have issued an advisory calling for an immediate acceleration toward Post-Quantum Cryptography (CNSA 2.0) to mitigate long-term risks to encrypted data.",
+      "why_it_matters": "The advisory highlights the 'harvest now, decrypt later' threat, where adversaries collect encrypted data today with the intention of breaking it once quantum computing capabilities mature.",
+      "interpretation": "This is a clear signal that the window for securing long-lived data is closing, moving post-quantum migration from a theoretical research topic to an urgent operational priority for national security and enterprise systems.",
+      "confidence": 0.92,
+      "source": "nsa.gov",
+      "discovered_via": "Hacker News",
+      "source_title": "NSA advises immediate transition to post-quantum cryptography",
+      "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/",
+      "discovery_url": "https://news.ycombinator.com/item?id=50730738",
       "link_quality": "original",
-      "published_at": "2026-12-03",
-      "discovery_score": 7.713
+      "published_at": "2026-12-02T15:52:27.000Z",
+      "discovery_score": 7.35
+    },
+    {
+      "category": "business",
+      "headline": "Solidigm scraps $45 billion New York factory plan",
+      "confirmed_fact": "Solidigm, a subsidiary of SK Hynix, has withdrawn its proposal for a $45 billion NAND flash manufacturing facility in New York, citing slowing market demand and an impasse over U.S. export licenses for its China-based operations.",
+      "why_it_matters": "The cancellation highlights the friction between global semiconductor supply chains and U.S. export controls, where regulatory uncertainty can directly derail multi-billion dollar domestic investment projects.",
+      "interpretation": "The project's collapse suggests that even with significant state-level interest, the complex interplay of market demand and geopolitical export restrictions is creating a difficult environment for large-scale memory manufacturing expansion.",
+      "confidence": 0.9,
+      "source": "Reuters",
+      "discovered_via": "Techmeme",
+      "source_title": "Sources: SK Hynix subsidiary Solidigm drops a plan to build a NAND flash memory chip factory in upstate New York; Gov. Kathy Hochul's office confirms withdrawal (Reuters)",
+      "url": "https://www.reuters.com/business/media-telecom/sk-hynix-drops-45-billion-nand-factory-plan-upstate-new-york-sources-2026-12-04/",
+      "discovery_url": "https://www.techmeme.com/261204/p14",
+      "link_quality": "original",
+      "published_at": "2026-12-04T13:45:02.000Z",
+      "discovery_score": 7.899
     }
   ],
-  "practical_takeaway": "Review export-control exposure and cryptographic dependencies. Treat Cloudflare’s 2027 target as a provider milestone, not a universal compliance deadline. Validate any healthcare AI tool for its intended use.",
-  "watch_next": "Watch for further congressional findings, published cryptographic migration guidance, actual Meta hardware announcements and independent evaluations of MedGemma 2.",
+  "practical_takeaway": "Security and infrastructure teams should prioritise auditing their TLS certificate chains for ECDSA P-256 usage ahead of the March 2027 Chrome deadline. Simultaneously, organisations managing sensitive, long-lived data should treat the NSA's post-quantum advisory as a prompt to begin planning their transition to CNSA 2.0 standards.",
+  "watch_next": "Monitor whether other browser vendors follow Google's lead on P-256 deprecation and observe if the banking sector's heightened scrutiny of AI data center loans leads to a broader slowdown in regional infrastructure development.",
   "daily_email_extras": {
     "learn": {
       "label": "Sapiver Learn · Day 034",
@@ -154,21 +139,21 @@
       "url": "https://suite.sapiverpress.co.uk/learn/lessons/day-034/"
     },
     "parents": {
-      "label": "AI Inquisitive Parents · Day 093",
-      "title": "Our Family Flip Discs",
-      "summary": "Trap and flip the computer’s discs on 6×6 or 8×8 boards, with legal-move guidance, two opponent levels and a private local match record.",
-      "url": "https://suite.sapiverpress.co.uk/parents/projects/day-093/",
-      "image": "https://suite.sapiverpress.co.uk/parents/projects/day-093/poster.png"
+      "label": "AI Inquisitive Parents · Day 094",
+      "title": "Whose Voice Is It?",
+      "summary": "Record short family voice clues on the device, shuffle them into mystery rounds and guess each speaker with scoring and a reusable private voice bank.",
+      "url": "https://suite.sapiverpress.co.uk/parents/projects/day-094/",
+      "image": "https://suite.sapiverpress.co.uk/parents/projects/day-094/poster.png"
     }
   },
   "social": {
-    "date": "2026-12-03",
-    "lead_headline": "Nvidia CEO faces Senate scrutiny over chip export controls",
-    "facebook_post": "Nvidia CEO faces Senate scrutiny over chip export controls\n\nThe hearing puts export-control compliance and downstream customer checks under scrutiny. Questions raised by lawmakers are not findings of wrongdoing.\n\nFive developments in today’s Sapiver Forge Daily Brief.\n\nhttps://suite.sapiverpress.co.uk/daily-brief/",
-    "pinterest_title": "Nvidia CEO faces Senate scrutiny over chip export controls",
-    "pinterest_description": "The hearing puts export-control compliance and downstream customer checks under scrutiny. Questions raised by lawmakers are not findings of wrongdoing.\n\nRead today’s briefing: https://suite.sapiverpress.co.uk/daily-brief/",
-    "tiktok_caption": "Nvidia CEO faces Senate scrutiny over chip export controls. Five developments in AI and technology. #SapiverForge #AI #Technology",
-    "spoken_script": "Nvidia faces Senate scrutiny over chip export controls. Lawmakers questioned Jensen Huang about possible chip diversion to China. The hearing raises questions about supply-chain compliance, not a finding of wrongdoing. Read the Sapiver Forge Daily Brief."
+    "date": "2026-12-04",
+    "lead_headline": "King Charles III and AI leaders launch 'Dumfries House Principles'",
+    "facebook_post": "King Charles III and AI leaders launch 'Dumfries House Principles'\n\nWhile these principles are voluntary and lack statutory force, they represent a high-profile attempt to align global AI industry leaders with a shared framework for safety and accountability ahead of upcoming G20 discussions.\n\nToday's Sapiver Forge Daily Brief covers 4 developments across AI, technology and business.\n\nhttps://suite.sapiverpress.co.uk/daily-brief/",
+    "pinterest_title": "King Charles III and AI leaders launch 'Dumfries House Principles'",
+    "pinterest_description": "While these principles are voluntary and lack statutory force, they represent a high-profile attempt to align global AI industry leaders with a shared framework for safety and accountability ahead of upcoming G20 discussions.\n\nRead today's Sapiver Forge Daily Brief: https://suite.sapiverpress.co.uk/daily-brief/",
+    "tiktok_caption": "King Charles III and AI leaders launch 'Dumfries House Principles'. Today's Sapiver Forge Daily Brief separates what is confirmed from what it might mean. #SapiverForge #AI #Technology #Business",
+    "spoken_script": "King Charles III and AI leaders launch 'Dumfries House Principles'. King Charles III hosted a reception at Buckingham Palace on 4 December 2026 to launch 10 voluntary, human-centred principles for AI development, backed by executives from OpenAI, Google DeepMind, Nvidia, Anthropic, Microsoft, and Amazon. Read the Sapiver Forge Daily Brief."
   },
-  "candidate_id": "0dd5cf0a525e3593fc7e98f9f58d3661eada495f9b5f1b6e2db6de15e832e1c9"
+  "candidate_id": "ec90086cdfb342f420eba5cf3ed59f687a38fbb18e7ce8769ac9fbb16d20820b"
 }

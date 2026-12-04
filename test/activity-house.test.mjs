@@ -92,9 +92,13 @@ test('launch approval updates only exact existing library card and queues its li
  assert.equal((await launchFeed(s)).items.length,0);
  await assert.rejects(approveLaunch(s,{...input,confirmed:false}));
  await assert.rejects(approveLaunch(s,{...input,manifestHash:'a'.repeat(64)}));
- const result=await bookLaunchHandler(request('secret'),s,{password:'secret'});
+ const dispatchCalls=[];
+ const result=await bookLaunchHandler(request('secret'),s,{password:'secret',pinToken:'test',fetchImpl:async(url,o)=>{assert.equal((await launchFeed(s)).items[0].bookId,a.id,'Approval must persist before dispatch');dispatchCalls.push(JSON.parse(o.body));return {status:204};}});
  assert.equal(result.status,202);
  const queued=await result.json();
+ assert.equal(queued.pinTrigger.status,'requested');assert.deepEqual(dispatchCalls,[{ref:'main',inputs:{book_id:a.id}}]);
+ const retried=await bookLaunchHandler(request('secret'),s,{password:'secret',pinToken:'test',fetchImpl:async()=>{throw Error('offline');}});
+ assert.equal(retried.status,202);assert.equal((await retried.json()).pinTrigger.status,'fallback');assert.equal((await launchFeed(s)).items.length,1);
  assert.equal(queued.pin.link,base+'/activity-books/?book='+a.id);
  assert.equal((await launchFeed(s)).items.length,1);
  assert.deepEqual((await launchFeed(s)).items[0],queued.pin);

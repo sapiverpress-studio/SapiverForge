@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
-    if: github.repository == 'sapiverpress-studio/SapiverForge' && github.ref == 'refs/heads/main' && (inputs.confirm == 'RELEASE' || (github.event_name == 'push' && github.actor == 'sapiverpress-studio' && github.event.head_commit.message == '[skip netlify] Owner approved full-page A+ production release 2026-12-04'))
+    if: github.repository == 'sapiverpress-studio/SapiverForge' && github.ref == 'refs/heads/main' && (inputs.confirm == 'RELEASE' || (github.event_name == 'push' && github.actor == 'sapiverpress-studio' && github.event.head_commit.message == '[skip netlify] Owner approved immediate paperback Pin production release 2026-12-04'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -91,6 +91,33 @@ jobs:
           cp netlify/functions/companion-book.mjs baseline/netlify/functions/
           cd baseline
           npm ci --ignore-scripts --no-audit --no-fund
+      - name: Configure production-only paperback dispatch secret
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          BOOK_PIN_TOKEN: ${{ secrets.BOOK_PIN_GITHUB_TOKEN || secrets.CROSS_REPO_GITHUB_TOKEN }}
+        run: |
+          node --input-type=module <<'NODE'
+          const root='https://api.netlify.com/api/v1/accounts/68fe379a6eae166922e06395/env',key='BOOK_PIN_GITHUB_TOKEN',query='?site_id='+process.env.SITE_ID;
+          const headers={Authorization:'Bearer '+process.env.NETLIFY_AUTH_TOKEN,'Content-Type':'application/json'};
+          const options={headers,redirect:'error',signal:AbortSignal.timeout(15000)};
+          const read=await fetch(root+'/'+key+query,options);
+          const check=v=>v?.key===key&&v.is_secret===true&&v.scopes?.length===1&&v.scopes[0]==='functions'&&v.values?.length===1&&v.values[0].context==='production';
+          if(read.ok){
+            if(!check(await read.json()))throw Error('Existing paperback credential scope requires review; do not overwrite');
+            console.log('Existing production-only functions secret retained');
+          }else if(read.status===404){
+            const value=process.env.BOOK_PIN_TOKEN||'';
+            if(!value.startsWith('github_pat_')){
+              console.log('::warning::No fine-grained cross-repository token available; immediate trigger will use scheduled fallback until configured');
+            }else{
+              const created=await fetch(root+query,{...options,method:'POST',body:JSON.stringify([{key,scopes:['functions'],is_secret:true,values:[{context:'production',value}]}])});
+              if(created.status!==201)throw Error('Paperback dispatch secret setup failed: HTTP '+created.status);
+              const stored=await fetch(root+'/'+key+query,options);
+              if(!stored.ok||!check(await stored.json()))throw Error('Paperback secret scope verification failed');
+              console.log('Fine-grained cross-repository token configured as a production-only functions secret');
+            }
+          }else throw Error('Paperback dispatch configuration unavailable: HTTP '+read.status);
+          NODE
       - name: Deploy companion engine only, preserving static site
         working-directory: baseline
         env:
@@ -100,7 +127,7 @@ jobs:
           node ../scripts/activity-house-live-baseline.tmp.mjs public
           mkdir -p public/book-launch
           cp ../public/book-launch/* public/book-launch/
-          npx --yes netlify-cli@27.5.2 deploy --prod --no-build --dir=public --site="$SITE_ID" --auth="$NETLIFY_AUTH_TOKEN" --json --message="Book Launch Forge full-page A+ samples" > "$RUNNER_TEMP/house-deploy.json"
+          npx --yes netlify-cli@27.5.2 deploy --prod --no-build --dir=public --site="$SITE_ID" --auth="$NETLIFY_AUTH_TOKEN" --json --message="Book Launch Forge immediate paperback Pinterest trigger" > "$RUNNER_TEMP/house-deploy.json"
           jq -er '.deploy_id' "$RUNNER_TEMP/house-deploy.json"
       - name: Verify both live book routes and exact book JSON
         run: |
@@ -145,4 +172,31 @@ jobs:
           const html=await exact.text();
           if(!exact.ok||(html.match(/data-book-id="/g)||[]).length!==1||!html.includes(process.env.PILOT_BOOK))throw Error('Exact book destination failed');
           console.log('Book Launch Forge static assets, feed, and exact book library destination verified. No book launch was submitted.');
+          NODE
+      - name: Recover the already approved Winter Parade Pin once
+        if: github.event_name == 'push' && github.event.head_commit.message == '[skip netlify] Owner approved immediate paperback Pin production release 2026-12-04'
+        env:
+          BOOK_PIN_TOKEN: ${{ secrets.BOOK_PIN_GITHUB_TOKEN || secrets.CROSS_REPO_GITHUB_TOKEN }}
+        run: |
+          node --input-type=module <<'NODE'
+          import {requestPaperbackPin} from './lib/activity-house/book-launch-route.mjs';
+          const options={cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000)};
+          const base='https://suite.sapiverpress.co.uk';
+          const res=await fetch(base+'/api/book-launch-feed',options);
+          if(!res.ok)throw Error('Approved feed unavailable');
+          const feed=await res.json();
+          if(feed.schemaVersion!==1||!Array.isArray(feed.items)||Math.abs(Date.now()-Date.parse(feed.generatedAt))>300000)throw Error('Invalid approved feed');
+          const matches=feed.items.filter(x=>/\bwinter parade\b/i.test(x.title||''));
+          if(matches.length!==1){console.log('Winter Parade recovery skipped: no unique approved edition in feed ('+matches.length+')');process.exit(0);}
+          const book=matches[0];
+          if(!/^hb-[a-f0-9]{32}$/.test(book.bookId)||book.link!==base+'/activity-books/?book='+book.bookId)throw Error('Unexpected approved book identity');
+          const status=await fetch(base+'/api/book-launch?book_id='+book.bookId,options);
+          if(!status.ok)throw Error('Book launch status unavailable');
+          const state=await status.json();
+          if(state.phase==='posted'){console.log('Winter Parade already has a verified Pin');process.exit(0);}
+          if(state.phase!=='queued')throw Error('Winter Parade not queued');
+          const token=process.env.BOOK_PIN_TOKEN||'';
+          const result=await requestPaperbackPin(book.bookId,{token:token.startsWith('github_pat_')?token:''});
+          console.log('Winter Parade approved ID '+book.bookId+' — dispatch '+result.status);
+          if(result.status!=='requested')console.log('::warning::Immediate recovery not confirmed; approved queue remains intact');
           NODE

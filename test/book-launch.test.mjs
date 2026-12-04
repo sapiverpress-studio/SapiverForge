@@ -37,7 +37,7 @@ test('real deflated ZIP with original manifest and interior produces the same ed
 });
 
 import {guideHtml,chooseSamples,containRect,sampleLabel,SAMPLE_SIZE} from '../public/book-launch/guide.mjs';
-import {resolvePaperbackProduct} from '../lib/activity-house/book-launch-route.mjs';
+import {resolvePaperbackProduct,requestPaperbackPin} from '../lib/activity-house/book-launch-route.mjs';
 test('offline guide contains exact ASIN, numbered downloads, escaped text, and copy controls',()=>{
  const plan={title:'<script>unsafe</script>',age:'5-6',pages:[{page:1,area:'math'},{page:2,area:'spell'},{page:3,area:'music'},{page:4,area:'hand',variant:'trace'}]};
  const images=chooseSamples(plan).map(p=>({...p,dataUrl:'data:image/jpeg;base64,abcd'}));
@@ -82,4 +82,17 @@ test('actual canvas renderer draws the entire source with five-argument drawImag
  await render({});
  assert.deepEqual([canvas.width,canvas.height],[1200,1200]);assert.equal(draws.length,1);assert.equal(draws[0][0],bitmap);
  assert.deepEqual(draws[0].slice(1),[193,24,814,1152]);assert.equal(closed,true);
+});
+
+test('immediate paperback dispatch accepts only exact IDs; fixed destination and bounded fallback',async()=>{
+ const calls=[];const fake=(...codes)=>async(url,options)=>{calls.push({url,method:options.method,body:JSON.parse(options.body),redirect:options.redirect});return {status:codes.shift()};};
+ assert.deepEqual(await requestPaperbackPin(id,{token:'test',fetchImpl:fake(204)}),{status:'requested'});
+ assert.deepEqual(calls[0],{url:'https://api.github.com/repos/sapiverpress-studio/SapiverPress_comic_public/actions/workflows/hen-bea-books-pinterest.yml/dispatches',method:'POST',body:{ref:'main',inputs:{book_id:id}},redirect:'error'});
+ assert.deepEqual(await requestPaperbackPin(id,{token:'test',fetchImpl:fake(403,204)}),{status:'requested'});
+ assert.deepEqual(calls[2].body,{event_type:'sapiver_hen_bea_book_launch',client_payload:{book_id:id}});
+ assert.deepEqual(await requestPaperbackPin(id,{token:'',fetchImpl:fake(500)}),{status:'fallback',reason:'not_configured'});
+ assert.deepEqual(await requestPaperbackPin(id,{token:'test',fetchImpl:fake(500)}),{status:'fallback',reason:'dispatch_unconfirmed'});
+ assert.deepEqual(await requestPaperbackPin(id,{token:'test',fetchImpl:async()=>{throw Error('network');}}),{status:'fallback',reason:'dispatch_unconfirmed'});
+ await assert.rejects(requestPaperbackPin('wrong',{token:'test',fetchImpl:fake(204)}),/Invalid paperback ID/);
+ assert.equal(calls.length,4);
 });

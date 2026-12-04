@@ -36,14 +36,14 @@ test('real deflated ZIP with original manifest and interior produces the same ed
  assert.equal(out.manifestHash,hash(manifest));assert.equal(out.interiorHash,hash(interior));assert.equal(out.bookId,'hb-'+hash('sapiver-book-v1\n'+hash(manifest)+'\n'+hash(interior)).slice(0,32));
 });
 
-import {guideHtml,chooseSamples} from '../public/book-launch/guide.mjs';
+import {guideHtml,chooseSamples,containRect,sampleLabel,SAMPLE_SIZE} from '../public/book-launch/guide.mjs';
 import {resolvePaperbackProduct} from '../lib/activity-house/book-launch-route.mjs';
 test('offline guide contains exact ASIN, numbered downloads, escaped text, and copy controls',()=>{
- const plan={title:'<script>unsafe</script>',age:'5-6',pages:[{page:1,area:'math'},{page:2,area:'spell'},{page:3,area:'music'}]};
+ const plan={title:'<script>unsafe</script>',age:'5-6',pages:[{page:1,area:'math'},{page:2,area:'spell'},{page:3,area:'music'},{page:4,area:'hand',variant:'trace'}]};
  const images=chooseSamples(plan).map(p=>({...p,dataUrl:'data:image/jpeg;base64,abcd'}));
  const html=guideHtml({plan,bookId:id,asin:'B012345678',images});
  assert.ok(html.includes('&lt;script&gt;unsafe&lt;/script&gt;'));assert.ok(!html.includes('<script>unsafe</script>'));
- assert.ok(html.includes('B012345678'));assert.equal((html.match(/download="Aplus-/g)||[]).length,3);assert.ok(html.includes('Copy Headline'));assert.ok(html.includes('Standard Three Images and Text'));
+ assert.ok(html.includes('B012345678'));assert.equal((html.match(/download="Aplus-/g)||[]).length,4);assert.ok(html.includes('Standard Single Left Image'));assert.ok(html.includes('Copy Headline'));assert.ok(html.includes('Standard Three Images and Text'));
  assert.throws(()=>guideHtml({plan,bookId:id,asin:'bad',images}));
 });
 test('only approved Amazon short redirects are resolved and foreign hosts never fetched',async()=>{
@@ -51,4 +51,35 @@ test('only approved Amazon short redirects are resolved and foreign hosts never 
  assert.equal(await resolvePaperbackProduct('https://link.amazon/abc',fetchImpl),'https://www.amazon.co.uk/dp/B012345678?tag=sapiverpres03-21');assert.equal(calls.length,1);
  await assert.rejects(resolvePaperbackProduct('https://link.amazon/abc',async()=>new Response(null,{status:302,headers:{location:'https://evil.test/dp/B012345678'}})),/Amazon UK/);
  assert.equal(await resolvePaperbackProduct('B012345678',fetchImpl),'B012345678');
+});
+
+test('sample priorities preserve actual variants and fall back truthfully',()=>{
+ const pages=[{page:1,area:'math',variant:'count'},{page:2,area:'spell',variant:'vowels'},{page:3,area:'bsl',variant:'finger'},{page:4,area:'music',variant:'note-name'},{page:5,area:'hand',variant:'copy'},{page:6,area:'maze',variant:'easy'},{page:7,area:'bsl',variant:'poster'},{page:8,area:'music',variant:'music-reference'},{page:9,area:'spell',variant:'search'},{page:10,area:'hand',variant:'trace'},{page:11,area:'spell',variant:'crossword'}];
+ for(const [ps,expected] of [[pages,[7,8,11,10]],[pages.slice(0,-1),[7,8,9,10]],[pages.filter(p=>![9,11].includes(p.page)),[7,8,6,10]]]){
+  const plan={title:'Test',age:'5-6',pages:ps},chosen=chooseSamples(plan);
+  assert.deepEqual(chosen.map(p=>p.page),expected);
+  const images=chosen.map(p=>({...p,dataUrl:'data:image/jpeg;base64,abcd'}));
+  const html=guideHtml({plan,bookId:id,asin:'B012345678',images});
+  assert.ok(html.includes(sampleLabel(chosen[2])));assert.ok(html.includes('Word Tracing'));
+  assert.throws(()=>guideHtml({plan,bookId:id,asin:'B012345678',images:[images[1],images[0],...images.slice(2)]}),/Sample does not match/);
+ }
+});
+test('contain geometry leaves every source edge visible and avoids aspect distortion',()=>{
+ for(const [w,h] of [[2480,3508],[3508,2480],[600,600],[10,1000]]){
+  const r=containRect(w,h);assert.ok(r.x>=24&&r.y>=24&&r.x+r.w<=SAMPLE_SIZE-24&&r.y+r.h<=SAMPLE_SIZE-24);
+  const scale=Math.min((SAMPLE_SIZE-48)/w,(SAMPLE_SIZE-48)/h);assert.ok(Math.abs(r.w-w*scale)<=1&&Math.abs(r.h-h*scale)<=1);
+ }
+ assert.throws(()=>containRect(0,500),/Invalid/);
+});
+test('actual canvas renderer draws the entire source with five-argument drawImage',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const src=readFileSync(new URL('../public/book-launch/app.mjs',import.meta.url),'utf8'),body=src.slice(src.indexOf('async function square('),src.indexOf('async function prepare()'));
+ let draws=[],closed=false;
+ const context={fillRect(){},drawImage(...args){draws.push(args);}};
+ const canvas={getContext:()=>context,toBlob(fn){fn({size:10000});}};
+ const bitmap={width:2480,height:3508,close(){closed=true;}};
+ const render=new Function('el','createImageBitmap','containRect','SAMPLE_SIZE',body+'\nreturn square')(()=>canvas,async()=>bitmap,containRect,SAMPLE_SIZE);
+ await render({});
+ assert.deepEqual([canvas.width,canvas.height],[1200,1200]);assert.equal(draws.length,1);assert.equal(draws[0][0],bitmap);
+ assert.deepEqual(draws[0].slice(1),[193,24,814,1152]);assert.equal(closed,true);
 });

@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
-    if: github.repository == 'sapiverpress-studio/SapiverForge' && github.ref == 'refs/heads/main' && (inputs.confirm == 'RELEASE' || (github.event_name == 'push' && github.actor == 'sapiverpress-studio' && github.event.head_commit.message == '[skip netlify] Owner approved ordered launch and A+ HTML production release 2026-12-02'))
+    if: github.repository == 'sapiverpress-studio/SapiverForge' && github.ref == 'refs/heads/main' && (inputs.confirm == 'RELEASE' || (github.event_name == 'push' && github.actor == 'sapiverpress-studio' && github.event.head_commit.message == '[skip netlify] Owner approved full-page A+ production release 2026-12-04'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -100,7 +100,7 @@ jobs:
           node ../scripts/activity-house-live-baseline.tmp.mjs public
           mkdir -p public/book-launch
           cp ../public/book-launch/* public/book-launch/
-          npx --yes netlify-cli@27.5.2 deploy --prod --no-build --dir=public --site="$SITE_ID" --auth="$NETLIFY_AUTH_TOKEN" --json --message="Book Launch Forge and exact paperback library links" > "$RUNNER_TEMP/house-deploy.json"
+          npx --yes netlify-cli@27.5.2 deploy --prod --no-build --dir=public --site="$SITE_ID" --auth="$NETLIFY_AUTH_TOKEN" --json --message="Book Launch Forge full-page A+ samples" > "$RUNNER_TEMP/house-deploy.json"
           jq -er '.deploy_id' "$RUNNER_TEMP/house-deploy.json"
       - name: Verify both live book routes and exact book JSON
         run: |

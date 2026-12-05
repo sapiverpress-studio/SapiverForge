@@ -1,0 +1,531 @@
+{
+  "searchEntryPoint": {
+    "renderedContent": "<style>\n.container {\n  align-items: center;\n  border-radius: 8px;\n  display: flex;\n  font-family: Google Sans, Roboto, sans-serif;\n  font-size: 14px;\n  line-height: 20px;\n  padding: 8px 12px;\n}\n.chip {\n  display: inline-block;\n  border: solid 1px;\n  border-radius: 16px;\n  min-width: 14px;\n  padding: 5px 16px;\n  text-align: center;\n  user-select: none;\n  margin: 0 8px;\n  -webkit-tap-highlight-color: transparent;\n}\n.carousel {\n  overflow: auto;\n  scrollbar-width: none;\n  white-space: nowrap;\n  margin-right: -12px;\n}\n.headline {\n  display: flex;\n  margin-right: 4px;\n}\n.gradient-container {\n  position: relative;\n}\n.gradient {\n  position: absolute;\n  transform: translate(3px, -9px);\n  height: 36px;\n  width: 9px;\n}\n@media (prefers-color-scheme: light) {\n  .container {\n    background-color: #fafafa;\n    box-shadow: 0 0 0 1px #0000000f;\n  }\n  .headline-label {\n    color: #1f1f1f;\n  }\n  .chip {\n    background-color: #ffffff;\n    border-color: #d2d2d2;\n    color: #5e5e5e;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #f2f2f2;\n  }\n  .chip:focus {\n    background-color: #f2f2f2;\n  }\n  .chip:active {\n    background-color: #d8d8d8;\n    border-color: #b6b6b6;\n  }\n  .logo-dark {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #fafafa 15%, #fafafa00 100%);\n  }\n}\n@media (prefers-color-scheme: dark) {\n  .container {\n    background-color: #1f1f1f;\n    box-shadow: 0 0 0 1px #ffffff26;\n  }\n  .headline-label {\n    color: #fff;\n  }\n  .chip {\n    background-color: #2c2c2c;\n    border-color: #3c4043;\n    color: #fff;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #353536;\n  }\n  .chip:focus {\n    background-color: #353536;\n  }\n  .chip:active {\n    background-color: #464849;\n    border-color: #53575b;\n  }\n  .logo-light {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #1f1f1f 15%, #1f1f1f00 100%);\n  }\n}\n</style>\n<div class=\"container\">\n  <div class=\"headline\">\n    <svg class=\"logo-light\" width=\"18\" height=\"18\" viewBox=\"9 9 35 35\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M42.8622 27.0064C42.8622 25.7839 42.7525 24.6084 42.5487 23.4799H26.3109V30.1568H35.5897C35.1821 32.3041 33.9596 34.1222 32.1258 35.3448V39.6864H37.7213C40.9814 36.677 42.8622 32.2571 42.8622 27.0064V27.0064Z\" fill=\"#4285F4\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 43.8555C30.9659 43.8555 34.8687 42.3195 37.7213 39.6863L32.1258 35.3447C30.5898 36.3792 28.6306 37.0061 26.3109 37.0061C21.8282 37.0061 18.0195 33.9811 16.6559 29.906H10.9194V34.3573C13.7563 39.9841 19.5712 43.8555 26.3109 43.8555V43.8555Z\" fill=\"#34A853\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M16.6559 29.8904C16.3111 28.8559 16.1074 27.7588 16.1074 26.6146C16.1074 25.4704 16.3111 24.3733 16.6559 23.3388V18.8875H10.9194C9.74388 21.2072 9.06992 23.8247 9.06992 26.6146C9.06992 29.4045 9.74388 32.022 10.9194 34.3417L15.3864 30.8621L16.6559 29.8904V29.8904Z\" fill=\"#FBBC05\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 16.2386C28.85 16.2386 31.107 17.1164 32.9095 18.8091L37.8466 13.8719C34.853 11.082 30.9659 9.3736 26.3109 9.3736C19.5712 9.3736 13.7563 13.245 10.9194 18.8875L16.6559 23.3388C18.0195 19.2636 21.8282 16.2386 26.3109 16.2386V16.2386Z\" fill=\"#EA4335\"/>\n    </svg>\n    <svg class=\"logo-dark\" width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" xmlns=\"http://www.w3.org/2000/svg\">\n      <circle cx=\"24\" cy=\"23\" fill=\"#FFF\" r=\"22\"/>\n      <path d=\"M33.76 34.26c2.75-2.56 4.49-6.37 4.49-11.26 0-.89-.08-1.84-.29-3H24.01v5.99h8.03c-.4 2.02-1.5 3.56-3.07 4.56v.75l3.91 2.97h.88z\" fill=\"#4285F4\"/>\n      <path d=\"M15.58 25.77A8.845 8.845 0 0 0 24 31.86c1.92 0 3.62-.46 4.97-1.31l4.79 3.71C31.14 36.7 27.65 38 24 38c-5.93 0-11.01-3.4-13.45-8.36l.17-1.01 4.06-2.85h.8z\" fill=\"#34A853\"/>\n      <path d=\"M15.59 20.21a8.864 8.864 0 0 0 0 5.58l-5.03 3.86c-.98-2-1.53-4.25-1.53-6.64 0-2.39.55-4.64 1.53-6.64l1-.22 3.81 2.98.22 1.08z\" fill=\"#FBBC05\"/>\n      <path d=\"M24 14.14c2.11 0 4.02.75 5.52 1.98l4.36-4.36C31.22 9.43 27.81 8 24 8c-5.93 0-11.01 3.4-13.45 8.36l5.03 3.85A8.86 8.86 0 0 1 24 14.14z\" fill=\"#EA4335\"/>\n    </svg>\n    <div class=\"gradient-container\"><div class=\"gradient\"></div></div>\n  </div>\n  <div class=\"carousel\">\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Ibiden%22+12.5bn+AI+chip+substrate+capacity+2030&client=app-vertex-grounding&safesearch=active\">&quot;Ibiden&quot; 12.5bn AI chip substrate capacity 2030</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Trainium4%22+OR+%22Trn3SR%22+OR+%22Graviton5%22+Amazon+AWS+reInvent+2026&client=app-vertex-grounding&safesearch=active\">&quot;Trainium4&quot; OR &quot;Trn3SR&quot; OR &quot;Graviton5&quot; Amazon AWS reInvent 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Jensen+Huang%22+%22transcript%22+%22Alice+Huang%22+2026&client=app-vertex-grounding&safesearch=active\">&quot;Jensen Huang&quot; &quot;transcript&quot; &quot;Alice Huang&quot; 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Nvidia%22+reevaluating+Taiwan+product+shipments+compliance+US+law&client=app-vertex-grounding&safesearch=active\">&quot;Nvidia&quot; reevaluating Taiwan product shipments compliance US law</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Google+Play+Integrity%22+%22alternative+operating+systems%22+OR+%22GrapheneOS%22+2026&client=app-vertex-grounding&safesearch=active\">&quot;Google Play Integrity&quot; &quot;alternative operating systems&quot; OR &quot;GrapheneOS&quot; 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Did+AI+rediscover+a+cryptographic+attack+NSA+had+known+since+2015%22&client=app-vertex-grounding&safesearch=active\">&quot;Did AI rediscover a cryptographic attack NSA had known since 2015&quot;</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Sensor+Tower%22+%22X+saw+average+user+time+spent+surge%22+%22Moses+Sternstein%22&client=app-vertex-grounding&safesearch=active\">&quot;Sensor Tower&quot; &quot;X saw average user time spent surge&quot; &quot;Moses Sternstein&quot;</a>\n  </div>\n</div>"
+  },
+  "groundingChunks": [
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGFQfvxsmiFsyv1vun6zaoaL6AlG5D7AT2bbgf9o_rCFuMlJMB0bJJcq8Ki2DJnfdjloTGSA8Hdy5lbbizqlV5n4JGVzAAyUFnXXrcQ1837HZppYlUBrcyp3IRKKOIQacfhNv8GeZ2hzjanB8BfOtRSVrDfm0zlUUS6VIW6aD6jqBBkVd5QYAKu_c3WATtxvIARpER7uHDBs43MBGCDF1ZIriztBzx-k5RnXe8zGxLIsVzvZbuoEAWmnVqX-J3eFwPdqpArqKAfqw==",
+        "title": "house.gov"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHpsZ0Rbt10gVqe--nemHlv37WwyE8zZ-vYsRPHcUQAEfWI-Ta1wM60mmtufHrLkotPHnngr2PRqHsWJIzHHcKyRvBOjXJsmsUv7R0n2UOR63WvG43zu9vXXs6tIquqqNhqvqYcYGfBIPD-IyGcv7jhjLEJBhjoV56CoDemMUs7xEswYL6YdujzkPUw8ZkoZaHT7m2MspIKKm7r",
+        "title": "wtvbam.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFsLUxXkxkbtwiCXFpcQtA887ooVHR7a7fyKNQxpVN99334C8n_YvfzQ44mB5UCtRhuxyAytUieBsnT3wp37zQumLGPl8i3exhHML1vOWZ-uD_eD4E4y8y_9fRAOmz1k1MEK45aaS_vDK7WMJPkYKZJhWg1n1gCaRPceW2sukUL7_956AXpqdB2LSC-pfQBXWn0i9mzc8EH_jWdvvnV-w85ttHyHg==",
+        "title": "cbsnews.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF_b3WEuHZlM5iGdRmozpaFrOwF6nzNpJ3lVOVQWBstTSiyEqHYYs81UHELmzS8-dW75Zcu2-Dl4HUHULZ6sQT5Dey1T2a2VRQjoM5if9gqsc_nXDHt3UpfgUWPfJdSDBaUtdXpGB7xrxG1lkPfKR8kXoQadppc-_wdWCZ7m-jDbbVnaNH9OI6k",
+        "title": "sec.gov"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFsnfXIu9v7dO8KJSKiVHC1Nk37wp3SPeS2EbWudGuIpBhAAWhQxYtPE-oaU9u4qg9OyrTyIlVrswLH96FhYswF9ND0zNiufdls0CDlzadx0Jx6NOMOWyZL3xseX-eIJqEzLSq3kHXnFINdoE8VHozVhTP6G4Kri1jfW62rI32zQ91j_lwUc4qI2SAUOOvOmMJUO9zCqa7a_1nz16v0qir1W-9wdt5jCGVIb4hLpXyO1hDbXCgEdQj3yS4MXT5Sc--AvlLCD7Ar",
+        "title": "scmp.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGKcNfHIdtzA1AiM-Bt4t0I5qQHopZihrd40F8xpiSoRQs2Vgafw5pbODH-nGMyvfC14qcZJ0HPacw15HMaBAoFRXTRyZoBnyei1C1Vrk4yt_5ckkFO7GrU1TOoIvU0QVQAbg==",
+        "title": "taiwannews.com.tw"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFseUJlyi7I5NHieGsFV4qxLJrwSp5-RiwU7W_xNebKpnw45yFIwVtBRQFkDhQ9bJGSATn-VgYgBNAD4J50Arb_MTx1Ahk9eOg4RvI2u97ZvvdrDoi7i9ZK7F4G4TL3AUkakkHzmEG6uSTxjiBHFIAIWFCMqjRF2VC3uEpnp5hlLyFfo2xw4eQom7y8ls1rSn5WVeKb",
+        "title": "washingtonsun.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEyAgTm5uFw6qeRWDe8Mv2Vyr5N_akbaPlpc-JxbVxnzpbgziENtBxu3wBayl8BK5tudef07QnWJjeh4mWQlIKwo9TEmy3q0PUYZCJZctv45Iks7qQfqv7Hjto4HGUi4NksMznDKmJHmSfZMV__KgcdQpOf267GqXfMKSyFKq4aLzwZ3YuNmxFg2VrlaTC8fn-Ke-IZK3ebr1NVGe__Jp2a",
+        "title": "theguardian.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEZrd1S-i_xr-n8Oi6bhxVVlAx5kJHVslGAH26g45WxRVpVXgMi1jjgv59DE7V0-Slj38_dYkibl9gwcBqfUWDdFvFlJD8dbiWEQmczv5M-R_lYbl_SmY_Tu4Qzz8JghlZzotUnqTWkwWeZ_dAb7xzyMXdfX1kRqvQyDKstTlwJa46xYjTlC4bbI56qdw==",
+        "title": "businessinsider.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFuRT5cQHxHHeJ6J82oncsONV3NgfqyY5cdd4gwdxZV4UBSlVqOSpTnzXAYwPB-7i0lxAQ6tk_EKndcURUjh5xj4FRIfHSErmBHnT93DZ3_G6hmxjr9GcoKp3zfMLyQ7DM9E0rAyoFnCQ8t1DyrD-ky4flDGjRXr8uDd6n7WkM001VknVCMRLVJbgG2lWSutTRTgZJuQ9sNSqeK7LBBdXrGRAipniRAKNe2S9ZqOJXg4Q==",
+        "title": "investing.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGtmyrVABH2cQOVcnOYqRsKxkxQTLUjrZXR3xOqEopXl695PUxJA6gZJzK-M9XqlA3nvoGisC3_ajVJAwYase6lYGXNoRm_50pGjaZjNmhLepoGF2TefWXNuRMN6xlM5j4kvl-bNzJDhiVWw7rmanvpuYZOQ3BNaKXyRuI=",
+        "title": "aboutamazon.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE3ls87WXN_Yl74uaVJRRdCPQHYWD1-TLvZupqXo8MFy5vP3KnwHhHcSr_j1u1F6lJt34JMsnD807XIIOGs3tWb5GlYW2EkcUe3Gqc5zI2TAspvw9pch51YQ6i02fFEcbyuTBrm4LMR-ovheowB_c6frlUsB1TYSnnoNpwGoP84uqFFRDIZd8bTA0QKvkFTa-HQ",
+        "title": "datacenterknowledge.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFr8Rnakoh5DayMqKIT7XdK7XfKyHtRyTyWbjhqp5JKHX3yhE91nWsFjr2WuL2WpiXh_PdDjT_xINv6Z4Nmy80cXzYjUVjUZdoEH3adaCfxcwIGXtv8Ts4idT-2Rqjakd2kD6i-9aat6oAJYS6DAvfrJDnPGBAh8YRI23vO_ZRcUX031zwrXGCGsyGcuejKQdBLQ9vrvGpGimPqfYk1irn7njF0",
+        "title": "mspbusiness.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFCAYt9vV5oaUDUEMjEFqgzP7zO-geMBdTQxKrzBGijY_iaAqQovzp-gtyCVRkzvkG6Z77H_Gj8toIl2rgWMG4LxdaWMJqcXz27VMkAksZTfq-dHmBeXAgr0kB-YOfNaXXWh1tQBcjq3L7vTTGZmLjmQHYVb-TNg0hwvaqW6FiUL2kSCyEwwUMTgfP-TlFzQ6dd-JcUxiaqxaRh54eVk2O95N2wAwhsER_oJNMqy-XdpI744_jupx223t12jI5lsF7m5FnspE8Mew==",
+        "title": "tradingview.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGtWd9vlSxFwax-KgNIJpZDQC7rswPaWnm4ww5Y-g-EkISwjhaweWm-iWlbee0cKPRI-xTg80U6E4SO543nOgiJiQsXZMNzwvp_TYf5liwYvP4go1YW82Xqqzjd0Fxd7uN__XZltszVA67rEDcOcQ5gSdf3WbsNMMPE1WASWYJ1i2Gg5ct-I4Rd-cfAFrGFDr-Z64EnrqglRMwBij1aNUI=",
+        "title": "eu-japan.eu"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF3Sx0QU3qNrgGbJVcud17dUd0TzrClN457KomtzvDtTyq6L8QII18X6WK0tMLoHt_GDh_NrPRFZw5Iy1YNFR3dUWkXk98f1GFKvwoCs3kJmx_vg8Pht-cj-3_8_GlkPq1mv1igmKJvMXPCtMwYZehDLurtsDx_9DPClaIMO0OmaRpXTlma9g==",
+        "title": "reading.com.tw"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF_UXLuyy1hRUi-63_2ueGz0IbWD36grz1W0vaQLmSalbNjWXtElO-MP1WjdUYKsg00zvvgxWT02VlthMJz3CQWTsHRmRw7yXI69fX9i-zQiHijxz1VLq95",
+        "title": "techmeme.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGUxdlHyOM53F-K0F0o__5KzO5vQNEZZ3Z17Nzo2gpHxXIZoEa2ZrqclmgrHyt4esIxhWDyL0zNIuseFmF464PR7ZLzkN8fI1XwHMRF4ot8upFLW1bn-e8qDq7FEoagUAPR5WgbLJXFLyG3YpojIEVJoR0rBJE9cGn3tigU_QvlqGkEp_j9wYtqdbH2ovkC48yd",
+        "title": "consumerrights.wiki"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHjf3v93MtKOjPdUa88yyrJcloKFDLBKBD-AL2XQ9NbEOZgfCM2pVN9rtcidurICyBdvHJhtWH6JyoH6S_WTBNn0Qo_39oZve0CRFW6gfQ_828Yh45-sX-Ifl1XY54BomsL5WmMsDkg91IiMmM-TH5_yIbwxmiK9gQxrHssWnWBxNdjoU-JLiMSwiu2BZVGF8X1oKD6ww==",
+        "title": "daily.dev"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEvP_cHAYc3lLECWcF6dlikAWK_p1t8VaQrKUTXEMZBYlmndW-huOTb1hHoI97B9RG0gkSSNg8KnzvQi1nyxOjbEOLO2idIKw2LLQDgJxAiZhUVlh2OnB1wwyQDNiOar8Kw85ON_qBp4gq3eZPnmkS0sAxralahGTjV3VcZKQHzBS7PnjxckzSJfD12hpvD4y49B_E=",
+        "title": "mlq.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHpTkhi9lx6q18zYJjUAPRmUwoFpJsxaX0O3WPKQdd8ahK4VrRudzuR2905VKNN5v-nWo-49zQEljicpVD-8EA-DYgLwOy0vMmLRWM_xlTNdxMb",
+        "title": "hellobuilder.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE_gGI3PCXijTyKfBzuBvioYsUmyg5kFUmhAwLjUkcjE2WWhvkdQygi8-A6d3saZlHcAwYt_qWkLorhu-cbrtuHf5HWe0tlQxAR-2DCIEnrXwyB-rScnUNmOI4VNO8Lkc-QraQUvmZPnblgkfniwwPtU__dl5EitxRyc44Maa8=",
+        "title": "cosmicjs.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH3ud9bHA0Rz5dmolEHSy1nLEHbB9SY0rEj2M_rA1XrCpBZzWNlLAtjU-RJqCoHBIPUj5Y0NecoL74TGpF3PEU513-PztOtmANk4fXKPrQSgssobeUAKCagPTL2zXZAiUUwMZarApD9nA1-zvHCsiTxTxM=",
+        "title": "hyper.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFE6PsV1AOt_pn4YXBp9x77ti_1Bas95Tx9phQC3EU5aNcKU6w4EY8Iqty3aHScByjNfTnkwwS1nk1eK3diR6jhmdDn7IZ5PI4NXIa9AoQHjE5AWeeWNynD",
+        "title": "techmeme.com"
+      }
+    }
+  ],
+  "groundingSupports": [
+    {
+      "segment": {
+        "startIndex": 329,
+        "endIndex": 448,
+        "text": "**Publisher / Sources:** Bloomberg, SEC Form 12b-25 filing, NYT, Reuters, House Foreign Affairs & CCP Select Committees"
+      },
+      "groundingChunkIndices": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 480,
+        "endIndex": 662,
+        "text": "On 4–5 December 2026, Nvidia submitted an SEC Form 12b-25 filing disclosing it cannot file its Q3 10-Q on time due to \"material weaknesses\" in internal financial reporting controls"
+      },
+      "groundingChunkIndices": [
+        2,
+        3
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 664,
+        "endIndex": 751,
+        "text": "Senior management failed to report personal relationships as required by company policy"
+      },
+      "groundingChunkIndices": [
+        2,
+        4
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 757,
+        "endIndex": 916,
+        "text": "Nvidia officially disclosed in the filing that it is re-evaluating certain shipments of controlled products in Taiwan for compliance with US export regulations"
+      },
+      "groundingChunkIndices": [
+        5,
+        3
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 922,
+        "endIndex": 1099,
+        "text": "The US House Foreign Affairs and CCP Select Committees publicly released the full ~250-page transcript of CEO Jensen Huang’s 12-hour closed-door testimony from 1 December 2026"
+      },
+      "groundingChunkIndices": [
+        0,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1101,
+        "endIndex": 1182,
+        "text": "In the transcript, Huang cited \"I do not recall\" or \"I don't know\" over 250 times"
+      },
+      "groundingChunkIndices": [
+        1,
+        6
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1101,
+        "endIndex": 1254,
+        "text": "In the transcript, Huang cited \"I do not recall\" or \"I don't know\" over 250 times, addressed his relationship with former Megaspeed executive Alice Huang"
+      },
+      "groundingChunkIndices": [
+        0,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1101,
+        "endIndex": 1302,
+        "text": "In the transcript, Huang cited \"I do not recall\" or \"I don't know\" over 250 times, addressed his relationship with former Megaspeed executive Alice Huang, acknowledged AI chips were smuggled into China"
+      },
+      "groundingChunkIndices": [
+        7,
+        8
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1101,
+        "endIndex": 1391,
+        "text": "In the transcript, Huang cited \"I do not recall\" or \"I don't know\" over 250 times, addressed his relationship with former Megaspeed executive Alice Huang, acknowledged AI chips were smuggled into China, and disclosed leaving hardware with nonpublic Nvidia information unattended in Shanghai"
+      },
+      "groundingChunkIndices": [
+        0,
+        8
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1423,
+        "endIndex": 1552,
+        "text": "Nvidia has requested an automatic 5-day extension to file its 10-Q by 9 December 2026 while internal board investigations proceed"
+      },
+      "groundingChunkIndices": [
+        3,
+        4
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1559,
+        "endIndex": 1735,
+        "text": "Reevaluating shipments in Taiwan is a compliance review; federal agencies have not formally issued criminal charges regarding the specific Taiwanese server assembly line routes"
+      },
+      "groundingChunkIndices": [
+        2,
+        9
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1784,
+        "endIndex": 1867,
+        "text": "This is the primary lead story across enterprise tech, AI policy, and markets today"
+      },
+      "groundingChunkIndices": [
+        2,
+        9
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1985,
+        "endIndex": 2073,
+        "text": "**Publisher / Sources:** AWS Official Announcements, SemiAnalysis, Data Center Knowledge"
+      },
+      "groundingChunkIndices": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2200,
+        "endIndex": 2372,
+        "text": "**Trainium3SR:** A specialized inference architecture pairing the Trainium3 chip with an SRAM-based co-processor to accelerate prefill/decode phases and token output speeds"
+      },
+      "groundingChunkIndices": [
+        10
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2380,
+        "endIndex": 2511,
+        "text": "**Graviton5 & Nitro v7:** Six new Graviton5 EC2 instance types and the Nitro v7 card delivering up to 1.6 Tbps networking bandwidth"
+      },
+      "groundingChunkIndices": [
+        10,
+        11
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2519,
+        "endIndex": 2636,
+        "text": "**Trainium4:** AWS reported Trainium4 is exceeding internal performance targets ahead of its targeted H2 2027 rollout"
+      },
+      "groundingChunkIndices": [
+        11,
+        13
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2668,
+        "endIndex": 2724,
+        "text": "Trainium4 remains in development for mid-2027 deployment"
+      },
+      "groundingChunkIndices": [
+        11,
+        13
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2726,
+        "endIndex": 2811,
+        "text": "Detailed architectural benchmark numbers provided for Trainium3SR are vendor-reported"
+      },
+      "groundingChunkIndices": [
+        12
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3020,
+        "endIndex": 3056,
+        "text": "**Publisher / Sources:** Nikkei Asia"
+      },
+      "groundingChunkIndices": [
+        14,
+        15
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3088,
+        "endIndex": 3226,
+        "text": "Japanese semiconductor package substrate manufacturer Ibiden announced plans to build four new factory buildings in Gifu Prefecture, Japan"
+      },
+      "groundingChunkIndices": [
+        14,
+        15
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3232,
+        "endIndex": 3432,
+        "text": "Total capital expenditure is estimated at ~¥2 trillion (~$12.5 billion) to expand IC package substrate capacity critical for next-gen AI accelerators, with operational ramp scheduled from 2030 onward"
+      },
+      "groundingChunkIndices": [
+        14,
+        15
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3464,
+        "endIndex": 3578,
+        "text": "Production timelines are long-term (2030 operating target), meaning capacity impact will unfold over several years"
+      },
+      "groundingChunkIndices": [
+        14,
+        15
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3855,
+        "endIndex": 4066,
+        "text": "Analysis detailing how the US and China have consolidated their lead in frontier AI capabilities, infrastructure, and capital deployment over 2026, bifurcating international technology markets into aligned blocs"
+      },
+      "groundingChunkIndices": [
+        16
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4427,
+        "endIndex": 4510,
+        "text": "**Publisher / Sources:** Consumer Rights Wiki, GrapheneOS / Technical documentation"
+      },
+      "groundingChunkIndices": [
+        17,
+        18
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4542,
+        "endIndex": 4763,
+        "text": "Developers enforcing Google’s `MEETS_STRONG_INTEGRITY` or `MEETS_DEVICE_INTEGRITY` verdicts via the Play Integrity API automatically lock out non-GMS-certified alternative operating systems (e.g., GrapheneOS, LineageOS)"
+      },
+      "groundingChunkIndices": [
+        17,
+        18
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4769,
+        "endIndex": 4937,
+        "text": "Recent high-profile implementations restricting custom ROMs include vehicle control apps (such as Volkswagen), banking apps, and European digital identity wallet pilots"
+      },
+      "groundingChunkIndices": [
+        17,
+        18
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5334,
+        "endIndex": 5390,
+        "text": "**Publisher / Sources:** dywa.ng, MLQ.ai, NSA Advisories"
+      },
+      "groundingChunkIndices": [
+        19,
+        20
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5422,
+        "endIndex": 5681,
+        "text": "Recent advisories regarding Elliptic Curve Cryptography (ECC P-256) weaknesses have triggered browser vendors (e.g., Google Chrome planning to phase out trust for P-256 CA keys by March 2027) and security teams to accelerate post-quantum and P-384 transitions"
+      },
+      "groundingChunkIndices": [
+        19,
+        21
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5687,
+        "endIndex": 5904,
+        "text": "Practitioners and researchers are debating whether newly disclosed elliptic curve vulnerabilities represent rediscovery of math known internally to intelligence agencies like the NSA since the 2015 transition guidance"
+      },
+      "groundingChunkIndices": [
+        19,
+        22
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5936,
+        "endIndex": 6111,
+        "text": "Claims that NSA specifically held this exact attack vector in secret since 2015 or that AI models \"rediscovered\" it are unconfirmed hypotheses discussed in cryptography forums"
+      },
+      "groundingChunkIndices": [
+        19
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6344,
+        "endIndex": 6388,
+        "text": "**Publisher / Sources:** a16z / Sensor Tower"
+      },
+      "groundingChunkIndices": [
+        23
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6420,
+        "endIndex": 6609,
+        "text": "Third-party app intelligence data from Sensor Tower (published by a16z) shows average daily time spent per user on X increased ~40% YTD through late November 2026 (including ~37% in the US)"
+      },
+      "groundingChunkIndices": [
+        23
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6615,
+        "endIndex": 6744,
+        "text": "Competitor platforms like Instagram, YouTube, and TikTok remained relatively flat in average user time spent over the same period"
+      },
+      "groundingChunkIndices": [
+        23
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6776,
+        "endIndex": 6905,
+        "text": "Data relies on third-party mobile panel estimates (Sensor Tower) rather than audited internal platform metrics reported by X Corp"
+      },
+      "groundingChunkIndices": [
+        23
+      ]
+    }
+  ],
+  "webSearchQueries": [
+    "\"Ibiden\" 12.5bn AI chip substrate capacity 2030",
+    "\"Trainium4\" OR \"Trn3SR\" OR \"Graviton5\" Amazon AWS reInvent 2026",
+    "\"Jensen Huang\" \"transcript\" \"Alice Huang\" 2026",
+    "\"Nvidia\" reevaluating Taiwan product shipments compliance US law",
+    "\"Google Play Integrity\" \"alternative operating systems\" OR \"GrapheneOS\" 2026",
+    "\"Did AI rediscover a cryptographic attack NSA had known since 2015\"",
+    "\"Sensor Tower\" \"X saw average user time spent surge\" \"Moses Sternstein\""
+  ]
+}

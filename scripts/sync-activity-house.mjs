@@ -1,7 +1,7 @@
 // Backfill only exact approved, published, verified editions. No Etsy API or deploy.
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
-import {authorisedRevision,stageArchive} from './approved-companion-sync.mjs';
+import {authorisedRevision,authorisedRobotRepair,stageArchive} from './approved-companion-sync.mjs';
 import {verifyHousePlan} from '../lib/activity-house/book-data.mjs';
 import {installHouseManifest} from '../lib/activity-house/route.mjs';
 const SHA=b=>createHash('sha256').update(b).digest('hex'),REV=/^[A-Za-z0-9_-]{32}$/;
@@ -27,7 +27,8 @@ export async function syncHouseOne({source,dest,revision,packageArchive=stageArc
  const claim=await source.get('claims/'+revision+'/publish',GET),state=await source.get('uploads/'+revision+'/state',GET);
  if(!state||!REV.test(state.productId||revision))return {phase:'pending'};
  const product=await source.get('products/'+(state.productId||revision)+'/record',GET),revisionRecord=await source.get('products/'+(state.productId||revision)+'/revisions/'+revision,GET);
- if(!authorisedRevision({revision,request,claim,state,product,revisionRecord}))return {phase:'pending_or_unapproved'};
+ const auth={revision,request,claim,state,product,revisionRecord};
+ if(!(request.repair?authorisedRobotRepair(auth):authorisedRevision(auth)))return {phase:'pending_or_unapproved'};
  if(state.sourceKind==='activity-book-bundle')return {phase:'bundle_verified',urls:done.urls};
  const m=/^https:\/\/suite\.sapiverpress\.co\.uk\/activity-books\/(hb-[a-f0-9]{32})\/$/.exec(done.url);
  if(!m)throw Error('Invalid verified URL');

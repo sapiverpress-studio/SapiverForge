@@ -1,3 +1,4 @@
+import robotProof from '../lib/activity-house/robot-bundle-repair-proof.json' with {type:'json'};
 // One-way sync of exact owner-approved and Etsy-published source revisions.
 // The existing public read route serves site-wide storage; never deploy a site per book.
 import {createHash} from 'node:crypto';
@@ -25,6 +26,12 @@ const exact=(a,b)=>a&&b&&['bookId','manifestHash','interiorHash','interactiveHas
 export function authorisedRevision({revision,request,claim,state,product,revisionRecord}){
  if(!REV.test(revision)||request?.revision!==revision||!HASH.test(request.approvalHash||'')||!HASH.test(request.sourceHash||'')||claim?.publicCompanionApproved!==true||claim.approvalHash!==request.approvalHash||!Number.isFinite(claim.at))return false;
  return state?.phase==='published'&&state.type==='digital'&&state.metadata?.kind===state.sourceKind&&(state.sourceKind==='activity-book'||state.sourceKind===BUNDLE&&product?.currentRevision===revision&&!product.pendingRevision&&bundleMembers(state))&&state.approvalHash===request.approvalHash&&state.plan?.sourceHash===request.sourceHash&&SHA(JSON.stringify(state.plan))===request.approvalHash&&state.sourceHash===request.sourceHash&&state.archiveKey==='uploads/'+revision+'/original.zip'&&Number.isSafeInteger(state.listingId)&&state.listingId>0&&Number.isFinite(state.publishedAt)&&product?.etsyListingId===state.listingId&&revisionRecord?.id===revision&&revisionRecord.phase==='published'&&revisionRecord.listingId===state.listingId;
+}
+export function authorisedRobotRepair({revision,request,claim,state,product,revisionRecord}){
+ return Boolean(revision===robotProof.revision&&request?.revision===revision&&request.repair==='robot-building-4633521043'&&request.publicRepairApproved===true&&Number.isFinite(request.requestedAt)&&request.requestedAt>=claim?.at&&
+  state?.phase==='published'&&state.type==='digital'&&state.metadata?.kind===BUNDLE&&state.sourceKind===BUNDLE&&state.listingId===robotProof.listingId&&Number.isFinite(state.publishedAt)&&state.publishedAt<=request.requestedAt&&state.archiveKey==='uploads/'+revision+'/original.zip'&&
+  request.sourceHash===robotProof.sourceHash&&state.sourceHash===robotProof.sourceHash&&state.plan?.sourceHash===robotProof.sourceHash&&!state.plan.bundleCompanions&&HASH.test(request.approvalHash||'')&&state.approvalHash===request.approvalHash&&SHA(JSON.stringify(state.plan))===request.approvalHash&&claim.approvalHash===request.approvalHash&&
+  product?.phase==='published'&&product.currentRevision===revision&&!product.pendingRevision&&product.etsyListingId===robotProof.listingId&&revisionRecord?.id===revision&&revisionRecord.phase==='published'&&revisionRecord.listingId===robotProof.listingId);
 }
 export function stageArchive(raw,expected,member){
  const temp=mkdtempSync(join(tmpdir(),'sapiver-companion-'));
@@ -86,7 +93,7 @@ async function syncBundle({source,dest,state,claim,revision,packageArchive,verif
   const staged=packageArchive(await readMember(source,member),member.sha256,member);
   const {receipt,manifest,printable}=staged;
   const same=Array.isArray(printable)&&printable.length===member.printable.length&&member.printable.every(p=>printable.some(q=>q.name===p.name&&q.sha256===p.sha256));
-  if(!same||receipt.sourceArchiveHash!==member.sha256||receipt.manifestHash!==member.manifestHash||verifyHousePlan(manifest,receipt).age.replace('–','-')!==member.age)throw Error('Companion files differ from the reviewed printable edition');
+  if(!same||member.bookId&&receipt.bookId!==member.bookId||receipt.sourceArchiveHash!==member.sha256||receipt.manifestHash!==member.manifestHash||verifyHousePlan(manifest,receipt).age.replace('–','-')!==member.age)throw Error('Companion files differ from the reviewed printable edition');
   stages.push(staged);
  }
  if(new Set(stages.map(s=>s.receipt.bookId)).size!==3)throw Error('Duplicate companion identity');
@@ -113,11 +120,13 @@ export async function syncOne({source,dest,revision,packageArchive=stageArchive,
  if(!state||!REV.test(state.productId||revision))return {phase:'pending'};
  const product=await source.get('products/'+(state.productId||revision)+'/record',GET);
  const revisionRecord=await source.get('products/'+(state.productId||revision)+'/revisions/'+revision,GET);
- if(!authorisedRevision({revision,request,claim,state,product,revisionRecord}))return {phase:'pending_or_unapproved'};
+ const auth={revision,request,claim,state,product,revisionRecord},repair=Boolean(request.repair);
+ if(!(repair?authorisedRobotRepair(auth):authorisedRevision(auth)))return {phase:'pending_or_unapproved'};
  const raw=await source.get(state.archiveKey,BIN);
  if(!raw||SHA(Buffer.from(raw))!==request.sourceHash)throw Error('Original archive differs from approval');
  if(state.sourceKind===BUNDLE){
-  const urls=await syncBundle({source,dest,state,claim,revision,packageArchive,verify,publishHouse});
+  const exactState=repair?{...state,plan:{...state.plan,bundleCompanions:robotProof.members.map(m=>({...m,storageRevision:revision}))}}:state;
+  const urls=await syncBundle({source,dest,state:exactState,claim:repair?{at:request.requestedAt}:claim,revision,packageArchive,verify,publishHouse});
   await dest.setJSON(doneKey,{phase:'verified',sourceHash:request.sourceHash,approvalHash:request.approvalHash,urls,verifiedAt:new Date().toISOString()},{onlyIfNew:true});
   const saved=await dest.get(doneKey,GET);
   if(saved?.phase!=='verified'||saved.sourceHash!==request.sourceHash||saved.approvalHash!==request.approvalHash||JSON.stringify(saved.urls)!==JSON.stringify(urls))throw Error('Bundle sync receipt differs');

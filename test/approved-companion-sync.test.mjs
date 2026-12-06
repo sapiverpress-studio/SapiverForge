@@ -84,3 +84,16 @@ test('bundle fails closed for a stale draft, absent approval or changed edition 
   assert.equal(d.writes,0,kind);
  }
 });
+
+test('historical Robot repair requires a new explicit web approval and the exact published bundle',async()=>{
+ const {authorisedRobotRepair}=await import('../scripts/approved-companion-sync.mjs');
+ const {default:proof}=await import('../lib/activity-house/robot-bundle-repair-proof.json',{with:{type:'json'}});
+ const id=proof.revision, p={sourceHash:proof.sourceHash}, h=sha(JSON.stringify(p)), i=proof.listingId;
+ const s={...state,sourceKind:'activity-book-bundle',metadata:{kind:'activity-book-bundle'},listingId:i,sourceHash:p.sourceHash,plan:p,approvalHash:h,archiveKey:'uploads/'+id+'/original.zip'};
+ const req={revision:id,approvalHash:h,sourceHash:p.sourceHash,requestedAt:at+2000,repair:'robot-building-4633521043',publicRepairApproved:true};
+ const a={revision:id,request:req,claim:{approvalHash:h,at},state:s,product:{phase:'published',currentRevision:id,etsyListingId:i},revisionRecord:{id,phase:'published',listingId:i}};
+ assert.equal(authorisedRobotRepair(a),true);
+ for(const altered of [{request:{...req,publicRepairApproved:false}},{request:{...req,requestedAt:at}},{state:{...s,listingId:123}},{state:{...s,sourceHash:'a'.repeat(64)}},{product:{...a.product,pendingRevision:'x'.repeat(32)}},{claim:null}]){
+  assert.equal(authorisedRobotRepair({...a,...altered}),false);
+ }
+});

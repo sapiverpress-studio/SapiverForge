@@ -1,0 +1,450 @@
+{
+  "searchEntryPoint": {
+    "renderedContent": "<style>\n.container {\n  align-items: center;\n  border-radius: 8px;\n  display: flex;\n  font-family: Google Sans, Roboto, sans-serif;\n  font-size: 14px;\n  line-height: 20px;\n  padding: 8px 12px;\n}\n.chip {\n  display: inline-block;\n  border: solid 1px;\n  border-radius: 16px;\n  min-width: 14px;\n  padding: 5px 16px;\n  text-align: center;\n  user-select: none;\n  margin: 0 8px;\n  -webkit-tap-highlight-color: transparent;\n}\n.carousel {\n  overflow: auto;\n  scrollbar-width: none;\n  white-space: nowrap;\n  margin-right: -12px;\n}\n.headline {\n  display: flex;\n  margin-right: 4px;\n}\n.gradient-container {\n  position: relative;\n}\n.gradient {\n  position: absolute;\n  transform: translate(3px, -9px);\n  height: 36px;\n  width: 9px;\n}\n@media (prefers-color-scheme: light) {\n  .container {\n    background-color: #fafafa;\n    box-shadow: 0 0 0 1px #0000000f;\n  }\n  .headline-label {\n    color: #1f1f1f;\n  }\n  .chip {\n    background-color: #ffffff;\n    border-color: #d2d2d2;\n    color: #5e5e5e;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #f2f2f2;\n  }\n  .chip:focus {\n    background-color: #f2f2f2;\n  }\n  .chip:active {\n    background-color: #d8d8d8;\n    border-color: #b6b6b6;\n  }\n  .logo-dark {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #fafafa 15%, #fafafa00 100%);\n  }\n}\n@media (prefers-color-scheme: dark) {\n  .container {\n    background-color: #1f1f1f;\n    box-shadow: 0 0 0 1px #ffffff26;\n  }\n  .headline-label {\n    color: #fff;\n  }\n  .chip {\n    background-color: #2c2c2c;\n    border-color: #3c4043;\n    color: #fff;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #353536;\n  }\n  .chip:focus {\n    background-color: #353536;\n  }\n  .chip:active {\n    background-color: #464849;\n    border-color: #53575b;\n  }\n  .logo-light {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #1f1f1f 15%, #1f1f1f00 100%);\n  }\n}\n</style>\n<div class=\"container\">\n  <div class=\"headline\">\n    <svg class=\"logo-light\" width=\"18\" height=\"18\" viewBox=\"9 9 35 35\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M42.8622 27.0064C42.8622 25.7839 42.7525 24.6084 42.5487 23.4799H26.3109V30.1568H35.5897C35.1821 32.3041 33.9596 34.1222 32.1258 35.3448V39.6864H37.7213C40.9814 36.677 42.8622 32.2571 42.8622 27.0064V27.0064Z\" fill=\"#4285F4\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 43.8555C30.9659 43.8555 34.8687 42.3195 37.7213 39.6863L32.1258 35.3447C30.5898 36.3792 28.6306 37.0061 26.3109 37.0061C21.8282 37.0061 18.0195 33.9811 16.6559 29.906H10.9194V34.3573C13.7563 39.9841 19.5712 43.8555 26.3109 43.8555V43.8555Z\" fill=\"#34A853\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M16.6559 29.8904C16.3111 28.8559 16.1074 27.7588 16.1074 26.6146C16.1074 25.4704 16.3111 24.3733 16.6559 23.3388V18.8875H10.9194C9.74388 21.2072 9.06992 23.8247 9.06992 26.6146C9.06992 29.4045 9.74388 32.022 10.9194 34.3417L15.3864 30.8621L16.6559 29.8904V29.8904Z\" fill=\"#FBBC05\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 16.2386C28.85 16.2386 31.107 17.1164 32.9095 18.8091L37.8466 13.8719C34.853 11.082 30.9659 9.3736 26.3109 9.3736C19.5712 9.3736 13.7563 13.245 10.9194 18.8875L16.6559 23.3388C18.0195 19.2636 21.8282 16.2386 26.3109 16.2386V16.2386Z\" fill=\"#EA4335\"/>\n    </svg>\n    <svg class=\"logo-dark\" width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" xmlns=\"http://www.w3.org/2000/svg\">\n      <circle cx=\"24\" cy=\"23\" fill=\"#FFF\" r=\"22\"/>\n      <path d=\"M33.76 34.26c2.75-2.56 4.49-6.37 4.49-11.26 0-.89-.08-1.84-.29-3H24.01v5.99h8.03c-.4 2.02-1.5 3.56-3.07 4.56v.75l3.91 2.97h.88z\" fill=\"#4285F4\"/>\n      <path d=\"M15.58 25.77A8.845 8.845 0 0 0 24 31.86c1.92 0 3.62-.46 4.97-1.31l4.79 3.71C31.14 36.7 27.65 38 24 38c-5.93 0-11.01-3.4-13.45-8.36l.17-1.01 4.06-2.85h.8z\" fill=\"#34A853\"/>\n      <path d=\"M15.59 20.21a8.864 8.864 0 0 0 0 5.58l-5.03 3.86c-.98-2-1.53-4.25-1.53-6.64 0-2.39.55-4.64 1.53-6.64l1-.22 3.81 2.98.22 1.08z\" fill=\"#FBBC05\"/>\n      <path d=\"M24 14.14c2.11 0 4.02.75 5.52 1.98l4.36-4.36C31.22 9.43 27.81 8 24 8c-5.93 0-11.01 3.4-13.45 8.36l5.03 3.85A8.86 8.86 0 0 1 24 14.14z\" fill=\"#EA4335\"/>\n    </svg>\n    <div class=\"gradient-container\"><div class=\"gradient\"></div></div>\n  </div>\n  <div class=\"carousel\">\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22TSMC%22+%22SK+Hynix%22+%22reliance+on+Nvidia%22+%22Financial+Times%22&client=app-vertex-grounding&safesearch=active\">&quot;TSMC&quot; &quot;SK Hynix&quot; &quot;reliance on Nvidia&quot; &quot;Financial Times&quot;</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22MAI+Transcribe+2.5%22+microsoft&client=app-vertex-grounding&safesearch=active\">&quot;MAI Transcribe 2.5&quot; microsoft</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Float%22+%22Claude%22+%22codebase%22+Bloomberg+insider+threat&client=app-vertex-grounding&safesearch=active\">&quot;Float&quot; &quot;Claude&quot; &quot;codebase&quot; Bloomberg insider threat</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Alice+Huang%22+%22Ratcliffe%22+CIA+Nvidia&client=app-vertex-grounding&safesearch=active\">&quot;Alice Huang&quot; &quot;Ratcliffe&quot; CIA Nvidia</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Citigroup%22+%22hyperscalers%22+%22bond+issuance%22+Bloomberg&client=app-vertex-grounding&safesearch=active\">&quot;Citigroup&quot; &quot;hyperscalers&quot; &quot;bond issuance&quot; Bloomberg</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Meta%22+%22under-16%22+%22Australia%22+%221M%22+Guardian&client=app-vertex-grounding&safesearch=active\">&quot;Meta&quot; &quot;under-16&quot; &quot;Australia&quot; &quot;1M&quot; Guardian</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Mistral+Vibe%22+coding+agent&client=app-vertex-grounding&safesearch=active\">&quot;Mistral Vibe&quot; coding agent</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22SoftBank%22+%22SkyVault%22+%22Megaspeed%22+%22The+Information%22&client=app-vertex-grounding&safesearch=active\">&quot;SoftBank&quot; &quot;SkyVault&quot; &quot;Megaspeed&quot; &quot;The Information&quot;</a>\n  </div>\n</div>"
+  },
+  "groundingChunks": [
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFchGN90Qq701pcvNzI1PRhXAxo9hlqGDmPGfqpZzqR-eqhS6rrDG8znEuO8tFjSsu1Z7tpMifzMJGaBW0BYYEN7CLX25VNECc5rdhq4f1KoTpB31T28QuNkZU9zi7X_7YmMC0Ncn-PgrYoPO-6zq7DUnAptyxx1EW_MISJADY6kqloCFsv9A3YruNKMLIpJ0QORAdUKTRfuHnXYg6Mzw49bhPOIkzkiuJasQw=",
+        "title": "mlq.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH6FiD-J--k3Qd6qtxKwKOUratOvVjtY-GFdQuEovcp2Fzu_OHr0nvGBVAZ-YE6vEwyVpm4KaiDWrjQinaCNha2aJYtp9SA2znYaSyFXndrH4VBacpj96P0Q_P02ai66paW3HchB6RKPKs7vnv2--pHYJ2oufUmzsLqBMGDwAjRuQ05bgN9OpcKy719oI083PioNf0=",
+        "title": "explainx.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGBwRPzXHf8SMHdMpnRbHE47E5FToi7uhFkb60CR56gUXqOsSp7SysNxjz7xkLnfqp_ykz6tibZF2WX46smtz3OsE7LEn-Je41RG-p0vVFyPahmun95M4ujQMeqTqKHdo7J1_h6ijbQotJnqVlFaIaa0GCImI4EdOD4LHc8_c3qWn8AerG6puVj4IdHxmrwCkqXvI6U1FJVl6ONKg6TKIDn-XxdKBX7_nG65Wk_HcoUQKsCWzjDwJJ5yHo-tkcdSftWkIuNdZTXBZlT5braNg==",
+        "title": "microsoft.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFXlA28o_nWmIv5RHBxXbSxDPTVAdV4WzI7IO7iiaI1qETTU1JzrOZavjmGrn4SMTDCwmkTOokQLMy3rKVdRaOiKsu_a3EppxruTddYW54wn6IpG9bCeFwoZFGhp8PZbhbaB8m1PPwTGE80lboFHNp2uaivPX0=",
+        "title": "microsoft.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFy-V6FQjpT8_59ewQrkZdI6cIRZLx_CMTH5ROvXBmnmYLdHeWrxkPvotJsJbgy0y7Bc18XMjtway_5ruF4bGJ5NsDm72qpqq5izrLfvgyInWnTpOM787V0Fdh_iNuH_nEHIO3RKejt1oKRZYn-x9YL0TMXe_8oMS870FdCzy4P5dujaF4gfZY=",
+        "title": "microsoft.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH0yCvbu0Ym8OEsXuiq2j5qy8m2j9oHTWeEZ5gjFH1bGqjBj93Sz_BadwQjkd6T3Lu3Cv0B2qIkLgvdNfHCqx-D37-CiQ6n_J3P_ODUmYUT6dM5jsyWSDIqadE7lKwM1EsgUA==",
+        "title": "benchlm.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEKoN2uV1e7xDybvCK3_7Vhb7iwMxvvm2QyXneXxmdcrkJ3LRqcFNdl-SW_4h_EQCnlIjgsBHy4OusXRdQdCKDaG6i2f4gdqtSnokb0QD9hexxwS09k6qisbHyTpazNW5n1xZv6S95FkhumJmKvbNSwi1vWctaXIOLBuPW_8xfFAGLamqU5bolIWhqMha73_C1L_OuAvEsmEFePAB6so4sol-aBO6not4WQPzU3",
+        "title": "washingtontimes.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEOFVFn116ZuvU7IVXAB527CUe5SKP549EED0BwvaeyIqsCMcEyzZXfakpdXTZ6wjzWvt-ggvCyKoQd8lRpCJdGtcZ1pI_8IwnSmw3k7iDULEpasTlnzg8Pzw==",
+        "title": "nashaniva.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFLcgEpAf9A3QyCJ06gzRFSjnoOA3Co15MUvAxlVMkbAEhJ8Cpd4M-mnPbdpQIupkxjKqB04YlYpnRYJF6mDMQcpoALkU2SepEc76Nk0R7w8WOamjcVPQKfwtrly5wq84Tx0CQQNKnULfdHA4ETvVVqU4whY7dq4Q2oQDdNwKCTxe4vxQF-E5XiOXIgtDt5vYvw2ouuOw==",
+        "title": "mlq.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGt38aVb4Db4dMLxxZpIXsuCOECrTs-Z3cPg8Y0YFRh2vIcIntyhQVCVudrNV68xl9x5lnpr46BZ8GeDqEQOC0COw449ic4YfdHWP8SVpBZyJj3gxr6lfpibJ3lImxbah4n9IE2rxpCgtQ02aTYX38Q_ark5aLX4UKHae_SeXpg0s_OaO0spEQLHzP7uPMJch9KHIcwxG47Wy3SaHJIo-J9uUEAcI60cdKZCcJH7_oOwWQHSl_dr4wuNp7AgJ3awrA=",
+        "title": "businesstimes.com.sg"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFwDv1wzBGtr7wRjYUf488fOPEd0dy0nXU9ncTG0CIFasolzdvQyYTDmjH5glthJLb6uoSRCgTDcF1EY9iggDCKAj5DeoU1JUv6DjjzEQSnX4D2a6tpB0eyKo_okBAj_bmFdWJKVILL0R8A1uhtku9sFv7Ig-gWswrcf5rX-HA8BNNiVlgDpvWefmo9Y6XIuKCwgKaRM4N_QeE=",
+        "title": "cbsnews.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFHWFYfnQilWs2TOfONfBVdLZaC52qzomOJj7FcJrqaB6SuIYu3e69loolo8gJbFNAr-OhGUQXhciICujgDKy-uknhVhBD9OrnCQUBI3Qj0mx7lU-rXjIxR-eg0sV2jiw==",
+        "title": "github.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGGTP5FskhbUGLnXbAtnecJhWax145cGb2v4UqD7wKfZ_eHoocpqf_ITkOeTGmTtRLhhNRDAtUs4amxzz5evODy5j0Kljw2wm6Bdr1nRl7b-Q34l-TkRco7vreTg520PAYE7eo=",
+        "title": "ycombinator.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFqdtEUEXnMltm8e8j5_N5yLGnjDaA2k7ABgIWpfud4rUBqIo3aERGieerqlC3g1r0aaFGZ92ZO7LSuwnrujU0Tuzl7HWICyEuLV1MfFvKBvyBPZjq7H7qybUAvRVIkG4Czy7c5jPMnAmLPPAHbV_IJ0VyNUo5k",
+        "title": "emergent.sh"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEwJ-YxDPXV26k0l2A-n4QUpcCfdSR0XkK8OrZ8GwN6hB4EBZJJ5HCLce-dET7jP2D-xCY5ExzD_2o4HOh-sHdfpgMJPOU3znXVpFebBctzh9pbWyI-sCcdKoxS8iTU-8OBypZnF2jFPSI7rtdX71NU",
+        "title": "mistral.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHUgFUCzsfouHv-CFlhH2e4kc_HoIV9DqGUM7rojh6GZ8NHN37PniQZw2UvXE3dY0vy_QrcWKDBCMSL_WnEsxVPT4l03BiN8BlPc5Xrj59mO48aajkZflfaFeo1",
+        "title": "bsky.app"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGw35QhxAKdxlzabgVuA-qmwPmF17rXPxwBbj6JmBPI8EWN4R1xbl-dq6P8n50wpBo-SeeqnH-Kz0cTDXeyL9potK4ztYyL2rPAScKlx2ZDaJvKoHU=",
+        "title": "techmeme.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEr8gupH7v7HkfLHAPSkIeD5Aj6x53y5_wSlQkJpSgCDvbMW2YbcocNn8uqKiVQq1YHR_ZbXKWeAOgjsAPioUlhw3N5YX9iwdEqERXcGPyPF7HcLWSCRIQJFMOUqkWSBSFbjwp2sW2z7KtUyacbTqr1olC-SoR0iPI=",
+        "title": "manifest.news"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG4iW5PrkBif9Oua9Y7rhfSscUMRaLJIrw6zYJYTiHa1PaYOAxmULNx6bLWLioyQHbatpqrTJP20uhlZJMHo0qWSZxRTDnLdaXenv7THTkvgG0Z9lL-0zaq",
+        "title": "techmeme.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHNZCfrvjHi4j4idoDdKK2bhgvO71Mn-f7A7QTVk4AvGGP3PRNSnNrZgeiQGYtWL65ptGMAA-rw8_OjpYhADVX8G5NGDTND8AQkmyeOlvbPDig2XFaqZaxc",
+        "title": "techmeme.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEYs7UpYkD80Q-pUrg7ztgJOBNbBlq7BKy6FPhkQJLtar3lAj_AugHjj_9I1OUwaGln5JP-7KiS2LgNJ2OtiPqafLw_Owu6Tk49OjoQjt6HRflaKPpOTsQOFs18SWMXzGtpoWM-ftJmVkCmho3ORobA8C5U7bZVyu_RfRZCDSbdm-SKTamlSe57VcagMYo6CYZjB3XxiwazCfAxoC44Vsliwb3834HA_5vo9aAEZ1394AwXBrQQ7qlR",
+        "title": "mybroadband.co.za"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEDlaafUCF7bawbjKAWkakWe23fvDdb5SSGeY5FegMJ9mJmcT-JFZO8tqct8CzdVeG8thsgCO47pgBpCQUZICBvGt7zhFOwNU9eQiaIb34tKKDxLr_IZSV7hE5ZNM5iRgBc8rEiwFpTe84syoIvV0iZAIA4NRePcttvL7CQ9STDEpVZSJPCvvZYpYISa5CugVA9ZFXpeuvDvNkl8zA=",
+        "title": "aiweekly.co"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEQ-UdwXM9oVFskK-ynCTTmtVBoelNlfgIpjmz-yjwwOdjOCg16bLp9DRhN2GKVSZs4wJcxzjzxLhCdzgU2nAZeX6C8HRmGNukYiZbB308IItypKDCCXPSQAo24ekdVH804B7RJvTdJcjA48pDArFc0l4V6glSuSHvVJsBbarer7ePm-lyH3BNZ0cRLM51ooDCgIlIc5MzY_1kbIpJ3lA==",
+        "title": "benzinga.com"
+      }
+    }
+  ],
+  "groundingSupports": [
+    {
+      "segment": {
+        "startIndex": 791,
+        "endIndex": 1091,
+        "text": "**What is confirmed:** A Bloomberg Businessweek investigation reported that Bjarne Christiansen, former CTO of Danish energy-tech startup Float Technologies ApS, used Anthropic’s Claude to design automated workflows mirroring Float's GitHub codebase to a private repository and masking the activity"
+      },
+      "groundingChunkIndices": [
+        0,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1093,
+        "endIndex": 1197,
+        "text": "Co-founders discovered roughly 3 GB of chat logs on his laptop, leading to his termination in April 2026"
+      },
+      "groundingChunkIndices": [
+        0,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1199,
+        "endIndex": 1311,
+        "text": "A Danish court subsequently ordered a search of his residence, and electronic devices were seized by authorities"
+      },
+      "groundingChunkIndices": [
+        0,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1313,
+        "endIndex": 1447,
+        "text": "Anthropic stated that using Claude to steal IP violates its Usage Policy and acknowledged safety rule breaches in the chat transcripts"
+      },
+      "groundingChunkIndices": [
+        0,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1451,
+        "endIndex": 1571,
+        "text": "**Important caveats:** Float is a four-person startup; criminal and forensic proceedings by Danish police remain ongoing"
+      },
+      "groundingChunkIndices": [
+        0,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1789,
+        "endIndex": 1881,
+        "text": "**What is confirmed:** Microsoft AI officially launched MAI Transcribe 2.5 in public preview"
+      },
+      "groundingChunkIndices": [
+        2
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1883,
+        "endIndex": 2127,
+        "text": "The speech-to-text model expands coverage to 65 languages, improves word error rate (WER) and speaker diarization over version 2.0, supports keyword biasing up to 10,000 words, and is priced at $0.10 per hour of audio on Azure/Microsoft Foundry"
+      },
+      "groundingChunkIndices": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2131,
+        "endIndex": 2245,
+        "text": "**Important caveats:** Model metrics and benchmarks originate directly from Microsoft's internal launch evaluation"
+      },
+      "groundingChunkIndices": [
+        5
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2465,
+        "endIndex": 2819,
+        "text": "**What is confirmed:** Speaking on stage at the Reagan National Defense Forum on December 5, 2026, CIA Director John Ratcliffe publicly confirmed for the first time that US intelligence agencies tracked counterintelligence risks associated with Alice Huang (a former Megaspeed executive) and notified congressional leaders and administration policymakers"
+      },
+      "groundingChunkIndices": [
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2821,
+        "endIndex": 2962,
+        "text": "He also stated that former Nvidia CEO Jensen Huang was obligated under his security clearance to report his undisclosed relationship with her"
+      },
+      "groundingChunkIndices": [
+        7,
+        9
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2966,
+        "endIndex": 3071,
+        "text": "**Important caveats:** Ratcliffe noted he was constrained from disclosing classified intelligence details"
+      },
+      "groundingChunkIndices": [
+        7,
+        9
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3073,
+        "endIndex": 3150,
+        "text": "The Chinese government has denied espionage allegations involving Alice Huang"
+      },
+      "groundingChunkIndices": [
+        10
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3354,
+        "endIndex": 3525,
+        "text": "**What is confirmed:** Mistral AI released Mistral Vibe (v1.0), an open-source CLI and VS Code extension agent designed for managing and editing large (\"chonky\") codebases"
+      },
+      "groundingChunkIndices": [
+        11,
+        12,
+        13
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3527,
+        "endIndex": 3669,
+        "text": "It incorporates customizable approval modes (e.g., Ask, Accept Edits, Smart Approve, Auto Approve) for non-interactive and developer workflows"
+      },
+      "groundingChunkIndices": [
+        14
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3673,
+        "endIndex": 3882,
+        "text": "**Important caveats:** Claims regarding efficiency gains on large-scale enterprise repositories rely on product announcements and early developer community feedback rather than standardized external benchmarks"
+      },
+      "groundingChunkIndices": [
+        12,
+        13
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4090,
+        "endIndex": 4346,
+        "text": "**What is confirmed:** The Financial Times published an analysis examining how rapid AI adoption is automating traditional data analysis and modeling tasks within economics, shifting professional demand toward human soft skills, communication, and teaching"
+      },
+      "groundingChunkIndices": [
+        15,
+        16
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4350,
+        "endIndex": 4504,
+        "text": "**Important caveats:** This is an analytical trends piece drawing on qualitative insights and industry interviews rather than a quantitative market census"
+      },
+      "groundingChunkIndices": [
+        15
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4725,
+        "endIndex": 5006,
+        "text": "**What is confirmed:** Meta announced it has deactivated more than 1.5 million accounts (over 1 million on Instagram and 477,000 on Facebook) belonging to Australian users under 16, following the enforcement of Australia’s landmark youth social media ban enacted in December 2025"
+      },
+      "groundingChunkIndices": [
+        15,
+        17,
+        16
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5010,
+        "endIndex": 5172,
+        "text": "**Important caveats:** Australian regulators and communications officials noted that underage users continue to bypass restrictions or access non-banned platforms"
+      },
+      "groundingChunkIndices": [
+        17
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5386,
+        "endIndex": 5688,
+        "text": "**What is confirmed:** A Financial Times report highlights supply chain concentration risks for semiconductor giants TSMC and SK Hynix, noting that Nvidia accounts for nearly 20% of revenues at each company, spurring efforts to diversify customer bases amid AI chip market turbulence and legal scrutiny"
+      },
+      "groundingChunkIndices": [
+        15,
+        18,
+        16
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5692,
+        "endIndex": 5859,
+        "text": "**Important caveats:** Revenue shares are financial analysts' estimates based on customer exposure modeling rather than line-item segment disclosures in annual reports"
+      },
+      "groundingChunkIndices": [
+        18
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6068,
+        "endIndex": 6277,
+        "text": "**What is confirmed:** Wall Street credit analysts project that Big Tech hyperscalers will scale back corporate bond market borrowing in 2027 following record debt issuance in 2025–2026 for AI infrastructure"
+      },
+      "groundingChunkIndices": [
+        19,
+        20
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6279,
+        "endIndex": 6485,
+        "text": "Citigroup expects US dollar bond issuance by hyperscalers to decline by over 10%, Barclays forecasts a ~12% drop across currencies, and Bank of America projects overall debt supply to decrease by nearly 20%"
+      },
+      "groundingChunkIndices": [
+        21,
+        20
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6489,
+        "endIndex": 6661,
+        "text": "**Important caveats:** These figures reflect forward-looking 2027 Wall Street credit forecasts, which remain subject to interest rate shifts and corporate capex adjustments"
+      },
+      "groundingChunkIndices": [
+        20
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6865,
+        "endIndex": 7087,
+        "text": "**What is confirmed:** The Information reported that SoftBank Group acquired the US entity of data center startup SkyVault AI earlier in 2026 for its Stargate AI data center initiative, but subsequently divested the entity"
+      },
+      "groundingChunkIndices": [
+        19,
+        22
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 7089,
+        "endIndex": 7268,
+        "text": "The decision was driven by internal concerns over SkyVault leadership's ties to Megaspeed, a data center company under US investigation for illicit Nvidia chip diversions to China"
+      },
+      "groundingChunkIndices": [
+        22
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 7272,
+        "endIndex": 7447,
+        "text": "**Important caveats:** Story relies on reporting from sources familiar with the transaction; deal values and exact divestment timelines were not publicly disclosed by SoftBank"
+      },
+      "groundingChunkIndices": [
+        22
+      ]
+    }
+  ],
+  "webSearchQueries": [
+    "\"TSMC\" \"SK Hynix\" \"reliance on Nvidia\" \"Financial Times\"",
+    "\"MAI Transcribe 2.5\" microsoft",
+    "\"Float\" \"Claude\" \"codebase\" Bloomberg insider threat",
+    "\"Alice Huang\" \"Ratcliffe\" CIA Nvidia",
+    "\"Citigroup\" \"hyperscalers\" \"bond issuance\" Bloomberg",
+    "\"Meta\" \"under-16\" \"Australia\" \"1M\" Guardian",
+    "\"Mistral Vibe\" coding agent",
+    "\"SoftBank\" \"SkyVault\" \"Megaspeed\" \"The Information\""
+  ]
+}

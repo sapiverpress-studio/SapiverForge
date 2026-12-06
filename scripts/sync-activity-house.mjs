@@ -28,6 +28,7 @@ export async function syncHouseOne({source,dest,revision,packageArchive=stageArc
  if(!state||!REV.test(state.productId||revision))return {phase:'pending'};
  const product=await source.get('products/'+(state.productId||revision)+'/record',GET),revisionRecord=await source.get('products/'+(state.productId||revision)+'/revisions/'+revision,GET);
  if(!authorisedRevision({revision,request,claim,state,product,revisionRecord}))return {phase:'pending_or_unapproved'};
+ if(state.sourceKind==='activity-book-bundle')return {phase:'bundle_verified',urls:done.urls};
  const m=/^https:\/\/suite\.sapiverpress\.co\.uk\/activity-books\/(hb-[a-f0-9]{32})\/$/.exec(done.url);
  if(!m)throw Error('Invalid verified URL');
  const id=m[1],prefix='books/'+id+'/',live=await dest.get(prefix+'receipt',GET);

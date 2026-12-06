@@ -57,7 +57,7 @@ def package(source, expected_hash):
         return receipt,assets
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('source');p.add_argument('sha256');p.add_argument('output');a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('source');p.add_argument('sha256');p.add_argument('output');p.add_argument('--printable-proof',action='store_true');a=p.parse_args()
     receipt,assets=package(a.source,a.sha256)
     # Output is private runner staging, not a public website. No approved status is minted here.
     out=Path(a.output);out.mkdir(mode=0o700,parents=True,exist_ok=False)
@@ -66,6 +66,9 @@ if __name__=='__main__':
     # Preserve the exact approved manifest in private staging only; not a public asset.
     with zipfile.ZipFile(a.source) as z:
         manifest=z.read('BOOK_PLAN.json')
+        if a.printable_proof:
+            printable=[{'name':n,'sha256':SHA(z.read(n))} for n in z.namelist() if re.fullmatch(r'Etsy/(?:Activity_Book_A4|Activity_Book_Part_\d+_PDF_Pages_\d+-\d+)\.pdf',n)]
+            (out/'printable-proof.json').write_text(json.dumps(printable),encoding='utf-8')
     if SHA(manifest)!=receipt['manifestHash']: raise ValueError('Manifest changed')
     (out/'house-manifest.json').write_bytes(manifest)
     (out/'receipt.json').write_text(json.dumps(receipt,separators=(',',':')),encoding='utf-8')

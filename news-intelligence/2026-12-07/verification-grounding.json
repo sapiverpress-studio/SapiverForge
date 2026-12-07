@@ -1,0 +1,578 @@
+{
+  "searchEntryPoint": {
+    "renderedContent": "<style>\n.container {\n  align-items: center;\n  border-radius: 8px;\n  display: flex;\n  font-family: Google Sans, Roboto, sans-serif;\n  font-size: 14px;\n  line-height: 20px;\n  padding: 8px 12px;\n}\n.chip {\n  display: inline-block;\n  border: solid 1px;\n  border-radius: 16px;\n  min-width: 14px;\n  padding: 5px 16px;\n  text-align: center;\n  user-select: none;\n  margin: 0 8px;\n  -webkit-tap-highlight-color: transparent;\n}\n.carousel {\n  overflow: auto;\n  scrollbar-width: none;\n  white-space: nowrap;\n  margin-right: -12px;\n}\n.headline {\n  display: flex;\n  margin-right: 4px;\n}\n.gradient-container {\n  position: relative;\n}\n.gradient {\n  position: absolute;\n  transform: translate(3px, -9px);\n  height: 36px;\n  width: 9px;\n}\n@media (prefers-color-scheme: light) {\n  .container {\n    background-color: #fafafa;\n    box-shadow: 0 0 0 1px #0000000f;\n  }\n  .headline-label {\n    color: #1f1f1f;\n  }\n  .chip {\n    background-color: #ffffff;\n    border-color: #d2d2d2;\n    color: #5e5e5e;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #f2f2f2;\n  }\n  .chip:focus {\n    background-color: #f2f2f2;\n  }\n  .chip:active {\n    background-color: #d8d8d8;\n    border-color: #b6b6b6;\n  }\n  .logo-dark {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #fafafa 15%, #fafafa00 100%);\n  }\n}\n@media (prefers-color-scheme: dark) {\n  .container {\n    background-color: #1f1f1f;\n    box-shadow: 0 0 0 1px #ffffff26;\n  }\n  .headline-label {\n    color: #fff;\n  }\n  .chip {\n    background-color: #2c2c2c;\n    border-color: #3c4043;\n    color: #fff;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #353536;\n  }\n  .chip:focus {\n    background-color: #353536;\n  }\n  .chip:active {\n    background-color: #464849;\n    border-color: #53575b;\n  }\n  .logo-light {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #1f1f1f 15%, #1f1f1f00 100%);\n  }\n}\n</style>\n<div class=\"container\">\n  <div class=\"headline\">\n    <svg class=\"logo-light\" width=\"18\" height=\"18\" viewBox=\"9 9 35 35\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M42.8622 27.0064C42.8622 25.7839 42.7525 24.6084 42.5487 23.4799H26.3109V30.1568H35.5897C35.1821 32.3041 33.9596 34.1222 32.1258 35.3448V39.6864H37.7213C40.9814 36.677 42.8622 32.2571 42.8622 27.0064V27.0064Z\" fill=\"#4285F4\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 43.8555C30.9659 43.8555 34.8687 42.3195 37.7213 39.6863L32.1258 35.3447C30.5898 36.3792 28.6306 37.0061 26.3109 37.0061C21.8282 37.0061 18.0195 33.9811 16.6559 29.906H10.9194V34.3573C13.7563 39.9841 19.5712 43.8555 26.3109 43.8555V43.8555Z\" fill=\"#34A853\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M16.6559 29.8904C16.3111 28.8559 16.1074 27.7588 16.1074 26.6146C16.1074 25.4704 16.3111 24.3733 16.6559 23.3388V18.8875H10.9194C9.74388 21.2072 9.06992 23.8247 9.06992 26.6146C9.06992 29.4045 9.74388 32.022 10.9194 34.3417L15.3864 30.8621L16.6559 29.8904V29.8904Z\" fill=\"#FBBC05\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 16.2386C28.85 16.2386 31.107 17.1164 32.9095 18.8091L37.8466 13.8719C34.853 11.082 30.9659 9.3736 26.3109 9.3736C19.5712 9.3736 13.7563 13.245 10.9194 18.8875L16.6559 23.3388C18.0195 19.2636 21.8282 16.2386 26.3109 16.2386V16.2386Z\" fill=\"#EA4335\"/>\n    </svg>\n    <svg class=\"logo-dark\" width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" xmlns=\"http://www.w3.org/2000/svg\">\n      <circle cx=\"24\" cy=\"23\" fill=\"#FFF\" r=\"22\"/>\n      <path d=\"M33.76 34.26c2.75-2.56 4.49-6.37 4.49-11.26 0-.89-.08-1.84-.29-3H24.01v5.99h8.03c-.4 2.02-1.5 3.56-3.07 4.56v.75l3.91 2.97h.88z\" fill=\"#4285F4\"/>\n      <path d=\"M15.58 25.77A8.845 8.845 0 0 0 24 31.86c1.92 0 3.62-.46 4.97-1.31l4.79 3.71C31.14 36.7 27.65 38 24 38c-5.93 0-11.01-3.4-13.45-8.36l.17-1.01 4.06-2.85h.8z\" fill=\"#34A853\"/>\n      <path d=\"M15.59 20.21a8.864 8.864 0 0 0 0 5.58l-5.03 3.86c-.98-2-1.53-4.25-1.53-6.64 0-2.39.55-4.64 1.53-6.64l1-.22 3.81 2.98.22 1.08z\" fill=\"#FBBC05\"/>\n      <path d=\"M24 14.14c2.11 0 4.02.75 5.52 1.98l4.36-4.36C31.22 9.43 27.81 8 24 8c-5.93 0-11.01 3.4-13.45 8.36l5.03 3.85A8.86 8.86 0 0 1 24 14.14z\" fill=\"#EA4335\"/>\n    </svg>\n    <div class=\"gradient-container\"><div class=\"gradient\"></div></div>\n  </div>\n  <div class=\"carousel\">\n<a class=\"chip\" href=\"https://www.google.com/search?q=NSA+weighing+restrictions+on+AI+powered+cryptography+work+Reuters&client=app-vertex-grounding&safesearch=active\">NSA weighing restrictions on AI powered cryptography work Reuters</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=Chinese+filings+detail+Nvidia+2020+secret+agreement+CBS+News&client=app-vertex-grounding&safesearch=active\">Chinese filings detail Nvidia 2020 secret agreement CBS News</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=Tesla+SpaceX+merger+talks+end&client=app-vertex-grounding&safesearch=active\">Tesla SpaceX merger talks end</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=Nvidia+OpenAI+Microsoft+Notion+consortium+agent+standards+Bloomberg&client=app-vertex-grounding&safesearch=active\">Nvidia OpenAI Microsoft Notion consortium agent standards Bloomberg</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=Arondite+30M+Series+A+Tech.eu&client=app-vertex-grounding&safesearch=active\">Arondite 30M Series A Tech.eu</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=California+Assure+Act+AI+safety+law+WSJ&client=app-vertex-grounding&safesearch=active\">California Assure Act AI safety law WSJ</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=DoorDash+data+breach+Have+I+Been+Pwned+273M+TechCrunch&client=app-vertex-grounding&safesearch=active\">DoorDash data breach Have I Been Pwned 273M TechCrunch</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=as+ai+swallows+san+francisco+emerging+vcs+find+refuge+in+the+big+apple+pitchbook&client=app-vertex-grounding&safesearch=active\">as ai swallows san francisco emerging vcs find refuge in the big apple pitchbook</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=QIZ+security+raises+19+million+series+a+team8+techcrunch&client=app-vertex-grounding&safesearch=active\">QIZ security raises 19 million series a team8 techcrunch</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=JPMorgan+Chase+AI+personal+agents+card+payments+The+Information&client=app-vertex-grounding&safesearch=active\">JPMorgan Chase AI personal agents card payments The Information</a>\n  </div>\n</div>"
+  },
+  "groundingChunks": [
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGWCXTvCjYUYQnSx8mm2gZup3H36J9_dDx7GieVSI24lUfh2oW2ivoabLjBL-ZxqZ6S95uLtfPaH80aP_OGP5CRzIwRJf385rhCCgilSLZZ3-3XvwGuEEZXhr-CUJ0_yOzeS6TBHnAjMoSUcPU-0E_bcjzXqqxkd0y9eiKDMPJg3b8b050=",
+        "title": "ft.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG0PCD2IPgfEFc0EaWeeMsZsyY8YGDrnknPxUJ_Z8EaERQ2CPj1HfAMIdyFU4apncnBsi4f0KE6CB96lZNKjMI0WLRT38r6Z5zpMrjm-4ntkj8h-4R3YRpjy4wNoaWi4KOACiG8fbU53-UsbC9MQfYUwrVe8BRFbsBejhxM",
+        "title": "cbsnews.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG6UO6U3WU4Ym9VAtvzHuVfIV-WMBerR9xXaH-pszLQ9ZceZRzov3rQlZ2v-8-aBVO_cKz1z_hqt8RF8BdlwGuue9i0MlVSW0WeEYRZ3PpvFcFgG031rcz0WoReWlFroH2Fo4jcKfq7bjPPNxQmD8ysn5cVIK7N4QGm9lgL0398ZM6YJOpnpfTZ6T0iwuIMQ9FYegMU2Bxb1OWqIaXAqKGvbwkJ_6YoHlsxj0Y=",
+        "title": "washingtonpost.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFdehGaD8YTE0sxfabiJHOM_qkEot05STDw8LOEuXekaEwvgiDe3ZbWvAn5vc3Lkka-cgrkZIJW6nfAKbETcab9K2Xw2hw6AjmalMggNcoYWsfzeOM-8TH5m7uqVrK4yAqx2OwHOh0U-MFJXWTOSQH3NLtloBdMNu43SnpsP_rMXuppdz8H9KnP3ZFb3mhv22DhrvBkqxeNqaP6RkiL3UIuDBcQlt2gayXo5pkxhzTeg6y_1nVweTxAMHftZn25LHqpEEEIxLy3",
+        "title": "tradingview.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH5GDo4ljDI9u6jAev4VU4rJ6dvoPNQeuT7B8rgL0vf6W9W7ePXZlWDMgtRwNWG1C6egLHNALXmTpvpbmZ5CyhHQ8O4RL63s21c3Y6dBStw58sxlivIMprTvkEXsMtKlYQXMOUXob2HqA_cy0--UUi7f2t38hTAYLJbY36kJ989QkbQF1_ymi9AWJlBAPUUqJy-cE8SVo4MRO4QHONxkcdImrkIE7KjY4zAuHVFPA==",
+        "title": "mlq.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGvIAZ3YMfjflREy69JffhXwoKcBjJoIgiJIDllTJTUiAC_FmQmyf4_5yLlbQ8dGXmFUOEHVuSTIov4GRXgxeXMEhBK7VoXoqOCD5oZF07KbtHuNZixVN__OzDm5M2Cs8XeULoo8YTVcPtjY6ySyDsMer4GmDN0MF-4k2xpMTmTW8aPt698iNCNn8HrBU2-i20FOg==",
+        "title": "thenextweb.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHFnI5TRYpt3ArAYVfS5qdsf9_0W8ypwSxsGAM2B7wsyDcixaMeyAnvJy2VyhQsn9Fct42aEm5KDln4BVQZb7_oaK69-cOqSRFB5UJglt9V6LYGRCzJEw7mhDTFVxocU8y15QBkZg9lBkhjZOfogUKsKgPBcUKbieq4sTv6pTvmFF4CGk1woalDBBLZI_iD0IjbeididaWmqqdwqTVg7ZNaXVKUhiNiOMb6pg==",
+        "title": "channelnewsasia.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGonVbxN-NevAQE--PMcjbUtGB2YBj46rmn53y3m9aLcCLFl_LCIKzHr7VCBkIIxGQKDqU9OlAzoV33hY_KrX3aXFFqNXmDYhrK1509pAGM7V-8ZQX8RH4JS5AhNvhwP5HlJ2FtQghWKOhclikgXMYp-ihD4DSIP78ujf0YMg==",
+        "title": "cbsnews.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEBmFodLG5RUq4pyjQIcj_aDVQA8j6ZjR8PCcpQVI6eOYMgVe0HMiiAFm-qAt_tAuAOprAm7fD0FljsEnaWM19SmqNOpKWnGBpdw6V7hVWT2msE9-SZutBLMwsXbUqgHPnsFoUyOn1gYwMBmTqQeMvfeg3ZNA2-L02RQdCyMVcx0Ap4EhsWIxwbQbs8OlnxnA==",
+        "title": "mlq.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHVbrSr1mkp88UP_P2ezxqmt6Jtgnw_ZXrNpxPWXlp5ea1UL2t2DqJyRISs7Ed2MgC_QQzlw9pS-3j01PpWzRO-b2ynvvq_rdyiw3WrkZ6dMmF7Maz4rIceGvpA5bYojwByhBFvHEnIOwadBZ7A1pCzmo4XaWTkVnxa-XDcUw7mIhK7lS4TXZdLrKGxaF6lglYDi2JzPaBO1A==",
+        "title": "seekingalpha.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEISdboTO8Gd_jQofMzukAM7H-mXq2DvLHspVy-Wr-92tAA-ScPmdhjNHyj2W7tRO8Dhr1c1pxeB86pab-no3w7HSWmKNIv4X_OtUkZWYrq7exMkmYmJg2xi77A8K-mMFifTdkr12WElYRwRbMEj2XCVHkv",
+        "title": "beinsure.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH7Ho-SmiVrC0qGbjT2ff2d7JYnP0U1tQRt8YDcnBJr790bRhng56Xea-tiAm5BUbrJMRBk1QLjhRziIyRnkjPau2dDZlyDM1BixO8vhdtUC89n3NJsHwXEnaAjCs5_7aCqj9GK",
+        "title": "haveibeenpwned.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEwUkHypo70sZkKihcK4FMISuRbzMWLrq8FwfwcpInFU2JStNy55HxSpn79mac0RqIPedCHz0a8B-reTuPNEgYiOXe2q1s-zxvzJG7t21qMuDdimBPzWypJl0QGxW8CqqZlVmbeuE-FETicdWOYk9m--Oo7plx4hoQ1YmJH371kn9nwrpIV29ZsnFqwh2bE9FyO8nu8mIUC9z50zCOb_VVxqw==",
+        "title": "bleepingcomputer.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEJWcdNkJiu6LXNsV-UBetqO580XBzn4vaM7zTY_G_yLKCOOxsyAr0q8pYLcwboI5nswAeSSnCNB22JCvk3aCZDWhHAzxLQG_6TnF3-ermHjcuyePf59csAllfQwOIfXyz-0aJvct2nt50wKFxzlb461FtvcOsQSeOOJrEQg4fUgqqEfP1evlsVetvVLTUz5ewRjKPifo6Sw6Xbtyr5TIyPAbJOmyupKCn8WkEkhC2zP6cKhYaWG9fjP1cfWD_ow8mewbI=",
+        "title": "tomsguide.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH16qamyFA8a_XWvel5MrlYbPqvVGU3kFyD2qOuvRXck82AYd2okprVh91zoRNYA9GhaaC9hju76ZiL8eP7xtdKSnF-nsCWUs0KfCPp22G-oZKUOkiOKMvsOK76MehTQLHLv1OVYyhxKRo8MhOlxBx6AbcYerc8OjTJA7ExD29Exw==",
+        "title": "thenextweb.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHb_0YnNOQtN9LcAL_oz2Iyo9r04WMh5Y_rdhyS4vvbG9fBpQRpJPbMSIEMPt32Pn2TdG3T0RoM2QvJ0zSnmieH4WEY5gj-SNBbGLgQeYQqV8XRbOuepYHsqHOSLAEAJ7Cq7MW2QDqE91OpteTASVpirSlzrsAIXwozOClrgCZv",
+        "title": "qz.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEgz-0VAGmmSgIgXzKaTMGl-uXnFMX7VQGlCZGq2-dYOnkS7z9bjQ9gYBvSB2z2d11osJAAcd1df_-e67WDMcwEGISBGB2KemXBELX0nJdZp4htL7jdkgPni9lV-zteA67HfYLw2lvWwWSLWXv4t7-Iop5dFwQ1Crt4onCcpl1jps4luc4DdNXM4SZ3RZg=",
+        "title": "tech.eu"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEG4E3BVK_265Dz8eB37oUX3hyGW5g07EZsj8Sosqp1UIL3mmCln1_FHBrVxWy4KBveMzt9Sh4LCxhOEn40Ko5CUQbeGSNEtZNc0x3q0f7JWoRt_GlZIFQy_lWvY2yFQFC4j3V1v-YzToEHrZ7CqzvU9Kzn",
+        "title": "vestbee.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGWlTChRUarRE2UEFr7l0A-Eer9UoTymuSYqOK1Evh5QpWu5nzRb_JtSJhykGozy00qsL-miLSTGj3YIUEldoISsljqLlBjlJVgkzRok7U5nWAJlTCmA16IMDQfl3bBiwwbrz6PiNYs8HbyYN6jQvkaYZjwzr7DumQ_MZbGk_wu6xOcJ-l09ZmAMirSzlmWFT6SXTaiH0UdauLIJYClhg==",
+        "title": "dealroom.co"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHg04396DpQoHm6FKlPBqvtIP8mrIcxBynSeADXwD3U_EpHYenhnRxOo2ka-5N6xdotuuiBf5-Zep2DORU5MK22_Yt6T5DYKOzKcNB0pWBt1m8JBZNTZWK8y_MVYjbgo-UZ1pBpcNpwv3_AIjrXggalD7JqVdUUXGqnM3hIvoGlewG55Xy7psOadWFxlrY928KiDVIiLEw4gDAut8KSiYijE5Ho5tj48ZfQHZXRUbKqApVD9YUzFguAjDiziEJpbDOwFw==",
+        "title": "mlq.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE1NDwr4rOI3_XJ_nEPV_vQrm0pbBqMyvgb3ggjI3kxOIGwRpsDOve0k8CuWKMhBMaVoT6HOzih5gPESbz8yuSiyfdRK3zpZXeg4iSS8tpdxRNpoeCWKOVYJw==",
+        "title": "techmeme.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFc4EnMY8kVNU6fLGeB9_MNLEZND3Ly0ter0ggs9R1x_noqx7FqR9CKXgzbtUBqziCP5zTeJ4-2eSQx45iiB9OcPypmBuxgAzYc-4zlv09FgqowwymYJFFqU4H5gLHNp3jJRp3a4Xxu4V-hRwfZfrMEkhYsDM1cRba1B__xiDs4mm0gAG3SaVKTkiy0IpQhhJxRW5cwwevrhxQlv2Fy4kpFaRvwtUkaIRsEyIzECBQg3iNf_lKt4RTTCSVNf4r8",
+        "title": "mlq.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHF_8pw2Yq10_hwovBEVBWftuPlXIKWVpSAHpYKh7rl7977NNOtICDRYrIhn9f_XT4DWHyHSmC7lJ0-KUqdh0yd5hOycxbtR3FrD0jf7-p1ylvEapaxXjocbIWkWIEz7CfRXFQsrXD9_LwR03OagPfjlPl5buJxEaa5h4Y2JAmR-z4niXrSbn_fYSRKi0kD",
+        "title": "breakingthenews.net"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFZn9tsIojg-rOB8x3RN9hSh1vr0EAze9spkAHhQGbaRubSlkoKFqBaueSeKTdppW-YQWTTx-Uzdq-eJvjCDnAZuPPH5Z62EQdB73X6W_NDr-QiJaLMXKW3tTZbuBcJTQaK8G5cEWz9FhvDF4ONy2a1Qgm05APtSkFP9EthfYqhf5Dazn2BAR3eUgmFvX6FNsuBcoluz5HhwFpaHDTK-hkcWp-J-_w2SQ5dkfyU19dRhx9y",
+        "title": "gurufocus.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF-5OdmHV8_oGw9Wvezwv41HdUidKh-18oMWtwONzPieU910I4b_hCsScRTbpIzSNRJKiTzbyc1gnijKXpAUuR2bTPv8BjGOTCR--Ym0t3PI1b5ee2cs_LDjerWVWl3xHgGUhem4BmT0P1LwXQeDO0vfzvr2Pkp_-d3",
+        "title": "cryptobriefing.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGIvxHDDNPv9c21NohGjxvYXuSV8ZP6VtuW0p_1z22FuT_TyQuRPrF3e7vhw2U0lSVXB0sDB72Kn6Zqd0KfKuDDX6kQA3x2MgK1pcEEYRkOAZFRZt7zem-Lhkqo5bJu1eOmLiYVcTJaibhvlwd3tzNnGXY=",
+        "title": "bankingnewsai.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGR7-P2WRF2YbTjykb0risro5e3FayI3sGj9UjLx0kahVjqqTINcq-4CHHc3_4nMsZ9e0e6AEMDbrIX96MfB-FgafpSocI1OllXeBZJ6pKiREmfKHT9KXKvWqhtHv-zNtz9Uo_d1fEHIKAyExJG6P3q0ZsJ3dOcb3nnoZbbsGtyv7bJ9iwL8qNFO605G07JlIFQ2SELqBisody-53hFTG8JCYcSH1PT-p4x7baa3jWFqN7sAwApJ7fy",
+        "title": "techcrunch.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGn_MQEJ8GU36Sfud9SpIP9ALmBlkAwulke5bQ8FfueS0il2KHRbs9CPSlGdLV-iO1g4IE2wQrZlUCmOq4HHX3oPSfwVRm0geBJIT9UwSrlkaiuZh9OCzJEwzmzeamcAtmH6ACUa_fDTY7ntwQMfQQW_3KJ-wrzi_vpLdjaziB5OIW1a-jVphHILc5k5YnJ5g4e0479zg0TBn_KdAM5QWMzPIBXwmctiVZIKopiRLqhKye5aryKi2QAytr0yp0eU4WnyJL8UNjmD3VfM4WwYa8bCpIjug==",
+        "title": "venturebeat.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF_JNtVvti3uMcN0d0sEN5ImXZYe7WKHDwMKQ6q47ouYFtVcsv6XCVw6sMKmfrHhZesOdz-68vMikw8Xc404YW7oS6yINOVL5FbyfqYJ2NMnpGBZzhK5oWyhn1TMRKFQDzLit41NQi0zbqI4AjIhRlnLepWE5fC_eblef-QPXfAliFFOtJ1izsM5jUi5Cw2Qb3GNqd2qkPN6A==",
+        "title": "dealroom.co"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHjvAtGMDpSDpF_NIkBh1JSO3dxZjmQcQuWc-fS1KPbNLRCIThmWiJE-WGzzOBkOmJajiDdXiKSQdLyUmIrT4dkRkPVknO8sLSgEnri-UgyzX8IkH1USLeC0ODwwUnI2_OM1PNzYNUbxePeNSuiM6kigobljphooQjB0v-gosj7-5_zbT3Brr-7vQPJzQpXCV1hDvdwfRqfdp4KpMDP0tOt",
+        "title": "pitchbook.com"
+      }
+    }
+  ],
+  "groundingSupports": [
+    {
+      "segment": {
+        "startIndex": 492,
+        "endIndex": 754,
+        "text": "**What is confirmed:** In a regulatory SEC filing on Dec 7, 2026, Tesla officially announced that special committees from Tesla and SpaceX terminated discussions regarding a proposed business combination after failing to reach an agreement on valuation and terms"
+      },
+      "groundingChunkIndices": [
+        0,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 756,
+        "endIndex": 849,
+        "text": "Both special committees have been dissolved, and outside advisory engagements have been ended"
+      },
+      "groundingChunkIndices": [
+        1,
+        2
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 851,
+        "endIndex": 925,
+        "text": "Tesla stock fell over 10–12% in early trading following the announcement"
+      },
+      "groundingChunkIndices": [
+        0,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 929,
+        "endIndex": 1172,
+        "text": "**Important caveats:** While formal talks have ended and committees are dissolved, market analysts note the breakdown may stem from valuation gaps ($1.8T for SpaceX vs. $1.6T for Tesla) and could be reopened under different terms in the future"
+      },
+      "groundingChunkIndices": [
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1392,
+        "endIndex": 1671,
+        "text": "**What is confirmed:** Bloomberg reported on Dec 7, 2026, that Nvidia, Microsoft, OpenAI, and productivity startup Notion have formed a consortium to establish open standards and APIs enabling AI agents to share data, context, user memories, and skills across competing platforms"
+      },
+      "groundingChunkIndices": [
+        3,
+        4
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1673,
+        "endIndex": 1806,
+        "text": "Notion founder Ivan Zhao initiated the effort after Notion’s AI agents crossed a milestone of generating more data than human users"
+      },
+      "groundingChunkIndices": [
+        3,
+        5
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1810,
+        "endIndex": 1912,
+        "text": "**Important caveats:** The alliance is launching via an open letter inviting broader industry adoption"
+      },
+      "groundingChunkIndices": [
+        4,
+        6
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2263,
+        "endIndex": 2585,
+        "text": "**What is confirmed:** CBS News published an investigation on Dec 7, 2026, based on Chinese corporate and government filings showing Nvidia signed a confidential 2020 agreement with China’s State Administration for Market Regulation (SAMR) to secure approval for its $6.9B acquisition of Israeli networking firm Mellanox"
+      },
+      "groundingChunkIndices": [
+        7,
+        8
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2587,
+        "endIndex": 2821,
+        "text": "Nvidia agreed to continue GPU supplies to China and accepted a confidential condition—confirmed in recent congressional testimony by Nvidia General Counsel Tim Teter—promising not to transfer critical Mellanox technology to the US"
+      },
+      "groundingChunkIndices": [
+        7,
+        9
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2823,
+        "endIndex": 2991,
+        "text": "Corporate filings reveal state-linked Chinese firms paired lower-tier Nvidia GPUs with Mellanox InfiniBand networking to construct high-performance AI training clusters"
+      },
+      "groundingChunkIndices": [
+        9,
+        8
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2995,
+        "endIndex": 3309,
+        "text": "**Important caveats:** Nvidia executives maintain that the commitments were standard antitrust regulatory conditions required by Beijing in 2020; US lawmakers on the House China Committee are actively investigating whether the arrangement violated export control standards or withheld material facts from investors"
+      },
+      "groundingChunkIndices": [
+        7,
+        10
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3567,
+        "endIndex": 3710,
+        "text": "**What is confirmed:** Breach notification service *Have I Been Pwned* (HIBP) indexed 273.9 million unique email addresses stolen from DoorDash"
+      },
+      "groundingChunkIndices": [
+        11,
+        12
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3712,
+        "endIndex": 3838,
+        "text": "DoorDash disclosed that unauthorized actors used automated AI tools to exploit a system vulnerability in October/November 2026"
+      },
+      "groundingChunkIndices": [
+        13,
+        12
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3840,
+        "endIndex": 3942,
+        "text": "Leaked data includes customer names, emails, phone numbers, physical addresses, and drop-off locations"
+      },
+      "groundingChunkIndices": [
+        13,
+        12
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3944,
+        "endIndex": 3999,
+        "text": "Passwords and payment card details were not compromised"
+      },
+      "groundingChunkIndices": [
+        13,
+        12
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4001,
+        "endIndex": 4060,
+        "text": "Threat actor group \"The Cabal\" posted a sample of 6.9M rows"
+      },
+      "groundingChunkIndices": [
+        11,
+        12
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4064,
+        "endIndex": 4286,
+        "text": "**Important caveats:** DoorDash stated it directly notified affected users as required, but widespread user reports (including HN Candidate [1]) indicate many impacted account holders received no prior notice from DoorDash"
+      },
+      "groundingChunkIndices": [
+        11,
+        12
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4288,
+        "endIndex": 4424,
+        "text": "The 273M+ figure exceeds DoorDash’s ~56M active monthly user base because it includes historical, inactive, and multi-country accounts"
+      },
+      "groundingChunkIndices": [
+        12
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4617,
+        "endIndex": 4970,
+        "text": "**What is confirmed:** Reuters reported (Dec 6–7, 2026) that the US National Security Agency is evaluating rules that could mandate US government security clearances for AI researchers working on advanced cryptography, limit commercial AI tools from probing encryption algorithms, and require early reporting of code-breaking discoveries to the agency"
+      },
+      "groundingChunkIndices": [
+        14,
+        15
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4972,
+        "endIndex": 5077,
+        "text": "Google, OpenAI, and Anthropic have already paused sensitive AI cryptography research at the NSA's request"
+      },
+      "groundingChunkIndices": [
+        14,
+        15
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5081,
+        "endIndex": 5266,
+        "text": "**Important caveats:** The proposed measures remain draft proposals; it is not yet determined whether they will take the form of binding federal regulations or how they would be policed"
+      },
+      "groundingChunkIndices": [
+        15
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5500,
+        "endIndex": 5742,
+        "text": "**What is confirmed:** UK defense tech startup Arondite raised $30M in Series A funding led by HV Capital, with participation from Schroders Capital, Paladin Capital Group, and existing backers (Index Ventures, Concept Ventures, Creator Fund)"
+      },
+      "groundingChunkIndices": [
+        16,
+        17
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5744,
+        "endIndex": 5895,
+        "text": "Arondite develops \"Cobalt,\" an AI software platform enabling militaries to orchestrate uncrewed drones, ground robots, and sensors across manufacturers"
+      },
+      "groundingChunkIndices": [
+        16,
+        17
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5897,
+        "endIndex": 6003,
+        "text": "The raise follows a £3.1M contract award under the UK Government's Sovereign AI R&D Procurement Programme"
+      },
+      "groundingChunkIndices": [
+        17,
+        18
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6007,
+        "endIndex": 6178,
+        "text": "**Important caveats:** The company’s revenue relies heavily on early-stage public sector defense contracts, whose multi-year operational scale remains to be demonstrated"
+      },
+      "groundingChunkIndices": [
+        18
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6466,
+        "endIndex": 6593,
+        "text": "**What is confirmed:** *The Wall Street Journal* reported on Dec 7, 2026, that California lawmakers introduced the \"Assure Act\""
+      },
+      "groundingChunkIndices": [
+        19,
+        20
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6595,
+        "endIndex": 6840,
+        "text": "The proposed legislation would require embedding independent safety auditors inside leading AI labs (such as OpenAI and Anthropic) and grant state officials emergency intervention powers to halt model pretraining under critical safety thresholds"
+      },
+      "groundingChunkIndices": [
+        19
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 7205,
+        "endIndex": 7448,
+        "text": "**What is confirmed:** *The Information* reported on Dec 7, 2026, that JPMorgan Chase is negotiating direct payment integrations with leading AI firms to enable personal AI agents to make purchases using customers' Chase debit and credit cards"
+      },
+      "groundingChunkIndices": [
+        21,
+        22
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 7452,
+        "endIndex": 7553,
+        "text": "**Important caveats:** Single-source reporting; no formal agreements or timelines have been announced"
+      },
+      "groundingChunkIndices": [
+        23
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 7555,
+        "endIndex": 7709,
+        "text": "This represents a potential pivot from JPMorgan's stance in October/November when it blocked external AI agents over rogue activity and liability concerns"
+      },
+      "groundingChunkIndices": [
+        24,
+        25
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 7909,
+        "endIndex": 8037,
+        "text": "**What is confirmed:** Israel- and NY-based QIZ Security announced a $19M Series A led by Team8 (bringing total funding to $36M)"
+      },
+      "groundingChunkIndices": [
+        26,
+        27
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 8039,
+        "endIndex": 8225,
+        "text": "The startup provides a \"Cryptographic Posture Management\" platform that audits enterprise encryption and automates migrations to post-quantum standards recommended by federal authorities"
+      },
+      "groundingChunkIndices": [
+        26,
+        27
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 8229,
+        "endIndex": 8421,
+        "text": "**Important caveats:** Rapid follow-on round (4 months post-seed) is driven by recent NSA and federal urgency advisories on post-quantum migration rather than long-term commercial track record"
+      },
+      "groundingChunkIndices": [
+        26,
+        28
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 8640,
+        "endIndex": 8839,
+        "text": "**What is confirmed:** PitchBook data released in early December 2026 shows NYC-based emerging VC managers closed more funds in 2026 than their Bay Area counterparts for the first time in two decades"
+      },
+      "groundingChunkIndices": [
+        29
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 8843,
+        "endIndex": 8944,
+        "text": "**Important caveats:** PitchBook published the analysis on Dec 4, 2026 (syndicated on Techmeme Dec 7)"
+      },
+      "groundingChunkIndices": [
+        29
+      ]
+    }
+  ],
+  "webSearchQueries": [
+    "NSA weighing restrictions on AI powered cryptography work Reuters",
+    "Chinese filings detail Nvidia 2020 secret agreement CBS News",
+    "Tesla SpaceX merger talks end",
+    "Nvidia OpenAI Microsoft Notion consortium agent standards Bloomberg",
+    "Arondite 30M Series A Tech.eu",
+    "California Assure Act AI safety law WSJ",
+    "DoorDash data breach Have I Been Pwned 273M TechCrunch",
+    "as ai swallows san francisco emerging vcs find refuge in the big apple pitchbook",
+    "QIZ security raises 19 million series a team8 techcrunch",
+    "JPMorgan Chase AI personal agents card payments The Information"
+  ]
+}

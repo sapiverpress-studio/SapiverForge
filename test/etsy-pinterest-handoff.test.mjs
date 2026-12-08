@@ -59,3 +59,48 @@ test('unchanged feed still refreshes at 61 minutes but no unneeded Pinterest pos
  assert.equal(result.needsRefresh,true);
  assert.equal(result.shouldDispatch,false);
 });
+
+import {loadSapiverPrints} from '../lib/etsy-prints.mjs';
+
+function auditedSourceTest({count=205,wrongShop=false,duplicate=false,changed=false,missing=false}={}){
+ const ids=Array.from({length:count},(_,i)=>4635000000+i);
+ const requests=[], now=1800000000000;
+ const endpoint='https://example.com/audited';
+ const result=(data,status=200)=>Response.json(data,{status});
+ const run=()=>loadSapiverPrints({keystring:'dummy',sharedSecret:'dummy',auditedListingIdsUrl:endpoint,now,
+  fetchImpl:async(input,options)=>{
+   const u=new URL(input);
+   requests.push(u.pathname);
+   if(input===endpoint){
+    assert.equal(options.headers['x-api-key'],undefined);
+    if(missing)return result({},503);
+    return result({version:1,shop:'SapiverPrints',shopId:wrongShop?1:50893070,checkedAt:now-1,ids:duplicate?[...ids,ids[0]]:ids});
+   }
+   if(u.pathname.endsWith('/shops'))return result({results:[{shop_name:'SapiverPrints',shop_id:50893070}]});
+   if(u.pathname.endsWith('/listings/active')){
+    assert.ok(missing);
+    return result({count:0,results:[]});
+   }
+   assert.ok(u.pathname.endsWith('/listings/batch'));
+   const batch=u.searchParams.get('listing_ids').split(',').map(Number);
+   assert.ok(batch.length<=100);
+   return result({results:batch.map(id=>({listing_id:id,shop_id:50893070,state:changed&&id===ids[0]?'inactive':'active',title:'Poster',images:[{url_570xN:'https://i.etsystatic.com/f.jpg'}]}))});
+  }});
+ return {ids,requests,run};
+}
+test('uses complete seller audit for a 205-item shop without relying on public offset or sorting',async()=>{
+ const a=auditedSourceTest();
+ const result=await a.run();
+ assert.deepEqual(result.activeListingIds,a.ids);
+ assert.equal(result.items.length,205);
+ assert.equal(a.requests.filter(p=>p.endsWith('/listings/batch')).length,3);
+ assert.ok(!a.requests.some(p=>p.endsWith('/listings/active')));
+});
+test('rejects wrong-shop, duplicate audit IDs and no-longer-active listings before feed writes',async()=>{
+ await assert.rejects(auditedSourceTest({wrongShop:true}).run(),/snapshot is invalid/);
+ await assert.rejects(auditedSourceTest({duplicate:true}).run(),/snapshot is invalid/);
+ await assert.rejects(auditedSourceTest({changed:true}).run(),/changed after the seller audit/);
+});
+test('existing public sync remains available when no fresh audit exists',async()=>{
+ assert.deepEqual((await auditedSourceTest({missing:true}).run()).activeListingIds,[]);
+});

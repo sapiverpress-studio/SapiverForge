@@ -1,0 +1,429 @@
+{
+  "searchEntryPoint": {
+    "renderedContent": "<style>\n.container {\n  align-items: center;\n  border-radius: 8px;\n  display: flex;\n  font-family: Google Sans, Roboto, sans-serif;\n  font-size: 14px;\n  line-height: 20px;\n  padding: 8px 12px;\n}\n.chip {\n  display: inline-block;\n  border: solid 1px;\n  border-radius: 16px;\n  min-width: 14px;\n  padding: 5px 16px;\n  text-align: center;\n  user-select: none;\n  margin: 0 8px;\n  -webkit-tap-highlight-color: transparent;\n}\n.carousel {\n  overflow: auto;\n  scrollbar-width: none;\n  white-space: nowrap;\n  margin-right: -12px;\n}\n.headline {\n  display: flex;\n  margin-right: 4px;\n}\n.gradient-container {\n  position: relative;\n}\n.gradient {\n  position: absolute;\n  transform: translate(3px, -9px);\n  height: 36px;\n  width: 9px;\n}\n@media (prefers-color-scheme: light) {\n  .container {\n    background-color: #fafafa;\n    box-shadow: 0 0 0 1px #0000000f;\n  }\n  .headline-label {\n    color: #1f1f1f;\n  }\n  .chip {\n    background-color: #ffffff;\n    border-color: #d2d2d2;\n    color: #5e5e5e;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #f2f2f2;\n  }\n  .chip:focus {\n    background-color: #f2f2f2;\n  }\n  .chip:active {\n    background-color: #d8d8d8;\n    border-color: #b6b6b6;\n  }\n  .logo-dark {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #fafafa 15%, #fafafa00 100%);\n  }\n}\n@media (prefers-color-scheme: dark) {\n  .container {\n    background-color: #1f1f1f;\n    box-shadow: 0 0 0 1px #ffffff26;\n  }\n  .headline-label {\n    color: #fff;\n  }\n  .chip {\n    background-color: #2c2c2c;\n    border-color: #3c4043;\n    color: #fff;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #353536;\n  }\n  .chip:focus {\n    background-color: #353536;\n  }\n  .chip:active {\n    background-color: #464849;\n    border-color: #53575b;\n  }\n  .logo-light {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #1f1f1f 15%, #1f1f1f00 100%);\n  }\n}\n</style>\n<div class=\"container\">\n  <div class=\"headline\">\n    <svg class=\"logo-light\" width=\"18\" height=\"18\" viewBox=\"9 9 35 35\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M42.8622 27.0064C42.8622 25.7839 42.7525 24.6084 42.5487 23.4799H26.3109V30.1568H35.5897C35.1821 32.3041 33.9596 34.1222 32.1258 35.3448V39.6864H37.7213C40.9814 36.677 42.8622 32.2571 42.8622 27.0064V27.0064Z\" fill=\"#4285F4\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 43.8555C30.9659 43.8555 34.8687 42.3195 37.7213 39.6863L32.1258 35.3447C30.5898 36.3792 28.6306 37.0061 26.3109 37.0061C21.8282 37.0061 18.0195 33.9811 16.6559 29.906H10.9194V34.3573C13.7563 39.9841 19.5712 43.8555 26.3109 43.8555V43.8555Z\" fill=\"#34A853\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M16.6559 29.8904C16.3111 28.8559 16.1074 27.7588 16.1074 26.6146C16.1074 25.4704 16.3111 24.3733 16.6559 23.3388V18.8875H10.9194C9.74388 21.2072 9.06992 23.8247 9.06992 26.6146C9.06992 29.4045 9.74388 32.022 10.9194 34.3417L15.3864 30.8621L16.6559 29.8904V29.8904Z\" fill=\"#FBBC05\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 16.2386C28.85 16.2386 31.107 17.1164 32.9095 18.8091L37.8466 13.8719C34.853 11.082 30.9659 9.3736 26.3109 9.3736C19.5712 9.3736 13.7563 13.245 10.9194 18.8875L16.6559 23.3388C18.0195 19.2636 21.8282 16.2386 26.3109 16.2386V16.2386Z\" fill=\"#EA4335\"/>\n    </svg>\n    <svg class=\"logo-dark\" width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" xmlns=\"http://www.w3.org/2000/svg\">\n      <circle cx=\"24\" cy=\"23\" fill=\"#FFF\" r=\"22\"/>\n      <path d=\"M33.76 34.26c2.75-2.56 4.49-6.37 4.49-11.26 0-.89-.08-1.84-.29-3H24.01v5.99h8.03c-.4 2.02-1.5 3.56-3.07 4.56v.75l3.91 2.97h.88z\" fill=\"#4285F4\"/>\n      <path d=\"M15.58 25.77A8.845 8.845 0 0 0 24 31.86c1.92 0 3.62-.46 4.97-1.31l4.79 3.71C31.14 36.7 27.65 38 24 38c-5.93 0-11.01-3.4-13.45-8.36l.17-1.01 4.06-2.85h.8z\" fill=\"#34A853\"/>\n      <path d=\"M15.59 20.21a8.864 8.864 0 0 0 0 5.58l-5.03 3.86c-.98-2-1.53-4.25-1.53-6.64 0-2.39.55-4.64 1.53-6.64l1-.22 3.81 2.98.22 1.08z\" fill=\"#FBBC05\"/>\n      <path d=\"M24 14.14c2.11 0 4.02.75 5.52 1.98l4.36-4.36C31.22 9.43 27.81 8 24 8c-5.93 0-11.01 3.4-13.45 8.36l5.03 3.85A8.86 8.86 0 0 1 24 14.14z\" fill=\"#EA4335\"/>\n    </svg>\n    <div class=\"gradient-container\"><div class=\"gradient\"></div></div>\n  </div>\n  <div class=\"carousel\">\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Ceres%22+silicon+photonic+chips+65M+SiliconANGLE&client=app-vertex-grounding&safesearch=active\">&quot;Ceres&quot; silicon photonic chips 65M SiliconANGLE</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=Formal+Series+A+35M+a16z+AI+agent+TechCrunch&client=app-vertex-grounding&safesearch=active\">Formal Series A 35M a16z AI agent TechCrunch</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=UK+AISI+Kimi+K3.1+Pro+Claude+Mythos+5+cyber+ranges&client=app-vertex-grounding&safesearch=active\">UK AISI Kimi K3.1 Pro Claude Mythos 5 cyber ranges</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=NSA+AI+labs+foreign+intelligence+services+FT+cryptography&client=app-vertex-grounding&safesearch=active\">NSA AI labs foreign intelligence services FT cryptography</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=Shuwei+Shao+Megaspeed+Nvidia+servers+AP+news+2.5B&client=app-vertex-grounding&safesearch=active\">Shuwei Shao Megaspeed Nvidia servers AP news 2.5B</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=Google+Nano+Banana+3+Gemini+image+generation&client=app-vertex-grounding&safesearch=active\">Google Nano Banana 3 Gemini image generation</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Allstate%22+CEO+tech+outage+necessary+intentionally+TechCrunch&client=app-vertex-grounding&safesearch=active\">&quot;Allstate&quot; CEO tech outage necessary intentionally TechCrunch</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=site:apnews.com+%22Shuwei+Shao%22+OR+%22Megaspeed%22+OR+%22Nvidia%22+indictment+2026&client=app-vertex-grounding&safesearch=active\">site:apnews.com &quot;Shuwei Shao&quot; OR &quot;Megaspeed&quot; OR &quot;Nvidia&quot; indictment 2026</a>\n  </div>\n</div>"
+  },
+  "groundingChunks": [
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEZOnhWNnYdC4DLs9XXVBe_MXIu4I9LWE1-z6r5X_Wc2icwB4A6fzCJeM9N_trowbv-ib34b6AXbCKj5iumdEdWf7UmK0eOevLUCmHJl2RM5k6yQwcNmtLls_lfKLxzLSyr-HnL58ven5NETCvx42pGHr3ThI8unjfJ6ANWBknO9m7UI6g=",
+        "title": "ft.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF7ZHqYFJYDRpdJq1jds4zBGT_A1K2wliFr0y8ohA-1FZfl8eA4Zg_8a8A_Zw9fGlmi_XGqTOQ3KHR5h9HVJW4Ep8tvbCyyt2ze_gVHU6hZouwwhrXb_sPo0rMFRXFGgjx8eCi7ISgKdSFTxIoNRXs6lybeEe4W-uHn50jLMQTUdKO_edA1Qsf0sI9pNDag",
+        "title": "casrai.org"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEtscyzkgMQde-Jx2h7qaK5aecjtPXdum-NR6qIyKYIHyjZtfTUSvWXeCUVFz9Ul8uKZ88wKSiOMvzYEg7Vh2yRSmQSyYqcaNWdc-h08fmA1rGH2ZX13sVbggYegRbyc8QBSrgWtyOfflj-JobEWGsT64Oue75MrC3QJa3Ql51LKrwp_h5NrY1cvKL1VERo-d-iIx4wfoVlLA7Fc3ozUA==",
+        "title": "cybersecuritydive.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHmVFSgB4r_WzfyyCCSF6GFpK9npJFrrg7htEQNmxTT7tRxJuBYdTbNv7hEU5gf0SoQLwLLm01yVT2cawyTmrLQEynayV28WNrM41Q1Vza1dRuIYLhFpp1cMliRL0BfKbWAvwYAeER_Eul_9CtFldjmDTyH4CdAV6hfRSvdQhI1z3_d4CeT1r0Bx7dY_kqbQJs_242_GRS1KEwdSwHWo5Q=",
+        "title": "aisi.gov.uk"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF2K7b4Z7uw2-F176vmva11Sny4O09cfcU3whrK7uk0XadeGLhoKVaCzSJ8JvAFqH14izbQ8mxMydJf4mM6Z7gRskylrCDEojT6TBD_nu6HXa4LPkcy_47r90BiIpw03CjwENyWSRcbujvwlWGt6DbkjCeHzkZDs3gEVeqfp8fMjjiAPYClGfs1DGWOkK4R",
+        "title": "thedefiant.io"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF-Vo8rQGgGDJO-oT_6lqeWHStU8PbAu-EAIjfn6VsSHEAy7AGDGmhFBGWamNMzTWHRlBj1-lPTmHk5cbOrJQ1NHy50Z80B-iJhtIBDh9adQ6DCR1WbBMJ6ma_OfdJrq0dWRlleXYFBB575xKoAms6V5F9qG-01rk6d3SkKIWk9pu2qUAbzIdA=",
+        "title": "thedefiant.io"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEOxW89OpiZqdGq2GRPGWE8h4PHhUuL7V0yXuD6GR5HJQyTnqHrd_DH6mss7eIY6uhtXkWnexTZQNw83g2UBk0FedeaD4a2yE6nnsoLfEqyrs-CUqn_PUbduhMkwk2-mIo64S9FoWFr6sHQ99DbVbjBwRGI5XjRDQ7vvsgaZgIE8hr5hETJ5N8lb1RPOuBQLvBFk6VWkjyNKtwSFug=",
+        "title": "reddit.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHriRag9daMpAv4y4cG4YX7gyEfYziIgSLqL0tEf6k6wo5WflGl4Gl1II3PCi8ed9ah8jiWwFqLRH1-uNGI2kb7X7oSeHhh2GuDrM38c0XpUJM95rFfvFw3yzGXv3jdp8S8uUc2HftYxnCYl_tgSSHphhjmbdcN7Vmz6Dt4oncLMY4Cn0u6QXngymHgnmojajFm7g-GGX1QGXk133MvJg8wyg==",
+        "title": "apnews.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGkQOox-eg3UNcPHh6cp7tj2SZPz1E8cmhjApSFKEx6DltLixJgQx-ufNqvs-6Da8FaqXXvy6tid935Htnw_1dd_Y9-IWMhqXIsqJxloZqMUOVTyv-TzixvlmVHRdiIU_X6tvXmi8WnBEZe3R54cqLmIeEKYlogq_YTUQY1VfEr0wnjr46BPNmXa3rUbPew",
+        "title": "apnews.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEOxW89OpiZqdGq2GRPGWE8h4PHhUuL7V0yXuD6GR5HJQyTnqHrd_DH6mss7eIY6uhtXkWnexTZQNw83g2UBk0FedeaD4a2yE6nnsoLfEqyrs-CUqn_PUbduhMkwk2-mIo64S9FoWFr6sHQ99DbVbjBwRGI5XjRDQ7vvsgaZgIE8hr5hETJ5N8lb1RPOuBQLvBFk6VWkjyNKtwSFug=",
+        "title": "reddit.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH-LwpYlFp925-kti9AZE57zavMRY13qiWaQqAZ4m8wsakWHECjtxS6x3Dr9O6ZL7bC1L4PKHmfhG_EhyCJRZYSZyr4E-fIseIhXdGOLE6zYeJcSAwHF1WQ68idndxwftxk7KigULTzwigBethtIiy9tlyNAUlLqMnopkXyl3-l_uogGpSmhPJ5KumG42ZmEG72hMSjVeI7ATWVAP4B1_8Wmutsj4n0",
+        "title": "seekingalpha.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE8uqttBIpa4xlCCPbd_oHbVDzRML_hCW2bgJgzG_Wr74iESyjkyvJaupKmb_A9IpuDUPHbJ6oXZWcEyJnLH_5mcrU0XumCv1ik_L4AmYFvZLeHdpSv6OtBNUzI4dfXWDXGilHde94ayX8-whRbgxp9xnldKRpUKWKsAv9Lsf7Rv51B7xZWGecY2OdJkvPaPFasd8_2EOANNYxoHsjCKesKnTmU5hO2Xjixu7M18F-_D5YNCZ3Cubs0Reek8w==",
+        "title": "techcrunch.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHBS_mBjUVBTB4cV_glxvejhNkIZmgC0Xu8bLzTtHZCuUB-UCvUXzVrPV1hjrWuawnT0G0q72qfwP8XSt6fVlzkVs28tADR4uQdTfsNZmXCWRa1xIuEKF2Q10N-f3x_YNynxjGO3DlkAwV8be85qXLZpyLnfgPXT_VG5AH4FIxje97Ob_WFOueui6lFwJFuHan0pF-lrVA8",
+        "title": "reddit.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEQbo2qK6ADlBR7qDX4uP5CFU8rK97VS2bVCKT3DeN8DjoQisqKVRI0ziPM8Gygs4u4y9XaJuh6jk460Bfq04QfL_v-ixq60WymuDWDOJz4tMRrY8S4o13drVnoC449KtkCj5WA3RSIG5rb05qW_4e1E7LkObVnNtVQ75jT_HGZ2FrDXz8oUt3i-RR0dROBM6Ns0dfg4VXlY8zuvDqXX3uo5P_7dlNX",
+        "title": "techcrunch.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF-V5aluFAOAON19O5uR5Dvn00YcNsQafvomH0JOMM6lagG55x0DprBgfV4Me8-kOPFnCoQIm4Z9KbWq7ajF0aGFSZxSjMzWWCyK_MzbjVha89wkJ954YH4IMtKgQfvPRngGl9BF19XJx7iFfO_2eZ10hGkdSxWJPdZnVawPUF60LqLkxCLMVyN_t5NkkInuEv9o85P0_pTsiVHRmO7wF4=",
+        "title": "scworld.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF4KwdC5SKBO4cf2XwT7aV0_ip9iO0oO3LedS52bJIgZCxy61dsmWDtqSUvMf3bjDtKokRStXpKu5u06Jc3E0ZwYuXu6lCdmywpjO5JcVAo9TVZu1QxDmjCalcssVr3SVczFZaTEl5-JZl6O5hvbJgXzZ4BFT-ZCGkIxO0FzkQUTnCMwRCy56sJ-lC7YuYhacn74AVEYELfFXQapX3tn9VOZJ50u5RDa_hLTKfuNVf5I0tz0Yu4WfTFhRpk1Vv6ak6JpXOuxxnk0bJ3",
+        "title": "prnewswire.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE12Qj6x97SEbrl-0QqhGwcA-ln_eyhJH1P6z9XQbD7LmtOdFycEYkO8tH8kdo_SrNQg7ovIOVEv8ZLohET_YYdZ9WyRPdZEi3Fx11cYY5Dl6uYXmHEDJnvu_JNFCoSQhocjhO4nS4AadK69ckP2MSxFJbvCrGvO-OFpaY3d1ZPlul08APzfYonGFK5nE9QoSOpsiSKK6i_ObUTXbmSOcJupq29r-KCKlpBkq06rw0oooVHnpdfCw8D",
+        "title": "techcrunch.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE_yCAS5ptiYHxR7MY8-EWHBxQnh9aTksb_N9PBHvcfKk17Ry8py6oygoFNpMEi17SvOM9jAzf2Vmlq_03psQ_ctq-UqQR3DIqn1BaBYfzFEiIgIRglu0pM4pryED19f0pnTw80C5LeW1IOfqR3yIkgoFM6edaf3dw0WwQ9mN99GtxYYw==",
+        "title": "thenextweb.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG125sJO0JM7yJ58a-XmKwYa_ISHGBNrErvmWL01BYXfv5VJ6kPt19VuxP3GquiI8eX-kxi7DWmip03cp9VMdHX3MB1htQHXOKBDSZnJk9QYxa7rEPKsZTWVAfgzHlB4IJ0ABAV5HE9cyFzPnnpxtzdMfRyKgp7rE6J5zaCrZ8sEY37S9eCBUuTNyWO2uRTv2U7fcs5sLgl8CzANNlUrgGTTtDVIaNkHQN9IHnIrjpEEnPaXJvN9r_1B96DGoTslzL864Q7l13MvA==",
+        "title": "siliconangle.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHoHQptwcgk1jtONxKLb05Et4jv9B43pCHHj2bJjol-Dfn3K2kPwu5gSDQ1CRhKcC-TrERADlDPNimQYKnqbNLo5YMQbpN4xVOYkVOT7VbJQJTxxW3ZeE90EkT6jps3pNuBZkvyf3qzBDup2tUm5TaTcZc4a6O6QPvSImuaTaFRRw==",
+        "title": "ecosistemastartup.com"
+      }
+    }
+  ],
+  "groundingSupports": [
+    {
+      "segment": {
+        "startIndex": 253,
+        "endIndex": 564,
+        "text": "**What is confirmed:** On 8 December 2026, the US National Security Agency (NSA) issued an official statement confirming it is actively working with leading American AI developers (including OpenAI and Anthropic) to protect their models, research, and employees from foreign intelligence services targeting them"
+      },
+      "groundingChunkIndices": [
+        0
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 566,
+        "endIndex": 713,
+        "text": "In the same statement, the NSA explicitly denied media reports claiming it had requested AI labs to pause or halt advances in cryptography research"
+      },
+      "groundingChunkIndices": [
+        0
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 717,
+        "endIndex": 973,
+        "text": "**Important caveats:** The official NSA denial directly contradicts earlier reports by the *Financial Times* and *Reuters*, which cited anonymous sources alleging the agency had asked labs to pause or restrict AI-driven cryptographic vulnerability research"
+      },
+      "groundingChunkIndices": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1022,
+        "endIndex": 1118,
+        "text": "High-impact story at the intersection of AI safety, government oversight, and cyber intelligence"
+      },
+      "groundingChunkIndices": [
+        0
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1228,
+        "endIndex": 1500,
+        "text": "**What is confirmed:** The UK AI Security Institute (AISI) published benchmark findings on 8 December 2026 showing Moonshot AI's open-weight model, **Kimi K3.1 Pro**, performed comparably to Anthropic's closed-weight **Claude Mythos 5** on three new simulated cyber ranges"
+      },
+      "groundingChunkIndices": [
+        3
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1502,
+        "endIndex": 1672,
+        "text": "AISI noted this marks the first time an open-weight model has matched closed-weight frontier performance (as benchmarked in June 2026) on multi-step offensive cyber tasks"
+      },
+      "groundingChunkIndices": [
+        3
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1676,
+        "endIndex": 1790,
+        "text": "**Important caveats:** Claude Mythos 5 represents Anthropic’s baseline from June 2026, not its top current model"
+      },
+      "groundingChunkIndices": [
+        3
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1792,
+        "endIndex": 1879,
+        "text": "The tests were conducted in isolated, offline environments without live human defenders"
+      },
+      "groundingChunkIndices": [
+        4
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1881,
+        "endIndex": 2003,
+        "text": "Neither Kimi nor Mythos 5 solved AISI's hardest range (\"Zero Energy\"), which OpenAI's GPT-6 Astra models previously solved"
+      },
+      "groundingChunkIndices": [
+        3,
+        5
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2052,
+        "endIndex": 2111,
+        "text": "Significant AI safety, benchmark, and security policy story"
+      },
+      "groundingChunkIndices": [
+        3
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2198,
+        "endIndex": 2407,
+        "text": "**What is confirmed:** On 8 December 2026, the US Department of Justice unsealed a superseding federal indictment adding Chinese electronics executive Shuwei \"Sam\" Shao to an ongoing export-control prosecution"
+      },
+      "groundingChunkIndices": [
+        6,
+        7
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2409,
+        "endIndex": 2653,
+        "text": "Prosecutors allege Shao worked on behalf of cloud provider Megaspeed to coordinate and finance the illicit diversion of ~$2.5B worth of Super Micro servers packed with restricted Nvidia AI chips (including Blackwell B200 and H200 GPUs) to China"
+      },
+      "groundingChunkIndices": [
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2657,
+        "endIndex": 2727,
+        "text": "**Important caveats:** Shao remains a fugitive believed to be in China"
+      },
+      "groundingChunkIndices": [
+        9
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2729,
+        "endIndex": 2827,
+        "text": "Server vendor Super Micro Computer (SMCI) was not named as a corporate defendant in the indictment"
+      },
+      "groundingChunkIndices": [
+        6
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2934,
+        "endIndex": 3000,
+        "text": "Critical geopolitical and semiconductor supply-chain security news"
+      },
+      "groundingChunkIndices": [
+        7
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3082,
+        "endIndex": 3208,
+        "text": "**What is confirmed:** Google DeepMind launched **Nano Banana 3** on 8 December 2026 across Gemini, Search, and the Gemini API"
+      },
+      "groundingChunkIndices": [
+        10,
+        11
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3210,
+        "endIndex": 3371,
+        "text": "The updated image model introduces non-destructive layer-based editing, single-tap object isolation, up to 8K resolution output, and enhanced typography controls"
+      },
+      "groundingChunkIndices": [
+        12,
+        11
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3373,
+        "endIndex": 3447,
+        "text": "Gemini app integration adds custom style re-use and multi-image generation"
+      },
+      "groundingChunkIndices": [
+        11
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3815,
+        "endIndex": 4142,
+        "text": "**What is confirmed:** TechCrunch obtained and verified video from an internal Allstate podcast (\"Chat with the Chairs\") where CEO Tom Wilson informed agency owners that the multi-week technology outage that began on 23 November 2026 was a \"necessary\" and \"intentional\" shutdown executed as part of operational resilience plans"
+      },
+      "groundingChunkIndices": [
+        13
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4146,
+        "endIndex": 4286,
+        "text": "**Important caveats:** Wilson declined to state what threat vector or security event triggered the emergency shutdown, citing security risks"
+      },
+      "groundingChunkIndices": [
+        13
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4288,
+        "endIndex": 4366,
+        "text": "Allstate has not filed a material cybersecurity breach disclosure with the SEC"
+      },
+      "groundingChunkIndices": [
+        14
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4415,
+        "endIndex": 4492,
+        "text": "Important story on corporate enterprise IT governance and incident management"
+      },
+      "groundingChunkIndices": [
+        13
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4570,
+        "endIndex": 4790,
+        "text": "**What is confirmed:** Enterprise security startup Formal announced a $35M Series A round on 8 December 2026 led by Andreessen Horowitz (a16z), with participation from Thrive Capital, Y Combinator, and Definition Capital"
+      },
+      "groundingChunkIndices": [
+        15
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4792,
+        "endIndex": 4963,
+        "text": "Formal operates a programmable network-layer proxy designed to enforce least-privilege permissions on AI agents accessing company databases, APIs, and cloud infrastructure"
+      },
+      "groundingChunkIndices": [
+        16,
+        15
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4967,
+        "endIndex": 5108,
+        "text": "**Important caveats:** Traffic volume statistics (billions of daily requests across clients including Cursor and Notion) are startup-reported"
+      },
+      "groundingChunkIndices": [
+        17
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5231,
+        "endIndex": 5403,
+        "text": "**What is confirmed:** Berkeley-based Ceres Compute Inc. announced a $65M funding round led by Maverick Silicon, with participation from Sequoia Capital and Micron Ventures"
+      },
+      "groundingChunkIndices": [
+        18
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5405,
+        "endIndex": 5559,
+        "text": "The startup is developing a 256x256 silicon photonic matrix processor designed to run AI inference workloads using optical signals rather than electricity"
+      },
+      "groundingChunkIndices": [
+        18
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5563,
+        "endIndex": 5758,
+        "text": "**Important caveats:** The claim of delivering up to 100x greater energy efficiency than conventional chips is a startup benchmark claim; commercial volume manufacturing is targeted for late 2028"
+      },
+      "groundingChunkIndices": [
+        18,
+        19
+      ]
+    }
+  ],
+  "webSearchQueries": [
+    "\"Ceres\" silicon photonic chips 65M SiliconANGLE",
+    "Formal Series A 35M a16z AI agent TechCrunch",
+    "UK AISI Kimi K3.1 Pro Claude Mythos 5 cyber ranges",
+    "NSA AI labs foreign intelligence services FT cryptography",
+    "Shuwei Shao Megaspeed Nvidia servers AP news 2.5B",
+    "Google Nano Banana 3 Gemini image generation",
+    "\"Allstate\" CEO tech outage necessary intentionally TechCrunch",
+    "site:apnews.com \"Shuwei Shao\" OR \"Megaspeed\" OR \"Nvidia\" indictment 2026"
+  ]
+}

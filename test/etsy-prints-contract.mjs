@@ -84,3 +84,45 @@ try {
   globalThis.fetch = originalFetch;
 }
 console.log('Etsy catalogue contract passed: correct shop, sanitized products, stale/partial blocking, Netlify responses.');
+
+async function cataloguePagination({count, rejectOffset=0, reverse=true}) {
+  const calls=[];
+  const all=Array.from({length:count},(_,i)=>101+i);
+  const fetchImpl=async (url,options)=>{
+    assert.ok(!options.method||options.method==='GET');
+    const u=new URL(url);
+    if(u.pathname.endsWith('/shops'))return Response.json({count:1,results:[{shop_id:123,shop_name:'SapiverPrints'}]});
+    if(u.pathname.endsWith('/listings/active')){
+      const offset=Number(u.searchParams.get('offset')),asc=u.searchParams.get('sort_order')==='asc';
+      calls.push({offset,asc});
+      if(rejectOffset&&offset>0)return new Response('Never expose Etsy’s raw response',{status:rejectOffset});
+      const order=asc&&reverse?all:[...all].reverse();
+      return Response.json({count,results:order.slice(offset,offset+100).map(listing_id=>({listing_id,shop_id:123,state:'active'}))});
+    }
+    assert.ok(u.pathname.endsWith('/listings/batch'));
+    const ids=u.searchParams.get('listing_ids').split(',').map(Number);
+    assert.ok(ids.length<=100);
+    return Response.json({count:ids.length,results:ids.map(listing_id=>({listing_id,shop_id:123,state:'active',title:'Poster',images:[{url_fullxfull:'https://i.etsystatic.com/sample.jpg'}]}))});
+  };
+  return {run:()=>loadSapiverPrints({keystring:'test-key',sharedSecret:'test-secret',fetchImpl}),calls};
+}
+{
+  const page=await cataloguePagination({count:100});
+  assert.equal((await page.run()).items.length,100);
+  assert.deepEqual(page.calls,[{offset:0,asc:false}]);
+  const ordinary=await cataloguePagination({count:201});
+  assert.equal((await ordinary.run()).items.length,201);
+  const fallingBack=await cataloguePagination({count:101,rejectOffset:400});
+  const repaired=await fallingBack.run();
+  assert.equal(makePublicEtsyFeed(repaired).items.length,101);
+  assert.deepEqual(fallingBack.calls,[{offset:0,asc:false},{offset:100,asc:false},{offset:0,asc:true}]);
+  const partial=await cataloguePagination({count:101,rejectOffset:400,reverse:false});
+  await assert.rejects(partial.run(),/did not cover the whole catalogue/);
+  const highCount=await cataloguePagination({count:201,rejectOffset:400});
+  await assert.rejects(highCount.run(),/Etsy API HTTP 400/);
+  assert.ok(highCount.calls.every(c=>!c.asc));
+  const authFailure=await cataloguePagination({count:101,rejectOffset:401});
+  await assert.rejects(authFailure.run(),/Etsy API HTTP 401/);
+  assert.ok(authFailure.calls.every(c=>!c.asc));
+}
+console.log('Etsy pagination contract passed: complete normal or fallback coverage; no partial feed.');

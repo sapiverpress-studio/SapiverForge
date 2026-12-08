@@ -6,7 +6,8 @@ import { etsyPinterestSyncPlan } from '../lib/etsy-pinterest-sync.mjs';
 
 const result = await loadSapiverPrints({
   keystring: process.env.ETSY_PRINTS_KEYSTRING,
-  sharedSecret: process.env.ETSY_PRINTS_SHARED_SECRET
+  sharedSecret: process.env.ETSY_PRINTS_SHARED_SECRET,
+  auditedListingIdsUrl: 'https://sapiver-poster-gen-auth.netlify.app/.netlify/functions/etsy-audited-active-ids'
 });
 const publicFeed = makePublicEtsyFeed(result);
 const publicPath = path.join(process.cwd(), 'data/etsy-public-catalog.json');

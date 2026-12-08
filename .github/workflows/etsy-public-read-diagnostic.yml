@@ -1,0 +1,50 @@
+name: Diagnose public Etsy catalogue reads (one-off)
+on:
+  push:
+    branches: [diagnose/etsy-active-read-20261208]
+    paths: ['.github/workflows/etsy-public-read-diagnostic.yml']
+permissions: {}
+jobs:
+  probe:
+    if: github.repository == 'sapiverpress-studio/SapiverForge' && github.ref == 'refs/heads/diagnose/etsy-active-read-20261208'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Compare official Etsy read endpoints without printing secrets or response bodies
+        env:
+          ETSY_PRINTS_KEYSTRING: ${{ secrets.ETSY_PRINTS_KEYSTRING }}
+          ETSY_PRINTS_SHARED_SECRET: ${{ secrets.ETSY_PRINTS_SHARED_SECRET }}
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          const {ETSY_PRINTS_KEYSTRING:key,ETSY_PRINTS_SHARED_SECRET:secret}=process.env;
+          if(!key||!secret){console.log('PROBE missing_key_configuration');process.exit(1);}
+          const headers={'x-api-key':key+':'+secret,Accept:'application/json'};
+          const targets=[4635059255,4634206438];
+          const path='/shops/50893070/listings/active';
+          const checks=[
+            ['lookup','api.etsy.com','/shops?shop_name=SapiverPrints&limit=100'],
+            ['original_first','api.etsy.com',path+'?limit=100&offset=0'],
+            ['original_second','api.etsy.com',path+'?limit=100&offset=100'],
+            ['small_first','api.etsy.com',path+'?limit=25&offset=0'],
+            ['small_next','api.etsy.com',path+'?limit=25&offset=25'],
+            ['small_tail','api.etsy.com',path+'?limit=25&offset=100'],
+            ['official_host_first','openapi.etsy.com',path+'?limit=100&offset=0'],
+            ['default_options','openapi.etsy.com',path],
+            ['listed_targets','openapi.etsy.com','/listings/batch?listing_ids='+targets.join(',')+'&includes=Images']
+          ];
+          for(const [check,host,route] of checks){
+            try{
+              const res=await fetch('https://'+host+'/v3/application'+route,{method:'GET',headers,redirect:'error',signal:AbortSignal.timeout(8500)});
+              const data=await res.json().catch(()=>null);
+              const rows=Array.isArray(data?.results)?data.results:[];
+              const desc=String(data?.error||data?.message||'').toLowerCase();
+              const signal=['limit','offset','pagination','legacy','sort','api key','credential','permission','scope','shop','invalid','required','maximum','range'].filter(x=>desc.includes(x));
+              const targetState=rows.filter(row=>targets.includes(Number(row.listing_id))).map(row=>({id:Number(row.listing_id),state:['active','inactive','draft','expired','sold_out'].includes(row.state)?row.state:'unknown',image:Array.isArray(row.images)&&row.images.length>0}));
+              console.log('PROBE '+JSON.stringify({check,status:res.status,count:Number.isSafeInteger(data?.count)?data.count:null,rows:rows.length,signal,targetState}));
+            }catch(e){console.log('PROBE '+JSON.stringify({check,reason:e.name==='TimeoutError'?'timeout':'request_failed'}));}
+          }
+          NODE

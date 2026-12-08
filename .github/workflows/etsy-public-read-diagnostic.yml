@@ -36,6 +36,12 @@ jobs:
             ['default_options','openapi.etsy.com',path],
             ['listed_targets','openapi.etsy.com','/listings/batch?listing_ids='+targets.join(',')+'&includes=Images']
           ];
+          checks.push(
+            ['oldest_first','openapi.etsy.com',path+'?limit=100&offset=0&sort_on=created&sort_order=asc'],
+            ['newest_first','openapi.etsy.com',path+'?limit=100&offset=0&sort_on=created&sort_order=desc'],
+            ['offset_one','openapi.etsy.com',path+'?limit=25&offset=1']
+          );
+          const lists={};
           for(const [check,host,route] of checks){
             try{
               const res=await fetch('https://'+host+'/v3/application'+route,{method:'GET',headers,redirect:'error',signal:AbortSignal.timeout(8500)});
@@ -43,8 +49,10 @@ jobs:
               const rows=Array.isArray(data?.results)?data.results:[];
               const desc=String(data?.error||data?.message||'').toLowerCase();
               const signal=['limit','offset','pagination','legacy','sort','api key','credential','permission','scope','shop','invalid','required','maximum','range'].filter(x=>desc.includes(x));
+              if(['original_first','oldest_first','newest_first'].includes(check)&&res.ok)lists[check]=rows.map(x=>Number(x.listing_id));
               const targetState=rows.filter(row=>targets.includes(Number(row.listing_id))).map(row=>({id:Number(row.listing_id),state:['active','inactive','draft','expired','sold_out'].includes(row.state)?row.state:'unknown',image:Array.isArray(row.images)&&row.images.length>0}));
               console.log('PROBE '+JSON.stringify({check,status:res.status,count:Number.isSafeInteger(data?.count)?data.count:null,rows:rows.length,signal,targetState}));
             }catch(e){console.log('PROBE '+JSON.stringify({check,reason:e.name==='TimeoutError'?'timeout':'request_failed'}));}
           }
+          console.log('PROBE '+JSON.stringify({check:'union',expectedTypes:Object.keys(lists),newestOldest:new Set([...(lists.newest_first||[]),...(lists.oldest_first||[])]).size,originalOldest:new Set([...(lists.original_first||[]),...(lists.oldest_first||[])]).size}));
           NODE

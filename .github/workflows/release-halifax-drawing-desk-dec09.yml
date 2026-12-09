@@ -1,4 +1,4 @@
-name: Release Halifax Drawing Desk verified production update
+name: Release Halifax Drawing Desk phone and desktop UX polish
 on:
   push:
     branches: [deploy/halifax-drawing-desk-dec09]
@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 13
     env:
-      DRAWING_SHA: cee3438290e216a37dd7deb8605febbd2c244a43
+      DRAWING_SHA: 5d8003a1eee8f13e4a9a9ebb67805beeaf88212d
       NETLIFY_SITE_ID: 548a519d-04f8-4d5b-9b0d-13e2d5d0206d
     steps:
       - uses: actions/setup-node@v4

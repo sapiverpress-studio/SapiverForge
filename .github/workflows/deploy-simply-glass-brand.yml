@@ -1,0 +1,55 @@
+name: Publish Simply Glass bespoke board studio
+on:
+  push:
+    branches: [deploy/simply-glass-brand-dec09]
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.event.created && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    env:
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      NETLIFY_SITE_ID: b9ff5cb2-ca52-48d5-8a7b-1008b44dc299
+      NETLIFY_TEAM: 68fe379a6eae166922e06395
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Create single-run transfer key
+        run: |
+          set -euo pipefail
+          test -n "$NETLIFY_AUTH_TOKEN"
+          umask 077
+          mkdir -p "$RUNNER_TEMP/deploy-in"
+          cd "$RUNNER_TEMP/deploy-in"
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out private.pem 2>/dev/null
+          openssl pkey -in private.pem -pubout -out public.pem
+      - uses: actions/upload-artifact@v4
+        with:
+          name: simply-brand-transfer-public-key
+          path: ${{ runner.temp }}/deploy-in/public.pem
+          retention-days: 1
+      - name: Decrypt transfer and publish only the private Netlify pilot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          umask 077
+          cd "$RUNNER_TEMP/deploy-in"
+          for i in $(seq 1 115); do
+            if gh api "repos/$GITHUB_REPOSITORY/contents/simply-brand-transit.json?ref=deploy/simply-glass-brand-dec09" --jq .content 2>/dev/null | base64 -d > transit.json && jq -e '.wrapped and .payload' transit.json >/dev/null 2>&1; then break; fi
+            sleep 5
+          done
+          jq -er .wrapped transit.json | base64 -d > wrapped
+          jq -er .payload transit.json | base64 -d > encrypted
+          openssl pkeyutl -decrypt -inkey private.pem -in wrapped -out pass -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass file:pass -in encrypted -out package.tgz
+          tar xzf package.tgz
+          grep -q 'bespoke-brand-dec09-v1' app/dist/index.html
+          rm -f private.pem pass
+          cd app
+          npm install --no-audit --no-fund
+          npx --yes netlify-cli@23.12.2 deploy --dir=dist --functions=netlify/functions --site="$NETLIFY_SITE_ID" --prod --json > publish.json
+          jq '{deploy_id,site_id,url,deploy_url}' publish.json

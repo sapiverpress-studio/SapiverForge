@@ -1,0 +1,66 @@
+name: Release Halifax Drawing Desk verified production update
+on:
+  push:
+    branches: [deploy/halifax-drawing-desk-dec09]
+    paths: [.github/workflows/release-halifax-drawing-desk-dec09.yml]
+permissions:
+  contents: read
+concurrency:
+  group: halifax-drawing-desk-production
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    env:
+      DRAWING_SHA: cee3438290e216a37dd7deb8605febbd2c244a43
+      NETLIFY_SITE_ID: 548a519d-04f8-4d5b-9b0d-13e2d5d0206d
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch the reviewed Halifax source and run offline regression tests
+        run: |
+          set -euo pipefail
+          git init --quiet "$RUNNER_TEMP/halifax-source"
+          cd "$RUNNER_TEMP/halifax-source"
+          git remote add origin https://github.com/sapiverpress-studio/Sapiver-draw-dxf.git
+          git fetch --quiet --depth=1 origin "$DRAWING_SHA"
+          git checkout --quiet FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$DRAWING_SHA"
+          test ! -e .github/workflows/one-time-dd10.yml
+          test ! -e netlify/functions/shopify-paid-board.mjs
+          npm install --no-audit --no-fund
+          for suite in access-auth production-integration geometry analysis-integrity review-model review-references renderer-fix curves-radii pane-schedule stress-drawing-review stress-dd10-side-notch ui-contract; do
+            node "tests/$suite.test.mjs"
+          done
+          mkdir -p dist
+          cp index.html app-v5.js app-v5-base.js dimension-assignment-ui-guard.js build-stamp.js share-release.js review-stages.js guided-review.js job-entry-tabs.js drawing-desk-flow.js dist/
+          cp styles.css job.css job-v4.css geometry-preview.css manufacturing-settings.css release-fixes.css halifax-glass.css guided-review.css drawing-desk-flow.css dist/
+          cp -R assets core dist/
+          printf '%s\n' "$DRAWING_SHA" > dist/release-version.txt
+          test -s dist/core/pane-schedule.js
+          test -s netlify/functions/access.mjs
+      - name: Publish to the existing Halifax project only
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$NETLIFY_AUTH_TOKEN"
+          curl -fsS --max-time 30 -H "Authorization: Bearer $NETLIFY_AUTH_TOKEN" "https://api.netlify.com/api/v1/sites/$NETLIFY_SITE_ID" |
+            jq -e --arg id "$NETLIFY_SITE_ID" '.id == $id and .name == "sapiver-draw-dxf"' >/dev/null
+          cd "$RUNNER_TEMP/halifax-source"
+          npx --yes netlify-cli@23.12.2 deploy --dir=dist --functions=netlify/functions --site="$NETLIFY_SITE_ID" --prod --message="Halifax Drawing Desk $DRAWING_SHA" --json > "$RUNNER_TEMP/halifax-publish.json"
+          jq '{deploy_id,site_id,url,deploy_url}' "$RUNNER_TEMP/halifax-publish.json"
+      - name: Verify the live release marker
+        run: |
+          set -euo pipefail
+          for attempt in {1..12}; do
+            if live=$(curl -fsS --max-time 10 "https://sapiver-draw-dxf.netlify.app/release-version.txt?check=$DRAWING_SHA") && test "$live" = "$DRAWING_SHA"; then
+              echo "Live release version verified."
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1

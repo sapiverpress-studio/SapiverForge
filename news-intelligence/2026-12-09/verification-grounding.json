@@ -1,0 +1,587 @@
+{
+  "searchEntryPoint": {
+    "renderedContent": "<style>\n.container {\n  align-items: center;\n  border-radius: 8px;\n  display: flex;\n  font-family: Google Sans, Roboto, sans-serif;\n  font-size: 14px;\n  line-height: 20px;\n  padding: 8px 12px;\n}\n.chip {\n  display: inline-block;\n  border: solid 1px;\n  border-radius: 16px;\n  min-width: 14px;\n  padding: 5px 16px;\n  text-align: center;\n  user-select: none;\n  margin: 0 8px;\n  -webkit-tap-highlight-color: transparent;\n}\n.carousel {\n  overflow: auto;\n  scrollbar-width: none;\n  white-space: nowrap;\n  margin-right: -12px;\n}\n.headline {\n  display: flex;\n  margin-right: 4px;\n}\n.gradient-container {\n  position: relative;\n}\n.gradient {\n  position: absolute;\n  transform: translate(3px, -9px);\n  height: 36px;\n  width: 9px;\n}\n@media (prefers-color-scheme: light) {\n  .container {\n    background-color: #fafafa;\n    box-shadow: 0 0 0 1px #0000000f;\n  }\n  .headline-label {\n    color: #1f1f1f;\n  }\n  .chip {\n    background-color: #ffffff;\n    border-color: #d2d2d2;\n    color: #5e5e5e;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #f2f2f2;\n  }\n  .chip:focus {\n    background-color: #f2f2f2;\n  }\n  .chip:active {\n    background-color: #d8d8d8;\n    border-color: #b6b6b6;\n  }\n  .logo-dark {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #fafafa 15%, #fafafa00 100%);\n  }\n}\n@media (prefers-color-scheme: dark) {\n  .container {\n    background-color: #1f1f1f;\n    box-shadow: 0 0 0 1px #ffffff26;\n  }\n  .headline-label {\n    color: #fff;\n  }\n  .chip {\n    background-color: #2c2c2c;\n    border-color: #3c4043;\n    color: #fff;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #353536;\n  }\n  .chip:focus {\n    background-color: #353536;\n  }\n  .chip:active {\n    background-color: #464849;\n    border-color: #53575b;\n  }\n  .logo-light {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #1f1f1f 15%, #1f1f1f00 100%);\n  }\n}\n</style>\n<div class=\"container\">\n  <div class=\"headline\">\n    <svg class=\"logo-light\" width=\"18\" height=\"18\" viewBox=\"9 9 35 35\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M42.8622 27.0064C42.8622 25.7839 42.7525 24.6084 42.5487 23.4799H26.3109V30.1568H35.5897C35.1821 32.3041 33.9596 34.1222 32.1258 35.3448V39.6864H37.7213C40.9814 36.677 42.8622 32.2571 42.8622 27.0064V27.0064Z\" fill=\"#4285F4\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 43.8555C30.9659 43.8555 34.8687 42.3195 37.7213 39.6863L32.1258 35.3447C30.5898 36.3792 28.6306 37.0061 26.3109 37.0061C21.8282 37.0061 18.0195 33.9811 16.6559 29.906H10.9194V34.3573C13.7563 39.9841 19.5712 43.8555 26.3109 43.8555V43.8555Z\" fill=\"#34A853\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M16.6559 29.8904C16.3111 28.8559 16.1074 27.7588 16.1074 26.6146C16.1074 25.4704 16.3111 24.3733 16.6559 23.3388V18.8875H10.9194C9.74388 21.2072 9.06992 23.8247 9.06992 26.6146C9.06992 29.4045 9.74388 32.022 10.9194 34.3417L15.3864 30.8621L16.6559 29.8904V29.8904Z\" fill=\"#FBBC05\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 16.2386C28.85 16.2386 31.107 17.1164 32.9095 18.8091L37.8466 13.8719C34.853 11.082 30.9659 9.3736 26.3109 9.3736C19.5712 9.3736 13.7563 13.245 10.9194 18.8875L16.6559 23.3388C18.0195 19.2636 21.8282 16.2386 26.3109 16.2386V16.2386Z\" fill=\"#EA4335\"/>\n    </svg>\n    <svg class=\"logo-dark\" width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" xmlns=\"http://www.w3.org/2000/svg\">\n      <circle cx=\"24\" cy=\"23\" fill=\"#FFF\" r=\"22\"/>\n      <path d=\"M33.76 34.26c2.75-2.56 4.49-6.37 4.49-11.26 0-.89-.08-1.84-.29-3H24.01v5.99h8.03c-.4 2.02-1.5 3.56-3.07 4.56v.75l3.91 2.97h.88z\" fill=\"#4285F4\"/>\n      <path d=\"M15.58 25.77A8.845 8.845 0 0 0 24 31.86c1.92 0 3.62-.46 4.97-1.31l4.79 3.71C31.14 36.7 27.65 38 24 38c-5.93 0-11.01-3.4-13.45-8.36l.17-1.01 4.06-2.85h.8z\" fill=\"#34A853\"/>\n      <path d=\"M15.59 20.21a8.864 8.864 0 0 0 0 5.58l-5.03 3.86c-.98-2-1.53-4.25-1.53-6.64 0-2.39.55-4.64 1.53-6.64l1-.22 3.81 2.98.22 1.08z\" fill=\"#FBBC05\"/>\n      <path d=\"M24 14.14c2.11 0 4.02.75 5.52 1.98l4.36-4.36C31.22 9.43 27.81 8 24 8c-5.93 0-11.01 3.4-13.45 8.36l5.03 3.85A8.86 8.86 0 0 1 24 14.14z\" fill=\"#EA4335\"/>\n    </svg>\n    <div class=\"gradient-container\"><div class=\"gradient\"></div></div>\n  </div>\n  <div class=\"carousel\">\n<a class=\"chip\" href=\"https://www.google.com/search?q=Odoo+10+billion+valuation+300+million+secondary+2026&client=app-vertex-grounding&safesearch=active\">Odoo 10 billion valuation 300 million secondary 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=UK+CMA+Meta+WhatsApp+AI+agents+probe+2026&client=app-vertex-grounding&safesearch=active\">UK CMA Meta WhatsApp AI agents probe 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=Brain+Co+150+million+Series+B+Kleiner+Perkins+2026&client=app-vertex-grounding&safesearch=active\">Brain Co 150 million Series B Kleiner Perkins 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=Hercules+Series+A+41+million+TechCrunch+Brendan+Falk+2026&client=app-vertex-grounding&safesearch=active\">Hercules Series A 41 million TechCrunch Brendan Falk 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=Anduril+Apache+wingman+drones+British+Army+FT+2026&client=app-vertex-grounding&safesearch=active\">Anduril Apache wingman drones British Army FT 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=Astrocade+60+million+Series+B-1+TechCrunch+2026&client=app-vertex-grounding&safesearch=active\">Astrocade 60 million Series B-1 TechCrunch 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=Nano+Banana+3+blog+google+2026&client=app-vertex-grounding&safesearch=active\">Nano Banana 3 blog google 2026</a>\n  </div>\n</div>"
+  },
+  "groundingChunks": [
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG3gTkKhmJG8DCdV4yUvUSSsQSqlz7X7AeIJ3RWwbaYtutKDsShRvtwsQskuKBTOeGMQB7Y8eeGr4SSP9sY8uTDjsZrB1IHU8FT9l-DBDpy8k9PkVLhNdcHpACki4PvHgXc2pHkOgFUBPMIdQnpsxvoKnZ3z4cVHGtgGx2qRdEFCyM2rURRCGV2yeL02mMyBKI4RPwE-4kMtM0ze3aHDAGP6_w_vsnFgWueFNdrbdjP",
+        "title": "www.gov.uk"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGF83vyAfDc35gwTDMF7cWlGZAvwWzt2mcxpsM5c0rGgipWEzQoTs19qpM4DXi8Es2fyiPiBqceMOLMJjF2QKDfqGL2ROmOXaWd1PYUt4ef6sWJ1WEZ1jxqzwyukD3Irxvfw2t02eb4rxg17Wp2hW-4JQn_T2S1xvPaa3H011t0vDpHlNsPBPU=",
+        "title": "unite.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE69pzJ2sltPSrrYJceK03UccHe0Vizq8TrLdXwxPXL_vhxsa4bcyjMdMB96V_AwEvgGmv2DkxF8N_MS98706ffvDlI1gSU-YH5XO4fohfkfNC-mH2tX95b7wc7tWcSIW4UsEoKdeiJBSqnBzUrjCgcU5ejHidRBY-NJyha2JVQss8RIDE=",
+        "title": "thenextweb.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHkEQyokxFzfIC98Xipff_73_BJUhYnxdizcWLPc7GAwFabpuUzEGvCkNG9uu1bBKvH6xH-f9gQ7RIvPDT21pGunkQGrznZxi6I6GFfwzD9M9YRK8OsSSEsbmocP6zTBLTiQVXIfxgo1A7m_Eu6_nnWJ1ovmoHohCxPmbzdpj-sG3gFkore1qYo2SQpl8G87P55K9SfB7GHCJwzveNrgUxLjI0cPbT2_h6MaVzeemKWlo828jY7jlhMf4q9PXiwtiGrsRSBOUd5rTV3sES44bEHsR0XZ5be-x9A3ueMGErdlrK4rQ==",
+        "title": "indiatimes.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEH7VMZUlycuoxQom8v5YiMkLtsGdyX4fwZHKA7tWfVAsb0n5oD9fAGtUDNxO_d4-pyhqNsXEqfB7D0ZrawFQcuvO0iwkjCNSJcoadqc-qWitE2gG9hgnL7EWCvA5CvTfeLiAA_yZmSKSTe7kWhnhrK73d4Y5K-zsvCjStTHoyxpPZ4eLnI84XPsmMq4n-QdpMI52apOhaYhro-A9Gj5fcoTm4aj1mfutZbxPU=",
+        "title": "tickeron.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHdhbEJySIiGx1-V8CWyn8Gxik2WdFdS_gurI696mAG7zOMkjWc1xgMdSWtDwvWY5HilW4Zf2riN5iq5l5-CpZuO4L1jTVJmkAUwVzs_OgK9dqsdeXn8-BPffGIisKhjZZhJH1W5nArg9AhikPH1zPklX0rgJBrBuYra5t9GufIUUzF9g==",
+        "title": "ft.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG-rifJSZGPTU7UzRDODF3PbmN9334Vwq81_a9J11wMPlUEH27zeQLFN2nskQJ594iPH5obRn2v0B0SXeAU92gQdGEpqumEXG__NYGgMOBTYjTDl8R37dC_7wZTovsN5S4CHJ6EIeFv_-IJplEUcbhte9HmDJ9z20nsB_dQOUo1rI5-Xfjt8trJpT8yWpK3NeNcPpRm565kSLE=",
+        "title": "tradersunion.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGhJf91-NjulY2_oe-MpJmagO_14a3-2rXzUfLSWqvYbcN4384NAG8HO3qJKItfWsiNGFVS9tLuFNRTchKcHVXln_xcgi2xhcV6qmIidpuEnmvChz5ixy5jsRuVxPJLnHvjw1rrKzQvbE5MOGalySwxaAB5WC3F",
+        "title": "ukdefencetech.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF0Q_Wh4rFQJ_XGMhP1kU5a9rSoTke5lre4XiB6bJ4WM7EWklB3tGHG7LkjvbnMeFTYIzU7M7AksE5L0qtMTZ7gRGztAosZ0Png0WBrrIOuT-r7Bdxwu5yFx1Jov6jymrlMMlSSUVi3EmADn0fHv864RT4M4baSeDsl-rYXvaZlTxe6SIXn0eCqP_W42_L5opeGk0gHb2BdI7s=",
+        "title": "summitpartners.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHyW_-De3Ntsa2v16KKO0K1GFgnAknDLHjWXIYZIMjltm8AouDRmsTE7OkqIGUe1rO9fJtFUFBF6XroJX6tvFjSFLCUUcALjXttMPIBA_53uzFA65w4pBTKrJecCKY4wLmuGBN6aYa4o_a0S7b_vt92fXdRuKPnCFYceTaMcUvo-y2pLs45KIJGgizLsZhwMSlJVw==",
+        "title": "securities.io"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFSrvFMfshHa2jQ5KzyIYXrf68I3llo-039h_L2jtNbyTg9H_MA-rYsJIvvz5G-NuALdVG6_E3Tf6nTqmBxG2j3D9DbTwvokwduWhJL9NU1ijbhisiv56n6-0KUS55JI7vnTaeFFfR2Cfx22vyfOpy7_r0Lo5W0317fN_EUnzQMuMH2oZ8mpwTwBgFgy1sLkQ==",
+        "title": "mlq.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHmXjVzuOSVKyO_VmSX0YYhkJKKw14Mk8Ivj1MjhItaskH-EwM1MQQ7PCAyp4GZiVug2k623XoqFwrMk1pxIzZXhO6F1-jw8Mqf3zzyWRF-xeAPtLln0anaZweT1iomTpMp5-tOH3DYuJigWi4eAIr4mqzZusZ7gsrKsofirkEZe7QDO7UHYzIRSgp7MA==",
+        "title": "blog.google"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHuflFKiNs9dctqxZS67DJWWXcaE45QfACPzEUOJRu9-DnG_f24YsrUJGiuRQRF8jkzAVC_zfO_U2bKQcZWcorY9D-G5C8rmAcX_YVdiY0WpKROTS5nt3VebVnnIJDMxYa23WKlnYhMsxCog9L1eZ8=",
+        "title": "deepmind.google"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFl64ywgk5DakUHtq3gy1v-9GkxivIQzmMR2UMOrFr7Z5RU1P66fMQ6a6vHmujKviIa4gnibrIz5lNuSH8XqqKklq9Wg9UwPMwNjAg4v-UK2R4s9kG0fKKoPPPIK0hEQXRPHkoul4_SMm6SnwdxmJYB5eMyuQUq_SnoUlIsBpCIlr2NPn--RmduBBVjY2qcEfXgc8WNPCMLcqk=",
+        "title": "siliconangle.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHZCSaigvk-s3lW55rsoTr1tg3tjeKcwDTtCjyeHmAOFXu-aUEV8vvJ0dtal1iuWsBl76MDliR4-84ckdBg0LyjRZLJt1-HuuMXoZVY6O8uykvjBVIKaQ6Qev6Fxrr7q3rOsZdubHh7RfwROwGr4ToQGxGBPd64xZush1MZRlkyh1VhkRvtwUaJNA==",
+        "title": "google.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGCiziV82BVaqGBgYzHtsheyGjOSb9cz4-g_ykNIyCKfjmSNFXttcFp2MUvhZCjZB8TYomhbW7pgdpKkxa6uK-ycZaHCbGEUEdMkubSOsN4QXq5T233s6z468rse4uCx1OCyqy-T1pZcAL9I2hvlaxkulL1pRMM8w==",
+        "title": "mindstudio.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFRcQHjS_RygtjsT9qHXSbgMhxCfh1VdelG3JNFoJ5f49lwaVOZF430kmshWdjC_lC526szSYy2wKhrWWfei4oxpHZkHnnnL4r8lavXAsUpGGkz3Tjw1Snemv5XJ06sSzhCrMsGB06ammbkaq2NzBTcuLPOizb9NH5k10KHWE5hGg7ec_51FnfR9y2Sl8nkAg==",
+        "title": "google.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE94-Y6iHBiPj5TNgCKhmJU1uiscgI3cZBEYJspJKrs72fiZBUotRlGXbMlrQZZl9xCW6l6jsxpbuMlxx5WcDZQZUsf71xUlyiXB8q2i2ZGtWIXKoiFlnN_wZcAjAB3_qPTZ8FoZNpyXGKKmioV-HgIquHj2VUUOcXC2h3NnZ4=",
+        "title": "therundown.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHCjP_MwBRVxrPp6o5I-pwkyj6uxJpbeTYqDBfVjEgxiBcZ6yFOXlcUbYsBgR3SeF1bp60Z_c8MFchIfKNjpkGOkUgZatzgKtLV_wdhCO_ck-bt8xAww2rFBb9uroxaciqMAtiYFW5Fxle0ggKyprQ=",
+        "title": "brain.co"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHWQ121aG5qr1tykgd-QGwnJsyzZfyzI0jTxavtCDIB7ij3CtTDfgctWupzXW7WmUZ_6SI3R6YTtPOhk1p6b_OmLiwaF1rK3OyH4M2UdVtBE-yMapl6_1ve6ixgxD-sGN02cke9fdT4GmzwO9VAyarHidPTHnWQC5CUF2prcCvr061TuthWrbeHK72W46Hc39oowFYqlg==",
+        "title": "dealroom.co"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEALwLtx6R6dgWTxBjzJxpUAzZeG-X0-HFgCLBglp4Y3ox3ATHs9I0luWvdkpp3Km6mC_I5T8S5dbhTbFtT_Ir6COIkCXJGKuxPd8j-jTA8MnsQidC1XzYbbm4Yo0GJo2A6gTmRr87S0i7ETSdALHH3jdm6L0IOeLXlCEL0gG9uBw==",
+        "title": "coverager.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH78GtKZHW76f2srYxZ487wntPe6qbVKp0nLjV2P724l6NlWZZhdaPM3zhas_-UNz_yYz5UZWc1FLgpTrZmsyL8oC_OsyuRUFPG_WTdPq3lMXsL2BSsLxlCHTmSZdmHOkpqGHkmPBM98-aTeDxmT6vHRo9mbd3RLyWXmF6pNfKbXSZ4PloA0EpgI_MOi9E=",
+        "title": "mlq.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGURaaf_iSFn5BP3feRgDo--eCUiP9oOzhIUiP1bnlglKkXgQznrOdvGJwU4PVVJgpXBNJtPsj012Reud6RTepB2yDOpS968tFYyqGi5pf1PGo2_Oxs9juTIOoXF9om4DJN9ROVswdnIX_hPTMMqoJmimtbT_tPwJewdlEoGKIGlqzYhP5vIs6ac80vwPm6gVq4qfwb3AnnmFQrSKdw2osFGBbb3Sg=",
+        "title": "techcrunch.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEa-I6qL3phvNXJg-jbQCTGtbUAfSWCPYON3rb8I1YbnqCGdaH7TJk16h1dzizAax-k9LtHCrQk5RChhCN9lw3LNyJZ6pltGRyYEwfKlpWdN_GhuUwfFc8wDKAj89elGUIfib4hXQpzw774hOg-lnGi0tDH8lUQnfaqto9A-AwTpjs7jEA53lCuroxghNYd",
+        "title": "mlq.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHBMSMdxIQ5MKz9PR3QBpgiQVvn8z0IvCh-gvwhrJLeMdxCArzonuYjd04Jq9rl-6F4oheS_OQFUDX52bXjEUYNCXjJe2s3NqbZPrcIwNfGHv7WXZjvTtWpe80zhY-Z13Z3RKou677dwobnETwxJIJZHoXWpA==",
+        "title": "emergent.sh"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE59Cn9hZ4gFuryDp3T_fa5PqoQepWCUcxaHJda6QJMAsN8pimhEtp9-yAqucEag1MmrO3WrOJI_QEkRitHG1e1jSSQIZAobf2Gc8mNi2kZDvYLfXhHLez-ZXOs0WnIcP7Mchx6qpkp-WrD9YnkI4KfbSPvx_84hx_2kVv9d7NqzvE9jFOiFNMtjGQSkPTQo1ULXvPSvv3f7vV5tWOdvi3zV0kkoXbph2TH19DcgxNiBKWNFMn51rj0INSeRpfyBtE=",
+        "title": "techcrunch.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEWU0wmA-ExnwHcOrqQoS0DRg2Y0F_mMI61ii0G9XAYzxeTt-okviqKOMIpm4gt_EEm6P9VuIaOrC6K9FCDuZ7zBbXTKMukZiCz8LJDW6HoKF_E7WwAjuxZFj3zs0nw9np-DewZjWDRW9cDQv9AFe2YvwhJuOIISK3r-57YbkI8eSBdbXCEmqm1-CBzvD0BR8Ll9V7fmxfhImr7R4ESjHx8DvJXvcx-aL8SxHdno2sB",
+        "title": "pulse2.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEMwY1_nsAQAAms2e6Ri8yAZUsusKaR_XBOaIpuQ7s--sfttuYJBSzRBZY6_EwJwwzP3ji5uFBrScmgnAGqiRYnFl6aElEW3tgUTUzwcY2HdavZPncPxjJhZbwVSLp6focMHgfZX09ZgWZY-6rHSDIIN4Ualc1iGJzzjXZ_hZiYw8T6PMjk4vOgXib81_2nWOLPoQ==",
+        "title": "mlq.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGYoELztFqsoXV0yy1TbDqHH8zIoKjVXPoj5TR6DgAg5y4hq9i0YFOXK6ikUkZcnenQTHOImE6tzEdDwgJxtCXgUr4-I17ZdiwLo2yPg8CtGT2qzGxy0rTYDQLfZEuW-sZh97KuaN_i2TKa3nXnJFMgy8BqxB-dRfYYX4F_2pcqYpxWYfg41bFXdEIhib-Qeh3ywydywDlBBJqzXp_5funVLA==",
+        "title": "superpowerdaily.com"
+      }
+    }
+  ],
+  "groundingSupports": [
+    {
+      "segment": {
+        "startIndex": 193,
+        "endIndex": 353,
+        "text": "**What is confirmed:** The UK Competition and Markets Authority (CMA) formally opened an abuse-of-dominance investigation into Meta Platforms on 9 December 2026"
+      },
+      "groundingChunkIndices": [
+        0,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 355,
+        "endIndex": 589,
+        "text": "The probe centers on whether Meta violated UK competition law by blocking rival third-party AI assistants and agents from accessing WhatsApp while prominently integrating its own AI agent, Muse (launched in the UK on 23 November 2026)"
+      },
+      "groundingChunkIndices": [
+        0,
+        2
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 591,
+        "endIndex": 759,
+        "text": "The CMA formally stated it is \"minded to impose\" interim measures forcing Meta to restore access for competing AI agents on previous terms while the inquiry is underway"
+      },
+      "groundingChunkIndices": [
+        0,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 763,
+        "endIndex": 892,
+        "text": "**Important caveats:** The proposed interim measures are subject to consultation and representations from Meta before enforcement"
+      },
+      "groundingChunkIndices": [
+        1,
+        2
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 894,
+        "endIndex": 962,
+        "text": "The CMA has not made a final determination of statutory infringement"
+      },
+      "groundingChunkIndices": [
+        1,
+        3
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 964,
+        "endIndex": 1088,
+        "text": "Meta contends that the WhatsApp Business API is not an essential distribution channel and that Muse does not rely on the API"
+      },
+      "groundingChunkIndices": [
+        2,
+        4
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1232,
+        "endIndex": 1422,
+        "text": "**What is confirmed:** The *Financial Times* reported on 9 December 2026 that US defence technology company Anduril (via its UK division) has been selected for the British Army's Project Nyx"
+      },
+      "groundingChunkIndices": [
+        5,
+        6
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1424,
+        "endIndex": 1611,
+        "text": "The programme aims to develop autonomous uncrewed \"wingman\" aircraft designed to fly alongside AH-64E Apache attack helicopters for reconnaissance, strike, and electronic warfare missions"
+      },
+      "groundingChunkIndices": [
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1613,
+        "endIndex": 1702,
+        "text": "Anduril beat out competing shortlisted proposals from BAE Systems, Thales UK, and Tekever"
+      },
+      "groundingChunkIndices": [
+        5,
+        6
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1706,
+        "endIndex": 1814,
+        "text": "**Important caveats:** The Ministry of Defence's formal contract announcement is expected in the coming days"
+      },
+      "groundingChunkIndices": [
+        5,
+        6
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1816,
+        "endIndex": 1873,
+        "text": "Operational deployment of the drones is targeted for 2030"
+      },
+      "groundingChunkIndices": [
+        5,
+        6
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1875,
+        "endIndex": 2006,
+        "text": "Selection of a US-headed group has raised political questions regarding the UK government's \"UK First\" defence procurement strategy"
+      },
+      "groundingChunkIndices": [
+        5,
+        6
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2139,
+        "endIndex": 2374,
+        "text": "**What is confirmed:** Investors General Atlantic and Summit Partners announced a definitive agreement on 9 December 2026 to execute a €300 million secondary share purchase in Belgian open-source enterprise software scaleup Odoo S.A."
+      },
+      "groundingChunkIndices": [
+        8,
+        9
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2376,
+        "endIndex": 2484,
+        "text": "The transaction values Odoo at €10 billion ($10.8B), making it Belgium’s first privately held \"decacorn\""
+      },
+      "groundingChunkIndices": [
+        8,
+        9
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2486,
+        "endIndex": 2554,
+        "text": "Founder and CEO Fabien Pinckaers maintains majority equity ownership"
+      },
+      "groundingChunkIndices": [
+        8,
+        9
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2558,
+        "endIndex": 2739,
+        "text": "**Important caveats:** This is a secondary transaction (equity changing hands between existing shareholders and investors), so no fresh primary growth capital enters Odoo's treasury"
+      },
+      "groundingChunkIndices": [
+        10
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2741,
+        "endIndex": 2810,
+        "text": "Closing is targeted for Q1 2027 pending standard regulatory approvals"
+      },
+      "groundingChunkIndices": [
+        8,
+        9
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2924,
+        "endIndex": 3116,
+        "text": "**What is confirmed:** Google officially announced Nano Banana 3 on 8 December 2026, an updated image generation and editing model within the Gemini 3 ecosystem (adapted from Gemini 3.6 Flash)"
+      },
+      "groundingChunkIndices": [
+        11,
+        12,
+        13
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3118,
+        "endIndex": 3367,
+        "text": "Key features include image layer decomposition (splitting images into separate editable graphic/text/background layers), transparent background generation, color/font control via HEX codes/font selection, and multi-turn subject/character consistency"
+      },
+      "groundingChunkIndices": [
+        14,
+        13,
+        15
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3371,
+        "endIndex": 3427,
+        "text": "**Important caveats:** Announced late on 8 December 2026"
+      },
+      "groundingChunkIndices": [
+        11
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3429,
+        "endIndex": 3556,
+        "text": "Feature availability varies depending on the platform (Gemini app, Google AI Studio, or Google Cloud API) and subscription tier"
+      },
+      "groundingChunkIndices": [
+        16,
+        13,
+        17
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3677,
+        "endIndex": 3863,
+        "text": "**What is confirmed:** San Francisco AI startup Brain Co. officially announced a $150 million Series B financing round on 8 December 2026 led by Kleiner Perkins at a $1 billion valuation"
+      },
+      "groundingChunkIndices": [
+        18,
+        19
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3865,
+        "endIndex": 3917,
+        "text": "Kleiner Perkins partner Ilya Fushman joins the board"
+      },
+      "groundingChunkIndices": [
+        18,
+        19
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3919,
+        "endIndex": 4009,
+        "text": "Participants include Bezos Expeditions, Uncork Capital, Gil Capital, and Affinity Partners"
+      },
+      "groundingChunkIndices": [
+        19,
+        20
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4011,
+        "endIndex": 4117,
+        "text": "The company deploys workflow-specific AI agents into financial services, insurance, and government sectors"
+      },
+      "groundingChunkIndices": [
+        18,
+        19
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4121,
+        "endIndex": 4228,
+        "text": "**Important caveats:** Performance metrics (such as customer efficiency gains and ROI) are company-reported"
+      },
+      "groundingChunkIndices": [
+        19
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4230,
+        "endIndex": 4299,
+        "text": "Headcount and exact revenue figures remain unverified and undisclosed"
+      },
+      "groundingChunkIndices": [
+        21
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4428,
+        "endIndex": 4675,
+        "text": "**What is confirmed:** TechCrunch reported on 9 December 2026 that Hercules, an AI app-building platform founded by former Fig founder Brendan Falk, raised a $41 million Series A led by General Catalyst, with participation from Andreessen Horowitz"
+      },
+      "groundingChunkIndices": [
+        22,
+        23
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4677,
+        "endIndex": 4789,
+        "text": "Combined with a previously undisclosed $5 million 2025 seed round from a16z, total funding stands at $46 million"
+      },
+      "groundingChunkIndices": [
+        22,
+        23
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4791,
+        "endIndex": 4935,
+        "text": "The company targets mid-market industrial firms (manufacturing, logistics, construction) to build custom CRM, ERP, and supply chain applications"
+      },
+      "groundingChunkIndices": [
+        22,
+        24
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4939,
+        "endIndex": 5109,
+        "text": "**Important caveats:** Founder claims regarding rapid ARR growth ($1 million in January to \"tens of millions\" in November) have not been independently audited or verified"
+      },
+      "groundingChunkIndices": [
+        24,
+        23
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5232,
+        "endIndex": 5500,
+        "text": "**What is confirmed:** TechCrunch reported on 9 December 2026 that natural-language game creation platform Astrocade has raised a previously undisclosed $60 million Series B-1 funding round co-led by Sequoia Capital and Peak XV, with participation from Google Ventures"
+      },
+      "groundingChunkIndices": [
+        25,
+        26
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5502,
+        "endIndex": 5543,
+        "text": "This brings total funding to $128 million"
+      },
+      "groundingChunkIndices": [
+        25,
+        27
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5545,
+        "endIndex": 5633,
+        "text": "Astrocade reports reaching 15 million monthly active users and 350 million monthly plays"
+      },
+      "groundingChunkIndices": [
+        25,
+        28
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5637,
+        "endIndex": 5761,
+        "text": "**Important caveats:** This is the disclosure of a previously closed funding tranche rather than a round completed this week"
+      },
+      "groundingChunkIndices": [
+        28
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5763,
+        "endIndex": 5839,
+        "text": "Astrocade declined to state its valuation or disclose user retention metrics"
+      },
+      "groundingChunkIndices": [
+        25,
+        28
+      ]
+    }
+  ],
+  "webSearchQueries": [
+    "Odoo 10 billion valuation 300 million secondary 2026",
+    "UK CMA Meta WhatsApp AI agents probe 2026",
+    "Brain Co 150 million Series B Kleiner Perkins 2026",
+    "Hercules Series A 41 million TechCrunch Brendan Falk 2026",
+    "Anduril Apache wingman drones British Army FT 2026",
+    "Astrocade 60 million Series B-1 TechCrunch 2026",
+    "Nano Banana 3 blog google 2026"
+  ]
+}

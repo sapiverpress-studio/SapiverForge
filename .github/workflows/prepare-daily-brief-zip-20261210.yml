@@ -1,0 +1,58 @@
+name: Prepare the 10 December Daily Brief ZIP source
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/prepare-daily-brief-zip-20261210.yml]
+permissions:
+  contents: write
+jobs:
+  prepare:
+    if: github.repository == 'sapiverpress-studio/SapiverForge' && github.actor == 'sapiverpress-studio' && github.actor_id == '240132468' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      NEWS_INTELLIGENCE_DATE: '2026-12-10'
+      SAPIVER_EDITORIAL_CHARACTER_FILE: editorial/isla-character.md
+      BLOG_BASE_URL: https://suite.sapiverpress.co.uk
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          sparse-checkout: |
+            .github/workflows
+            src
+            scripts
+            test
+            lib
+            config
+            editorial
+            news-intelligence
+            bridge/news-intelligence
+            reports/daily-intelligence
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Generate news, newsletter copy and sealed detailed story without publishing
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          set -euo pipefail
+          test "$(git diff --diff-filter=A --name-only HEAD^ HEAD -- .github/workflows/prepare-daily-brief-zip-20261210.yml)" = ".github/workflows/prepare-daily-brief-zip-20261210.yml"
+          test "$(TZ=Europe/London date +%F)" = "$NEWS_INTELLIGENCE_DATE"
+          test ! -f "news-intelligence/$NEWS_INTELLIGENCE_DATE/manifest.json"
+          node test/news-intelligence-sources-contract.mjs
+          node src/generate-news-intelligence.mjs
+          node scripts/normalize-daily-short.mjs
+          node src/generate-daily-intelligence-podcast.mjs
+      - name: Store generated candidate for ZIP review
+        if: always()
+        run: |
+          set -euo pipefail
+          test -f "news-intelligence/$NEWS_INTELLIGENCE_DATE/manifest.json" || exit 0
+          git config user.name sapiver-forge-intelligence-bot
+          git config user.email actions@users.noreply.github.com
+          git add "news-intelligence/$NEWS_INTELLIGENCE_DATE"
+          if test -d "reports/daily-intelligence/$NEWS_INTELLIGENCE_DATE"; then git add "reports/daily-intelligence/$NEWS_INTELLIGENCE_DATE"; fi
+          git diff --cached --quiet && exit 0
+          git commit -m "Store 10 December Daily Brief draft package source [skip ci]"
+          git push origin HEAD:main

@@ -1,0 +1,500 @@
+{
+  "searchEntryPoint": {
+    "renderedContent": "<style>\n.container {\n  align-items: center;\n  border-radius: 8px;\n  display: flex;\n  font-family: Google Sans, Roboto, sans-serif;\n  font-size: 14px;\n  line-height: 20px;\n  padding: 8px 12px;\n}\n.chip {\n  display: inline-block;\n  border: solid 1px;\n  border-radius: 16px;\n  min-width: 14px;\n  padding: 5px 16px;\n  text-align: center;\n  user-select: none;\n  margin: 0 8px;\n  -webkit-tap-highlight-color: transparent;\n}\n.carousel {\n  overflow: auto;\n  scrollbar-width: none;\n  white-space: nowrap;\n  margin-right: -12px;\n}\n.headline {\n  display: flex;\n  margin-right: 4px;\n}\n.gradient-container {\n  position: relative;\n}\n.gradient {\n  position: absolute;\n  transform: translate(3px, -9px);\n  height: 36px;\n  width: 9px;\n}\n@media (prefers-color-scheme: light) {\n  .container {\n    background-color: #fafafa;\n    box-shadow: 0 0 0 1px #0000000f;\n  }\n  .headline-label {\n    color: #1f1f1f;\n  }\n  .chip {\n    background-color: #ffffff;\n    border-color: #d2d2d2;\n    color: #5e5e5e;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #f2f2f2;\n  }\n  .chip:focus {\n    background-color: #f2f2f2;\n  }\n  .chip:active {\n    background-color: #d8d8d8;\n    border-color: #b6b6b6;\n  }\n  .logo-dark {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #fafafa 15%, #fafafa00 100%);\n  }\n}\n@media (prefers-color-scheme: dark) {\n  .container {\n    background-color: #1f1f1f;\n    box-shadow: 0 0 0 1px #ffffff26;\n  }\n  .headline-label {\n    color: #fff;\n  }\n  .chip {\n    background-color: #2c2c2c;\n    border-color: #3c4043;\n    color: #fff;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #353536;\n  }\n  .chip:focus {\n    background-color: #353536;\n  }\n  .chip:active {\n    background-color: #464849;\n    border-color: #53575b;\n  }\n  .logo-light {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #1f1f1f 15%, #1f1f1f00 100%);\n  }\n}\n</style>\n<div class=\"container\">\n  <div class=\"headline\">\n    <svg class=\"logo-light\" width=\"18\" height=\"18\" viewBox=\"9 9 35 35\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M42.8622 27.0064C42.8622 25.7839 42.7525 24.6084 42.5487 23.4799H26.3109V30.1568H35.5897C35.1821 32.3041 33.9596 34.1222 32.1258 35.3448V39.6864H37.7213C40.9814 36.677 42.8622 32.2571 42.8622 27.0064V27.0064Z\" fill=\"#4285F4\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 43.8555C30.9659 43.8555 34.8687 42.3195 37.7213 39.6863L32.1258 35.3447C30.5898 36.3792 28.6306 37.0061 26.3109 37.0061C21.8282 37.0061 18.0195 33.9811 16.6559 29.906H10.9194V34.3573C13.7563 39.9841 19.5712 43.8555 26.3109 43.8555V43.8555Z\" fill=\"#34A853\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M16.6559 29.8904C16.3111 28.8559 16.1074 27.7588 16.1074 26.6146C16.1074 25.4704 16.3111 24.3733 16.6559 23.3388V18.8875H10.9194C9.74388 21.2072 9.06992 23.8247 9.06992 26.6146C9.06992 29.4045 9.74388 32.022 10.9194 34.3417L15.3864 30.8621L16.6559 29.8904V29.8904Z\" fill=\"#FBBC05\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 16.2386C28.85 16.2386 31.107 17.1164 32.9095 18.8091L37.8466 13.8719C34.853 11.082 30.9659 9.3736 26.3109 9.3736C19.5712 9.3736 13.7563 13.245 10.9194 18.8875L16.6559 23.3388C18.0195 19.2636 21.8282 16.2386 26.3109 16.2386V16.2386Z\" fill=\"#EA4335\"/>\n    </svg>\n    <svg class=\"logo-dark\" width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" xmlns=\"http://www.w3.org/2000/svg\">\n      <circle cx=\"24\" cy=\"23\" fill=\"#FFF\" r=\"22\"/>\n      <path d=\"M33.76 34.26c2.75-2.56 4.49-6.37 4.49-11.26 0-.89-.08-1.84-.29-3H24.01v5.99h8.03c-.4 2.02-1.5 3.56-3.07 4.56v.75l3.91 2.97h.88z\" fill=\"#4285F4\"/>\n      <path d=\"M15.58 25.77A8.845 8.845 0 0 0 24 31.86c1.92 0 3.62-.46 4.97-1.31l4.79 3.71C31.14 36.7 27.65 38 24 38c-5.93 0-11.01-3.4-13.45-8.36l.17-1.01 4.06-2.85h.8z\" fill=\"#34A853\"/>\n      <path d=\"M15.59 20.21a8.864 8.864 0 0 0 0 5.58l-5.03 3.86c-.98-2-1.53-4.25-1.53-6.64 0-2.39.55-4.64 1.53-6.64l1-.22 3.81 2.98.22 1.08z\" fill=\"#FBBC05\"/>\n      <path d=\"M24 14.14c2.11 0 4.02.75 5.52 1.98l4.36-4.36C31.22 9.43 27.81 8 24 8c-5.93 0-11.01 3.4-13.45 8.36l5.03 3.85A8.86 8.86 0 0 1 24 14.14z\" fill=\"#EA4335\"/>\n    </svg>\n    <div class=\"gradient-container\"><div class=\"gradient\"></div></div>\n  </div>\n  <div class=\"carousel\">\n<a class=\"chip\" href=\"https://www.google.com/search?q=Dario+Amodei+LibGen+torrenting+lawsuit+court+filing+Concord+Anthropic&client=app-vertex-grounding&safesearch=active\">Dario Amodei LibGen torrenting lawsuit court filing Concord Anthropic</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=DeepSeek+valuation+250+billion+IPO+Shanghai+Reuters&client=app-vertex-grounding&safesearch=active\">DeepSeek valuation 250 billion IPO Shanghai Reuters</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=Nvidia+grand+jury+subpoena+Megaspeed+10+Q+FT&client=app-vertex-grounding&safesearch=active\">Nvidia grand jury subpoena Megaspeed 10 Q FT</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=SpaceX+Colossus+3+data+center+Cochise+County+Bloomberg&client=app-vertex-grounding&safesearch=active\">SpaceX Colossus 3 data center Cochise County Bloomberg</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=Amazon+Panos+Panay+mobile+AI+devices+2027+Bloomberg&client=app-vertex-grounding&safesearch=active\">Amazon Panos Panay mobile AI devices 2027 Bloomberg</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=Sara+Jacobs+SAFE+AI+Act+frontier+AI+bill+pdf&client=app-vertex-grounding&safesearch=active\">Sara Jacobs SAFE AI Act frontier AI bill pdf</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=Jensen+Huang+House+Intelligence+Committee+closed+door+hearing+NYT&client=app-vertex-grounding&safesearch=active\">Jensen Huang House Intelligence Committee closed door hearing NYT</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=Boris+Cherny+New+York+Times+Claude+Code+printing+press&client=app-vertex-grounding&safesearch=active\">Boris Cherny New York Times Claude Code printing press</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=LibreOffice+downloads+donations+surge+Europe+US+tech+The+Register&client=app-vertex-grounding&safesearch=active\">LibreOffice downloads donations surge Europe US tech The Register</a>\n  </div>\n</div>"
+  },
+  "groundingChunks": [
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHGu-wGyMlyeKJy2dNrDGYkdW3yo5Kf7vJn7kg7L2rRx6KxIUlkHEJcPbIdswAAdc7lOQ48HIShXyFNx7RKllh3eRwMgE6J04-v3azyd-gXNqLkKeRa4GSGlfoFx-9bAwqP3fEDMnuv6WiBqJwIjhvWffrMFpAgB3PNniPWvuEq-MjVqMXJAh8rBnVFYMzPEFAwMmfI2NaeqFAW7uxc8r40dHH2hfNi1qH4rkBzURdhsQ==",
+        "title": "startupfortune.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHtXwCUsw7u4-tfbDBVgpkGNj-MueRZtYzL8a9ilHpRtj7_TbYPAJPIUysH_sAg1QpVla0bYJcLOzLfH0MVcF5iyn8FgMsQYoQnCTdCk5XAsBRMPjDd-HyqmBdxFpAN5INvty0Y1tcTsOhRL13afMfZ43yGyAKtzA7q3kAPxFotm72jPZJ0lqO7019ZCW9g",
+        "title": "aiweekly.co"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGrdvEvOrBoxLhn2SXx_Vwyr6DeJ9au-fPHBDq4hAkS4zpERMCLgYEa9sFlQwL0-UIzGHUNTuC_JMV135TZOWDWp-74rI2UB1UgEFkh-Bjeq9nU6sWpiMRuCOAEa_P-xnJAOdcNlyR6Qp75jSSbe2Dg-6o_kVW8WWesUILmIkUTPFdcTfaO95ub2ayUxh3QlA==",
+        "title": "pressinsider.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHbzPqaXaCSptB1MD4EXKs6_fBZIwKyDM7BR5xVKHPzL4aPTIir3qKEvlK5IHKt561UXtQBV7aBLssstb0mTyrajXDip_uWXC2KYh29Zqn4gD5QeheGbDcSf46iGXZWspSBwNE79Ha5HIvvjlZ3ntbYgj2yg9CKVRTZdXyacLKytT-4wlwasShRH3nUarC_RXYRbjKhf8ynY3uoeg==",
+        "title": "ceoeconomy.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE6jXb_fZIn-aatO8tchYyPVCKBBaJecsBBmhEhTpG0Ac4DHOrVUtOB4U2toF8qO24tReAatchBVKxCx5JFmTWj134fidEhqkJ4YTpTKGnCakKBG61VbqLncph4qIpkLHCM8e8BaqQLnS0N2WVX_b3mSD_RNlb7iarPD9Ju73csH6kLxDI-ZVWqv5wtzNibl4heajm-8ViKlUXJfTdKhL1Wh1o5f4A=",
+        "title": "mlq.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFsNXSPwQ5DDBovVWiCm8E3S_7BMlvcPuDYb5jR54pTzyBUzhy-umitsiZXuGovh84IDKs4uI1QUY8w-iGZ3Z8iw3Jl1EAMTgU6e41EfOuahnlQPzmhRSa5JVPjWWYoHeMqKB_T-Qe3GD8VUiC68FAbCYDKHAQpjKLlYmTlY_rw-EMbUioDm_WmWD21eA_mlxOLVl-z1JVyAg==",
+        "title": "reddit.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE8iFyHMC6WCQZpb_hYIisRl8DLe9T8p17fUkj8vT5ZEv0lDPB1N5zUku4ipYgYlbj64hCTiGCUGTLIUzyw82YvGeJWLvWW0_QpZgAYEBuRWf3qa_Ij2gz11U28znkQ7JRIOA6WXHrWuInc0ih2RaATNQGnZBKcy0BSjQLOoI5B3-D43Ax04NXLaySdnuH-sH6Ff8TQ7-NT",
+        "title": "techflowpost.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE2pnf-2XkMAbrJj-leny-uUO9kHQJEjoylEWgHYgsELux_QrpeBOdprprKoYmiWNEtTAGIZuKF_vwIJtZw_i5A5xg_VrVNbLfI0isLnimMCd1fYy5sdiTcw_4fC8nkUlE7ZTZK6lASrTwrJB4FqRJHJ61Qfn_5jutPsZVQkVcelrObfQcyMOgNgFmSVYGWXGlmTvVULy6tToJOBkcPgo8=",
+        "title": "startupfortune.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHzwHU3WpxjN_zMw-3NRc79filA54AtlNnhB3MKC8ErmG9439uSuKYLiPVM5BCbD85liNJsswCekPYdX3rhmpF_Q82E3xmQjYarlgUn7FnF2Ltr0bKHGmY2keRuU9PcPHFE7iAl6Kz-Th7bjTZw9zzDEkeELauxFDrHabztSSWn_g==",
+        "title": "stockanalysis.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHRSV3J_zPIoUeYQ8W5nCJ0plExH_LOJPKTOJ7ZOm_G3QEpqiC6NCiPI3MICy0MQfwX8gHl8HwAUasp3N1Yu37HFC-k6dr8fWGxj-mETrqxyGKWf6_cHNIEmLwMVnHXGe9RsMsgm_A9NR8E58hLMgi9JUCUEuDkl01nh_grJX7339ekALQHBubBmIOzc1bUkbkZd22YplyKJLvf",
+        "title": "analyticsindiamag.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHTB-Gedkxq1If-go6-f_ZoOAmGEebTUCCY0s--XVQ7i90WkyskNIDWfUGOhq7gclaX-y3F3O0qxd0iloRtRmrNWJefqO_KErLEbfOvmnV2txc0onaayjD1SnqYaateUfvHXkaDI_bAETJz2o3rwjWT0tSirG44ORwR0YJeQpwz2GPhbX-oFksJlv_1tb_BcgoM66zY9qGYDMTq",
+        "title": "theguardian.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFA4nOI-hUahfvDLt2KFnjeS3kBrvY3jBrMtjkdrY9DOdz8JCiueoTsezfhQwRDv2YkBKavon0WKwVlDAXonvdwjfaPrxuY9DYX4KMclW5GOzDXP1QAKW0N3YqLOHU2fjIRebB2kNzZcgLSUXLuG9pMPXMLjTYpVSRYU-8Nj3teViTogrAjtsZwQ3JEw580qxeM5Njm6Z8=",
+        "title": "thehill.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEDWcMNhLimRmZ0MXQielMjcXLNPN90kbZZcJ4rIdYCK6fglQyo09dFDW6kkBmjzPNZUZ0WH_zRZ7DHQiSWigvqLgbGW1iCcxf3rIHNAUHuUuddrCiMhAjrKAJbytvQUkzKDo7cRD0WZyGpU5FWV_DPNrSKE3Ct0FpBZwRjs--pjKsl5sClgKx59QW0weclkRv-k-yx43QIPs9PJUU0GMI1-w4u_8W9aZ__Vkbv0stuphDO0CMmMPEGI8_pI370Aiky9bQQyDPzn-Mb",
+        "title": "newscord.org"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF3IwJUecA9yV8A6R37zMCXIx7-dwFOm6fzJfd0PF-tpbv6NsXxhhKe4WEHnwRoWsIwsPWbM8RrPxaXrdjDK6q5_bLI1FJSj1HRGediB6hT7MRDccl3KxLWtM5BQgNPHqmidnAIjbf4XJKkPaSZsAiXv2QFiXaOZL_vvW2XcgpCS8WjRETIj4VkOwCDmer-zsnBmkL_JsweS4yWQjTRyNYKkMQ3mh3W7XApeAt4D-vheqya9hKAcXQ=",
+        "title": "nacionale.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF-kY2elnXsjiIpFQ8yBpX2Idss-KLDE-_lTjlKdIJqe-Dv-aZz9Mt0dzMLYM2XXLQWKIkIxdD9cDqDUdfUTK8yzBXQzKyRVsvHq3cf4-haG-d4hl58DRv_1mhLVoO4iK6bT9bD8gp3al4X-yHN21URskbwuzPK9gyKEMoKyWaTJdhbng5IAroel9Sy5tw3mdQ9GlbZiTGzjLuBndGQau83iNJEdQLdZC_flnDqQBelEJa9DQ7agNN1TQ3Q3rx9",
+        "title": "musicbusinessworldwide.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFvDX46wFxZTzCDPNesrhRij7aHq_KUwx-dilcpDUnUaAQPbVwllq2QRZCUuR95a9pvJ6dHxEH1U3iVkkDLbPw933dlcrEr7rGk8mkfSsWSl6XP2GRkJzSSPhhQ-2TAvoQPuNw-37BqxN14cHfWnqzD7qwDPEdCcQRTtuAE2WvkfVELS_dl1Jscatc1",
+        "title": "digitalmusicnews.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHQkxI0HKDeO7d1WujsZ9NJD2BuHl1aR3voUzXVbKshp83TF1V70iqlLMXNt7BSTqo6_S1fcHJjsAHagpWxHs-MC8QAkTc1IsBkoxDqf5I2V04qWR54WSa8QvePgsSyS6HzIJtJz3ZxWzHDP-VJXxg7sNGJj9pSPgyKTg-NP7qEdjNsyEpn69rH4DvRWvfpHPNZr-o8W9O4QiMYIPirnKf3ckgEyIAHAJIx",
+        "title": "investing.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEW7jPPNC9covW-jNnBTsICWAb5UJOT5oEc__d---ABtBtkAi2WCNV-Jaog8hRIhwkSRe4v-b02V0F2k8ML2bliUTUT_L39ovkFmuNxyGqzYoVDPIs-0G1pucK2RlSdLaQHdDdudwBz3SLF1280xpkOZSjCBQUc31RrG-VdMI5b6MG8TJs8Tgqaz562TIKt6NPLwymG25QaLNtyomGhv9T4uj7WQh1s5273RpzXopKxPOQbuEkWdazYr1sYBlNLuCDEkON6gTDasywXQ5rlhh9C",
+        "title": "tradingview.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEwcoX4GlGVQUMk76ZfyrM_l4wZtzVv9Y3U9krLYpiyKbanQ16MnjEjV67hFiN7ZAroPRvzeejhbLp0y64E56gFTkvVzukOwzLLWAniG1PeLoT3yKi60iAxIfcLd2g4UMOyL6lan3Uh3GIBzuCBZopNAWDU3kZTQnNN0ughlhL5ZsJwXz0NzBnwEBEXIMr7hlyc-MuKz7-tHun-TXTG_Y_C5pjqahX86Xqy8bRHLnZNDxnIAirRIbu7CaKnbNem3R5OVkqnoz2FmxdPmAfjbt535AD3hmRUow==",
+        "title": "house.gov"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHLmbyMToD4Yp3k0OxeLU6Py2TsT9XRCrhyS-2uOqzvQLlxdc5gh7ryNQZlGnMSYz-p2ETQXg8pX9JiVZtYCqQRVl90UG-MtDTIihZLVG0w1LLesymg64OuLEyBRFwHPPBfHDfkVz39yVc1r5dGtl3U3cth",
+        "title": "house.gov"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH-pdb6s9tUWqjb9UmmRWgR02zOHh_OkurEh6SvMT05MTcpC70nojmrmGN2i3CgBMUGab7Y8EIgjhQHEZvK40cPYOjoPCjberE-e1feM7zDreqn4f2BlrKKkvISYnVtGEJ7B533lojvr4bi7X8XRyA1GXe3TjD9rPeO3bnAtHtDOn_AuOErLUj2pvgP084lefUg65v3P9fYq2LgLu-9",
+        "title": "mlq.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFc5DV1tZKLK14pG_Nc_6Op4ESHdYwdLeywmo7qdhS6PO0Ut1qM_8dSD02ASHu7MHRVc7YeIBH_-bPBumKEkxjyLqVd2SInUs8s1BM5GPdBJI0hBkdfD6UXYaqwVFS4Ff_K",
+        "title": "youtube.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGPW1GIJ2byO6A_i5w8vjARmVNL3uqpptgwUC4EeArkELNsFavWzwUdkAYZ5_cBOK1Ed9lPt2wt4g8NAJDSoh9F_S0fZ5MbWhlTE_21FIfwDZUhPHxotH6cWZUAmuPPDAN79gEnYtw69EcNc3BRVc8P8Y5MwF9wKO7YtcUBACoqM0-r2yEe9FSYgwavTNqEzyhGfCRT3ParrpcnoNmNujphYUGQ7cXKQAUG7S2gIRZ8Dg==",
+        "title": "slashdot.org"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHM4NMLHwytujUNmr5c0bwIXCp-sAJEpOycfxVy-BMDmRX2xUph9sqol7Now9imRr9mQ_eZ10VYe_c7jhbdBNmbCXposED0JgSURXSwOEw7qaZVXMItgluKdMBldKKfKtPA1wC5J8IngMCZ-h0YSaqZvZ1-XbvWzfj7Uky262F3V4bpF0B1LX1LriOFXv8WzVmm",
+        "title": "mlq.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE9xA9_PFx0UWOmWJnRZykUUX1qcuLS_Y8WYkGkfKbFUK1vFDreHwFVRRWzlrRL8_pltCuF6gDhmb0N1Vrjak1AVL51cMmzTTQyq7zfHIs1BFmLaq1fJo7F4jUZaRxwK3SWISMvI7klCu-tyfl96A9Mf7csiXlYpyH-zaBNmF0_XUEjIpGSLhPUNf8vXG3HRAiP8quUdOzd1aCAo_jF-v7REgkARyYIkC6t",
+        "title": "windowsforum.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHIzC6QxXz8axTyTzK8_dm_KL_wlmpovebLEFV5vLknnhdjJz8ViYa34nji5TCzHt7ielJn_RCV2XqoEH0S_ghU7Fy-MjVENCXBbilRSFLzCE0Hkku2iUGjnVz72gbIxF5b46r1kesACpokIdE2xfiGyBnYC398Hez4",
+        "title": "emergent.sh"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFPZyz8kG2R37jmwEF18ku-HXUjLQCXbniqSOQ66Z734-BZSSFZFGytP23FE-Hu0M3276-CbNxYNJKgzb5iBbl5wrN4MztQ0rpv1Q_QxFt9cU1xqxbYoOsmCvonur7wCFdZDfc5LBA=",
+        "title": "democraticunderground.com"
+      }
+    }
+  ],
+  "groundingSupports": [
+    {
+      "segment": {
+        "startIndex": 650,
+        "endIndex": 750,
+        "text": "**What is confirmed:** Nvidia filed its delayed quarterly SEC report (Form 10-Q) on December 9, 2026"
+      },
+      "groundingChunkIndices": [
+        0
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 752,
+        "endIndex": 958,
+        "text": "The filing revealed that federal prosecutors for the Northern District of California served Nvidia with a grand jury subpoena in December 2025 regarding its Singapore customer Megaspeed and related entities"
+      },
+      "groundingChunkIndices": [
+        0,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 960,
+        "endIndex": 1249,
+        "text": "The filing also confirmed ongoing investigations by the SEC, DOJ, and Commerce Department into potential export control violations and CEO Jensen Huang's decisions, acknowledged \"material weaknesses\" in internal financial controls, and noted that Huang's base salary has been reduced to $1"
+      },
+      "groundingChunkIndices": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1253,
+        "endIndex": 1409,
+        "text": "**Important caveats:** Nvidia stated that its underlying financial statements do not require restatement, though internal control sign-offs were invalidated"
+      },
+      "groundingChunkIndices": [
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1411,
+        "endIndex": 1519,
+        "text": "Potential fines were noted as \"reasonably possible and could be material,\" but no dollar amount has been set"
+      },
+      "groundingChunkIndices": [
+        1,
+        3
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1721,
+        "endIndex": 1888,
+        "text": "**What is confirmed:** Reuters reported that Chinese AI startup DeepSeek is targeting a $250 billion valuation for an initial public offering on Shanghai's STAR Market"
+      },
+      "groundingChunkIndices": [
+        4,
+        5
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1890,
+        "endIndex": 1980,
+        "text": "The company aims to file listing documents by February 6, 2027, targeting a mid-2027 debut"
+      },
+      "groundingChunkIndices": [
+        4,
+        6
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1984,
+        "endIndex": 2067,
+        "text": "**Important caveats:** The story relies on unnamed sources familiar with the matter"
+      },
+      "groundingChunkIndices": [
+        5
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2069,
+        "endIndex": 2169,
+        "text": "Valuation, timing, and regulatory approvals remain subject to market conditions and official filings"
+      },
+      "groundingChunkIndices": [
+        6
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2171,
+        "endIndex": 2206,
+        "text": "DeepSeek has not publicly commented"
+      },
+      "groundingChunkIndices": [
+        6
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2422,
+        "endIndex": 2665,
+        "text": "**What is confirmed:** The Cochise County Planning and Zoning Commission voted 7–2 on December 9, 2026, to grant special-use authorization for SpaceX's proposed $50 billion, 6-gigawatt \"Colossus 3\" AI data center campus near Willcox, Arizona"
+      },
+      "groundingChunkIndices": [
+        7,
+        8
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2669,
+        "endIndex": 2729,
+        "text": "**Important caveats:** This vote is an initial zoning hurdle"
+      },
+      "groundingChunkIndices": [
+        7
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2731,
+        "endIndex": 2923,
+        "text": "Construction cannot begin without further approvals from the Cochise County Board of Supervisors, power contract approvals from the Arizona Corporation Commission, and local utility agreements"
+      },
+      "groundingChunkIndices": [
+        7,
+        9
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3131,
+        "endIndex": 3341,
+        "text": "**What is confirmed:** Nvidia CEO Jensen Huang is scheduled to appear before the House Permanent Select Committee on Intelligence on Thursday, December 10, 2026, for a closed-door, classified briefing in a SCIF"
+      },
+      "groundingChunkIndices": [
+        10,
+        11
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3343,
+        "endIndex": 3474,
+        "text": "This marks his third congressional appearance in two weeks following inquiries into chip export controls and personal relationships"
+      },
+      "groundingChunkIndices": [
+        10,
+        11
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3478,
+        "endIndex": 3663,
+        "text": "**Important caveats:** Because the hearing is classified and held behind closed doors, official transcripts or public briefings from the session are unlikely to be immediately available"
+      },
+      "groundingChunkIndices": [
+        12,
+        13
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3882,
+        "endIndex": 4190,
+        "text": "**What is confirmed:** In a third amended complaint filed in US District Court (*Concord Music Group v. Anthropic*), music publishers alleged that discovery documents show Anthropic CEO Dario Amodei personally approved downloading millions of pirated books from Library Genesis (LibGen) for AI model training"
+      },
+      "groundingChunkIndices": [
+        14,
+        15
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4194,
+        "endIndex": 4348,
+        "text": "**Important caveats:** These statements are assertions made by plaintiffs seeking to restore direct copyright liability claims against Amodei individually"
+      },
+      "groundingChunkIndices": [
+        14
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4350,
+        "endIndex": 4428,
+        "text": "They represent legal arguments, not judicial findings or established liability"
+      },
+      "groundingChunkIndices": [
+        14
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4704,
+        "endIndex": 4944,
+        "text": "**What is confirmed:** Speaking on Bloomberg's *Power On* podcast, Amazon Senior VP of Devices and Services Panos Panay stated that Amazon is planning a \"whole slew of new devices,\" confirming a push into mobile AI hardware starting in 2027"
+      },
+      "groundingChunkIndices": [
+        16,
+        17
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4946,
+        "endIndex": 5020,
+        "text": "He emphasized bringing agentic Alexa capabilities into mobile form factors"
+      },
+      "groundingChunkIndices": [
+        16
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5024,
+        "endIndex": 5258,
+        "text": "**Important caveats:** Panay did not specify exact device specifications or commit to a traditional smartphone, mentioning instead that Amazon is exploring multiple form factors, including ambient wearables and potential smart glasses"
+      },
+      "groundingChunkIndices": [
+        16
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5451,
+        "endIndex": 5597,
+        "text": "**What is confirmed:** Reps. Sara Jacobs (D-CA), Celeste Maloy (R-UT), and Don Beyer (D-VA) released the discussion draft text for the SAFE AI Act"
+      },
+      "groundingChunkIndices": [
+        18
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5599,
+        "endIndex": 5825,
+        "text": "The bill proposes mandatory federal safety frameworks, pre-deployment testing, and oversight by a Center for AI Standards and Innovation (CAISI) within the Commerce Department for frontier models trained on $\\ge 10^{26}$ FLOPs"
+      },
+      "groundingChunkIndices": [
+        19,
+        20
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5829,
+        "endIndex": 5983,
+        "text": "**Important caveats:** The proposal is currently a discussion draft released for public feedback and has not been enacted into law or voted on by Congress"
+      },
+      "groundingChunkIndices": [
+        18
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6187,
+        "endIndex": 6397,
+        "text": "**What is confirmed:** The Document Foundation reported that monthly downloads of LibreOffice reached nearly 6 million in November 2026 (up 45.6% quarter-on-quarter), while donation transactions exceeded 22,000"
+      },
+      "groundingChunkIndices": [
+        21,
+        22,
+        23
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6399,
+        "endIndex": 6516,
+        "text": "The surge aligns with broader European public sector efforts to increase open-source adoption and digital sovereignty"
+      },
+      "groundingChunkIndices": [
+        21,
+        22
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6520,
+        "endIndex": 6690,
+        "text": "**Important caveats:** Download metrics track total package downloads from project servers and do not directly map to active migration counts away from proprietary suites"
+      },
+      "groundingChunkIndices": [
+        24
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6904,
+        "endIndex": 7134,
+        "text": "**What is confirmed:** Anthropic's Boris Cherny published a first-person commentary essay in *The New York Times* discussing the evolution of Claude Code and comparing modern AI tools to the historical impact of the printing press"
+      },
+      "groundingChunkIndices": [
+        25,
+        26
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 7138,
+        "endIndex": 7256,
+        "text": "**Important caveats:** This is a reflective opinion/essay piece, not a corporate release or breaking news announcement"
+      },
+      "groundingChunkIndices": [
+        25
+      ]
+    }
+  ],
+  "webSearchQueries": [
+    "Dario Amodei LibGen torrenting lawsuit court filing Concord Anthropic",
+    "DeepSeek valuation 250 billion IPO Shanghai Reuters",
+    "Nvidia grand jury subpoena Megaspeed 10 Q FT",
+    "SpaceX Colossus 3 data center Cochise County Bloomberg",
+    "Amazon Panos Panay mobile AI devices 2027 Bloomberg",
+    "Sara Jacobs SAFE AI Act frontier AI bill pdf",
+    "Jensen Huang House Intelligence Committee closed door hearing NYT",
+    "Boris Cherny New York Times Claude Code printing press",
+    "LibreOffice downloads donations surge Europe US tech The Register"
+  ]
+}

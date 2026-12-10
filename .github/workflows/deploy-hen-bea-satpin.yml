@@ -1,0 +1,71 @@
+name: Deploy Hen and Bea SATPIN companions
+on:
+  push:
+    branches: [deploy/hen-bea-satpin-companion]
+    paths: [satpin-site/**, .github/workflows/deploy-hen-bea-satpin.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hen-bea-satpin-companion-netlify
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.repository == 'sapiverpress-studio/SapiverForge' && github.ref == 'refs/heads/deploy/hen-bea-satpin-companion'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      NETLIFY_SITE_ID: 734f8229-d543-487d-82a7-dc088ce85a5c
+      PUBLIC_URL: https://hen-bea-satpin.netlify.app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: satpin-site
+      - name: Reassemble and check exact static website
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat satpin-site/release/part-* > "$RUNNER_TEMP/site.zip"
+          echo "ee3b5c5288aaa983d261d74db4f51405af2d5da3003209bbe8f2c5e10db050f7  $RUNNER_TEMP/site.zip" | sha256sum -c -
+          python - <<'PY'
+          import os,zipfile
+          with zipfile.ZipFile(os.environ['RUNNER_TEMP']+'/site.zip') as z:
+              names=z.namelist()
+              assert z.testzip() is None and len(names)==len(set(names))
+              assert not any(p.startswith('/') or '..' in p.split('/') or p.lower().endswith(('.pdf','.zip')) for p in names)
+              assert sum(p.startswith('art/colour/') for p in names)==64
+              for b in ['first-sounds','sounds-side-by-side','one-more-letter','word-explorers']:
+                  page=z.read(f'books/{b}/index.html')
+                  assert b'Print a colouring sheet' in page and b'Print a practice sheet' in page
+          PY
+      - name: Publish only the SATPIN Netlify project
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$NETLIFY_AUTH_TOKEN"
+          curl --max-time 90 --silent --show-error --fail -o "$RUNNER_TEMP/deploy.json" \
+            -H "Authorization: Bearer $NETLIFY_AUTH_TOKEN" -H "Content-Type: application/zip" \
+            --data-binary "@$RUNNER_TEMP/site.zip" "https://api.netlify.com/api/v1/sites/$NETLIFY_SITE_ID/deploys"
+          deploy=$(jq -er --arg site "$NETLIFY_SITE_ID" 'select(.site_id==$site) | .id | select(test("^[a-f0-9]{24}$"))' "$RUNNER_TEMP/deploy.json")
+          echo "SATPIN deploy: $deploy"
+          for i in {1..24}; do
+            status=$(curl --max-time 12 --silent --show-error --fail -H "Authorization: Bearer $NETLIFY_AUTH_TOKEN" "https://api.netlify.com/api/v1/deploys/$deploy" | jq -er --arg site "$NETLIFY_SITE_ID" 'select(.site_id==$site) | .state')
+            if [[ $status == ready ]]; then break; fi
+            if [[ $status == error ]]; then exit 1; fi
+            sleep 5
+          done
+          [[ $status == ready ]]
+      - name: Check the public book pages and colouring downloads
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --max-time 30 --silent --show-error --fail "$PUBLIC_URL/" | grep -q 'SATPIN readers'
+          for slug in first-sounds sounds-side-by-side one-more-letter word-explorers; do
+            curl --max-time 30 --silent --show-error --fail "$PUBLIC_URL/books/$slug/" | grep -q 'Print a colouring sheet'
+          done
+          curl --max-time 30 --silent --show-error --fail -o "$RUNNER_TEMP/colour.png" "$PUBLIC_URL/art/colour/tap.png"
+          file "$RUNNER_TEMP/colour.png" | grep -q 'PNG image data'
+          echo "Four live companion pages and printable colouring art verified."

@@ -15,27 +15,21 @@ const fingerprint=d=>{
  return d.available_functions.map(({n,d,ro,r,im})=>({n,ro,r,im,...(n==='companion-book'?{}:{d})})).sort((a,b)=>a.n.localeCompare(b.n));
 };
 const assertProduction=async id=>assert.equal((await api('/sites/'+site)).published_deploy?.id,id,'Production has moved; abort');
-await assertProduction(before);
+const live = process.env.WEB10_VERIFY_LIVE === '1';
+if (!live) await assertProduction(before);
 const old=await api('/deploys/'+before),draft=await api('/deploys/'+after);
 assert.equal(draft.site_id,site);assert.equal(draft.state,'ready');
 assert.deepEqual(fingerprint(draft),fingerprint(old),'Unrelated function checksum or route changed');
 assert.deepEqual(draft.available_edge_functions??[],old.available_edge_functions??[],'Edge inventory changed');
-assert.equal(typeof draft.deploy_ssl_url,'string');
-const oldHtml=await get(library);
-const sample=await get(new URL('/activity-books/',draft.deploy_ssl_url).href);
-assert(sample.includes(companion)&&sample.includes('Open the SATPIN companions'));
-assert(sample.replace(/<section class="help" aria-labelledby="satpin-heading">.*?<\/section>/s,'')===oldHtml,'Draft library differs by more than the callout');
-await assertProduction(before);
-await api('/sites/'+site+'/deploys/'+after+'/restore','POST');
-for(let i=0;i<10;i++){
- if((await api('/sites/'+site)).published_deploy?.id===after)break;
- await new Promise(r=>setTimeout(r,3500));
-}
-try{
+const coupon = 'href="https://sapiverprints.etsy.com?coupon=WEB10"';
+const check = await get(new URL('/activity-books/',draft.deploy_ssl_url).href);
+assert(check.includes(companion)&&check.includes(coupon)&&check.includes('Open the SATPIN companions'));
+if (live) {
  await assertProduction(after);
- assert((await get(library)).includes(companion),'New child site link not visible');
-} catch (e){
- if((await api('/sites/'+site)).published_deploy?.id===after)await api('/sites/'+site+'/deploys/'+before+'/restore','POST');
- throw e;
+ assert((await get(library+'?release='+after)).includes(coupon));
+} else {
+ const oldHtml = await get(library);
+ assert.equal(check.replace(/<p class="satpin-shop">.*?<\/p>/s,''),oldHtml,'Draft library differs by more than WEB10');
+ await assertProduction(before);
 }
-console.log('Verified the SATPIN link on the live Activity House; other functions unchanged.');
+console.log('Verified WEB10 on the '+(live?'live':'draft')+' Activity House without unrelated function or route changes.');

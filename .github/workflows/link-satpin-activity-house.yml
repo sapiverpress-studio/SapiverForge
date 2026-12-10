@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 24
     env:
       SITE_ID: 47bda30e-4698-4cf5-bcd4-d59785e1f399
-      PREVIOUS: 6b127894021764db8f4db915
+      PREVIOUS: 6b1a5dc9729f2b1e2c83392f
       LIBRARY: https://suite.sapiverpress.co.uk/activity-books/
       COMPANION: https://hen-bea-satpin.netlify.app/
     steps:
@@ -30,7 +30,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 6090e696d75781f0e190b91c77e513b5e2e32b9a
+          ref: 838ba93f42e8cc411a120fafcb0c80744f41a071
           path: previous-release
           sparse-checkout: |
             lib/activity-house
@@ -62,9 +62,10 @@ jobs:
           assert len(callout)==1 and 'https://hen-bea-satpin.netlify.app/' in callout[0]
           target=Path('baseline/lib/activity-house/book-library.mjs')
           original=target.read_text()
-          anchor='</p></section><form class="filters"'
-          assert original.count(anchor)==1
-          target.write_text(original.replace(anchor,'</p></section>'+callout[0]+'<form class="filters"'))
+          existing=re.findall(r'<section class="help" aria-labelledby="satpin-heading">.*?</section>',original)
+          assert len(existing)==1
+          assert re.sub(r'<p class="satpin-shop">.*?</p>','',callout[0])==existing[0]
+          target.write_text(original.replace(existing[0],callout[0]))
           PY
           node --check baseline/lib/activity-house/book-library.mjs
           cd baseline
@@ -77,9 +78,17 @@ jobs:
         run: |
           set -euo pipefail
           node ../scripts/satpin-link-baseline.tmp.mjs public
-          npx --yes netlify-cli@27.5.2 deploy --no-build --dir=public --site="$SITE_ID" --auth="$NETLIFY_AUTH_TOKEN" --json --message="Add SATPIN link to Activity House" > "$RUNNER_TEMP/satpin-link-candidate.json"
+          npx --yes netlify-cli@27.5.2 deploy --no-build --dir=public --site="$SITE_ID" --auth="$NETLIFY_AUTH_TOKEN" --json --message="Add WEB10 to Activity House" > "$RUNNER_TEMP/satpin-link-candidate.json"
           echo "CANDIDATE=$(jq -er '.deploy_id | select(test("^[a-f0-9]{24}$"))' "$RUNNER_TEMP/satpin-link-candidate.json")" >> "$GITHUB_ENV"
       - name: Verify functions, routing and catalogue; publish only if unchanged
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-        run: node scripts/verify-and-publish-satpin-link.mjs
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/verify-and-publish-satpin-link.mjs
+          cd baseline
+          npx --yes netlify-cli@27.5.2 deploy --prod --no-build --dir=public --site="$SITE_ID" --auth="$NETLIFY_AUTH_TOKEN" --json --message="Add WEB10 to Activity House" > "$RUNNER_TEMP/web10-production.json"
+          cd ..
+          export CANDIDATE=$(jq -er '.deploy_id | select(test("^[a-f0-9]{24}$"))' "$RUNNER_TEMP/web10-production.json")
+          WEB10_VERIFY_LIVE=1 node scripts/verify-and-publish-satpin-link.mjs

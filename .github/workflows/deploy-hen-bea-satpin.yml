@@ -39,6 +39,8 @@ jobs:
                   page=z.read(f'books/{b}/index.html')
                   assert b'Print a colouring sheet' in page and b'Print a practice sheet' in page
           PY
+          python satpin-site/apply-coupon.py "$RUNNER_TEMP/site.zip" "$RUNNER_TEMP/with-coupon.zip"
+          mv "$RUNNER_TEMP/with-coupon.zip" "$RUNNER_TEMP/site.zip"
       - name: Publish only the SATPIN Netlify project
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
@@ -62,9 +64,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl --max-time 30 --silent --show-error --fail "$PUBLIC_URL/" | grep -q 'SATPIN readers'
+          curl --retry 3 --max-time 30 --silent --show-error --fail "$PUBLIC_URL/?release=$GITHUB_SHA" -o "$RUNNER_TEMP/home.html"
+          grep -Fq 'SATPIN readers' "$RUNNER_TEMP/home.html"
+          grep -Fq 'href="https://sapiverprints.etsy.com?coupon=WEB10"' "$RUNNER_TEMP/home.html"
           for slug in first-sounds sounds-side-by-side one-more-letter word-explorers; do
-            curl --max-time 30 --silent --show-error --fail "$PUBLIC_URL/books/$slug/" | grep -q 'Print a colouring sheet'
+            curl --retry 3 --max-time 30 --silent --show-error --fail "$PUBLIC_URL/books/$slug/?release=$GITHUB_SHA" -o "$RUNNER_TEMP/book.html"
+            grep -Fq 'Print a colouring sheet' "$RUNNER_TEMP/book.html"
+            grep -Fq 'href="https://sapiverprints.etsy.com?coupon=WEB10"' "$RUNNER_TEMP/book.html"
           done
           curl --max-time 30 --silent --show-error --fail -o "$RUNNER_TEMP/colour.png" "$PUBLIC_URL/art/colour/tap.png"
           file "$RUNNER_TEMP/colour.png" | grep -q 'PNG image data'

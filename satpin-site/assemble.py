@@ -29,7 +29,7 @@ im.save(tiles/'hands.webp',quality=93,method=6)
 (output/'books.js').write_text('export const books='+json.dumps(books,ensure_ascii=False)+';\nexport const means='+json.dumps(meanings,ensure_ascii=False)+';\n')
 head='<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Read, build and explore the words from Hen & Bea SATPIN Readers."><link rel="stylesheet" href="/style.css">'
 nav='<header><a href="/" class="brand"><span>HEN &amp; BEA</span> <small>SATPIN readers</small></a></header>'
-footer='<footer>Made by Sapiver Press. No accounts, ads or pop-ups. <a href="https://bda.org.uk/about-bsl-and-deaf-culture/">About BSL</a></footer>'
+footer='<footer>Made by Sapiver Press. No accounts, ads or pop-ups. <a href="https://bda.org.uk/about-bsl-and-deaf-culture/">About BSL</a> <span class="shop-promo">For grown-ups: <a href="https://sapiverprints.etsy.com?coupon=WEB10">Shop printable books on Etsy (WEB10)</a></span></footer>'
 cards=''.join(f'<a class="book" style="--accent:{b["accent"]};--wash:{b["wash"]}" href="/books/{b["slug"]}/"><b>Book {b["id"]:02}</b><h2>{escape(b["title"])}</h2><p>{escape(b["strap"])}</p><strong>Open the book activities</strong></a>' for b in books)
 (output/'index.html').write_text('<!doctype html><html lang="en"><head><title>Hen &amp; Bea’s SATPIN Readers</title>'+head+'</head><body>'+nav+'<main><section class="hero"><p class="eyebrow">READ · BUILD · EXPLORE</p><h1>Small steps.<br>Real words.</h1><p>Pick the book from your QR code or start at Book 1. Practise a word at a time, try the handshapes, or print a fresh practice sheet.</p></section><div class="books">'+cards+'</div></main>'+footer+'</body></html>')
 for b in books:

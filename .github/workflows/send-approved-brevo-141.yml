@@ -1,0 +1,90 @@
+name: Send approved 10 December Brevo draft 141 only
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/send-approved-brevo-141.yml]
+permissions:
+  contents: write
+concurrency:
+  group: sapiver-brevo-141-send-once
+  cancel-in-progress: false
+jobs:
+  send:
+    if: github.repository == 'sapiverpress-studio/SapiverForge' && github.actor == 'sapiverpress-studio' && github.actor_id == '240132468' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          sparse-checkout: |
+            .github/workflows
+            news-intelligence/2026-12-10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify recipients and exact approved content, then send only once
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git diff --diff-filter=A --name-only HEAD^ HEAD -- .github/workflows/send-approved-brevo-141.yml)" = ".github/workflows/send-approved-brevo-141.yml"
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import crypto from 'node:crypto';
+          import {setTimeout as wait} from 'node:timers/promises';
+          const dir='news-intelligence/2026-12-10/';
+          const file=dir+'newsletter-metadata.json';
+          const meta=JSON.parse(fs.readFileSync(file,'utf8'));
+          const subject='Sapiver Forge Daily Brief — 2026-12-10', id=141, list=2;
+          const candidate='9a518d4cfdb7a8473eea5de6fc42e1e532de22f3d7c537fd885600660d575e45';
+          const html=fs.readFileSync(dir+'newsletter.html','utf8');
+          const sha=crypto.createHash('sha256').update(html).digest('hex');
+          assert(sha==='ea99335a17e7cf21d62c885c00f5e3e2cc4c9c93e5879e6de114a0a4ad302978','HTML no longer matches approved draft');
+          assert(meta.status==='brevo_draft' && !meta.sent_at && meta.candidate_id===candidate && meta.subject===subject && meta.recipient_list_id===list && meta.brevo_campaign_id===id,'Existing draft receipt changed');
+          const endpoint='https://api.brevo.com/v3/emailCampaigns/'+id;
+          const headers={'api-key':process.env.BREVO_API_KEY,accept:'application/json'};
+          assert(headers['api-key'],'Missing Brevo authority');
+          async function details(){
+            const r=await fetch(endpoint,{headers,redirect:'error',signal:AbortSignal.timeout(18000)});
+            if(!r.ok)throw Error('Brevo campaign read HTTP '+r.status);
+            return r.json();
+          }
+          const before=await details();
+          const norm=s=>String(s??'').replace(/\r\n/g,'\n').trim();
+          assert(before.id===id&&before.subject===subject&&norm(before.htmlContent)===norm(html),'Brevo details no longer match the approved draft');
+          assert(before.sender?.name==='Sapiver Forge'&&String(before.sender.email).endsWith('@sapiverpress.co.uk'),'Sender changed');
+          assert(JSON.stringify(before.recipients?.lists?.map(Number))===JSON.stringify([list]),'Audience changed');
+          assert(!before.recipients.exclusionLists?.length&&!before.recipients.segments?.length&&!before.recipients.segmentIds?.length,'Unexpected targeting change');
+          let observed=before;
+          if(before.status==='draft'){
+            assert(!before.scheduledAt,'Draft is already scheduled');
+            const post=await fetch(endpoint+'/sendNow',{method:'POST',headers,redirect:'error',signal:AbortSignal.timeout(30000)});
+            if(!post.ok)throw Error('Brevo send request HTTP '+post.status);
+            console.log('BREVO_SEND_ACCEPTED 141');
+            observed=await details();
+          }else{
+            assert(['sent','queued','inProcess','in_progress','processing'].includes(before.status),'Campaign no longer an eligible draft');
+          }
+          for(let i=0;observed.status!=='sent'&&i<18;i++){
+            assert(!['suspended','archived','draft'].includes(observed.status)||i===0,'Brevo did not confirm sending. Do not retry.');
+            await wait(5000);observed=await details();
+          }
+          const verified=observed.status==='sent'&&Number.isFinite(Date.parse(observed.sentDate));
+          meta.status=verified?'sent':'brevo_send_submitted';
+          meta.approved=true;
+          meta.sent_at=verified?observed.sentDate:null;
+          fs.writeFileSync(file,JSON.stringify(meta,null,2)+'\n');
+          fs.writeFileSync(dir+'brevo-send-receipt.json',JSON.stringify({date:meta.date,campaign_id:id,candidate_id:candidate,verified,status:verified?'sent':'submitted',sent_at:meta.sent_at},null,2)+'\n');
+          console.log(verified?'BREVO_CAMPAIGN_SENT 141':'BREVO_CAMPAIGN_SUBMITTED_STATUS_PENDING 141');
+          NODE
+      - name: Save verified send receipt without site or social actions
+        run: |
+          set -euo pipefail
+          git config user.name sapiver-daily-runner
+          git config user.email actions@users.noreply.github.com
+          git add news-intelligence/2026-12-10/newsletter-metadata.json news-intelligence/2026-12-10/brevo-send-receipt.json
+          git commit -m "Record approved Brevo send #141 [skip ci]"
+          git push origin HEAD:main

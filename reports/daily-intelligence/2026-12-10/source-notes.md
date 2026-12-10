@@ -1,5 +1,5 @@
-# Source notes
+# Sources for Nscale's West Virginia Gamble Hits a Wall
 
-- NVIDIA quarterly filing: https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm
-- Reuters cross-check: https://www.reuters.com/legal/litigation/takeaways-nvidias-delayed-quarterly-filing-ceo-pay-cut-2026-12-10/
-- Treat the subpoena as a request for evidence, not a finding.
+- [Financial Times: Sources: Nscale is holding talks on urgently raising capital, including the option of selling its flagship West Virginia site, as its $35B IPO is delayed (Financial Times)](https://www.ft.com/content/96aabc48-589f-44c3-8452-8213f2cddba3)
+- Daily Brief date: 2026-12-10
+- Confidence: 0.95

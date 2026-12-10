@@ -1,0 +1,85 @@
+name: Link SATPIN from the Activity House
+on:
+  push:
+    branches: [deploy/link-satpin-activity-house]
+    paths: [.github/workflows/link-satpin-activity-house.yml, lib/activity-house/book-library.mjs]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sapiver-forge-daily-newsletter-release
+  cancel-in-progress: false
+jobs:
+  link:
+    if: github.repository == 'sapiverpress-studio/SapiverForge' && github.ref == 'refs/heads/deploy/link-satpin-activity-house'
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    env:
+      SITE_ID: 47bda30e-4698-4cf5-bcd4-d59785e1f399
+      PREVIOUS: 6b127894021764db8f4db915
+      LIBRARY: https://suite.sapiverpress.co.uk/activity-books/
+      COMPANION: https://hen-bea-satpin.netlify.app/
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 55759a7584aff534f04d67d254ccb19e7099d653
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 6090e696d75781f0e190b91c77e513b5e2e32b9a
+          path: previous-release
+          sparse-checkout: |
+            lib/activity-house
+            lib/companion-book-route.mjs
+            netlify/functions/companion-book.mjs
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Reconcile the exact active release
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsS --max-time 20 "$COMPANION" -o "$RUNNER_TEMP/satpin-home"
+          grep -q 'SATPIN readers' "$RUNNER_TEMP/satpin-home"
+          sed "s/6afc2d79bbca04e34524f8bc/$PREVIOUS/" scripts/verify-companion-live-baseline.mjs > scripts/satpin-link-baseline.tmp.mjs
+          node scripts/satpin-link-baseline.tmp.mjs baseline/public --reconcile
+          mkdir -p baseline/lib/activity-house baseline/netlify/functions
+          cp previous-release/lib/activity-house/*.mjs baseline/lib/activity-house/
+          cp previous-release/lib/companion-book-route.mjs baseline/lib/
+          cp previous-release/netlify/functions/companion-book.mjs baseline/netlify/functions/
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          current=Path('lib/activity-house/book-library.mjs').read_text()
+          callout=re.findall(r'<section class="help" aria-labelledby="satpin-heading">.*?</section>',current)
+          assert len(callout)==1 and 'https://hen-bea-satpin.netlify.app/' in callout[0]
+          target=Path('baseline/lib/activity-house/book-library.mjs')
+          original=target.read_text()
+          anchor='</p></section><form class="filters"'
+          assert original.count(anchor)==1
+          target.write_text(original.replace(anchor,'</p></section>'+callout[0]+'<form class="filters"'))
+          PY
+          node --check baseline/lib/activity-house/book-library.mjs
+          cd baseline
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Stage a draft without touching the live site
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        working-directory: baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          node ../scripts/satpin-link-baseline.tmp.mjs public
+          npx --yes netlify-cli@27.5.2 deploy --no-build --dir=public --site="$SITE_ID" --auth="$NETLIFY_AUTH_TOKEN" --json --message="Add SATPIN link to Activity House" > "$RUNNER_TEMP/satpin-link-candidate.json"
+          echo "CANDIDATE=$(jq -er '.deploy_id | select(test("^[a-f0-9]{24}$"))' "$RUNNER_TEMP/satpin-link-candidate.json")" >> "$GITHUB_ENV"
+      - name: Verify functions, routing and catalogue; publish only if unchanged
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: node scripts/verify-and-publish-satpin-link.mjs

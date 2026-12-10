@@ -1,0 +1,60 @@
+name: Prepare and verify the 10 December Brevo draft
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/complete-brevo-draft-20261210.yml]
+permissions:
+  contents: write
+concurrency:
+  group: reviewed-daily-brief-2026-12-10
+  cancel-in-progress: false
+jobs:
+  draft:
+    if: github.repository == 'sapiverpress-studio/SapiverForge' && github.actor == 'sapiverpress-studio' && github.actor_id == '240132468' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      NEWS_INTELLIGENCE_DATE: '2026-12-10'
+      EDITION_DATE: '2026-12-10'
+      BREVO_SEND_MODE: draft
+      NEWSLETTER_APPROVED: 'false'
+      BREVO_CORRECTION_MODE: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          sparse-checkout: |
+            .github/workflows
+            src
+            scripts
+            test
+            news-intelligence/2026-12-10
+            bridge/news-intelligence/latest
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check approved ZIP identity and ensure no existing send
+        run: |
+          set -euo pipefail
+          test "$(git diff --diff-filter=A --name-only HEAD^ HEAD -- .github/workflows/complete-brevo-draft-20261210.yml)" = ".github/workflows/complete-brevo-draft-20261210.yml"
+          d="news-intelligence/$EDITION_DATE"
+          jq -e '.scope=="website_only" and .newsletter_sent==false and .status=="deployed"' "$d/netlify-release.json" >/dev/null
+          jq -e '.kind=="publication_candidate" and .sha256=="7b273c1e966809516afa7993ffdd2e41936909bf998854a10f1c6d5713c2776a" and .status=="awaiting_brevo_draft_verification"' "$d/zip-upload-status.json" >/dev/null
+          jq -e '.candidate_id=="9a518d4cfdb7a8473eea5de6fc42e1e532de22f3d7c537fd885600660d575e45" and .sent_at==null and .approved==false and .brevo_campaign_id==null' "$d/newsletter-metadata.json" >/dev/null
+          node test/brevo-empty-list-contract.mjs
+      - name: Prepare and verify the unsent Brevo campaign
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          BREVO_LIST_ID: ${{ secrets.BREVO_LIST_ID }}
+        run: |
+          set -euo pipefail
+          node src/send-daily-newsletter-brevo.mjs
+          node scripts/verify-reviewed-daily-brief-brevo.mjs
+      - name: Save the uploader’s verification receipts only
+        run: |
+          set -euo pipefail
+          git config user.name sapiver-daily-runner
+          git config user.email actions@users.noreply.github.com
+          git add "news-intelligence/$EDITION_DATE/newsletter-metadata.json" "news-intelligence/$EDITION_DATE/runner-review.json" "news-intelligence/$EDITION_DATE/zip-upload-status.json" bridge/news-intelligence/latest
+          git commit -m "Verify exact unsent 10 December Brevo draft [skip ci]"
+          git push origin HEAD:main

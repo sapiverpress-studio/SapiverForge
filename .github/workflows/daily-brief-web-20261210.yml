@@ -1,0 +1,147 @@
+name: Generate and deploy the 10 December Daily Brief website
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/daily-brief-web-20261210.yml]
+permissions:
+  contents: write
+concurrency:
+  group: sapiver-forge-daily-newsletter-release
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.repository == 'sapiverpress-studio/SapiverForge' && github.actor == 'sapiverpress-studio' && github.actor_id == '240132468' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NEWS_INTELLIGENCE_DATE: '2026-12-10'
+      SAPIVER_EDITORIAL_CHARACTER_FILE: editorial/isla-character.md
+      BLOG_BASE_URL: https://suite.sapiverpress.co.uk
+      SITE_ID: 47bda30e-4698-4cf5-bcd4-d59785e1f399
+      PREVIOUS: 6b1a8574394a6b6b3c8277da
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          sparse-checkout: |
+            .github/workflows
+            src
+            scripts
+            test
+            lib
+            config
+            editorial
+            news-intelligence
+            bridge/news-intelligence
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Generate verified Daily Brief without newsletter or social calls
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          set -euo pipefail
+          test "$(git diff --diff-filter=A --name-only HEAD^ HEAD)" = ".github/workflows/daily-brief-web-20261210.yml"
+          test "$(TZ=Europe/London date +%F)" = "$NEWS_INTELLIGENCE_DATE"
+          test ! -f "news-intelligence/$NEWS_INTELLIGENCE_DATE/manifest.json"
+          node test/news-intelligence-sources-contract.mjs
+          node src/generate-news-intelligence.mjs
+          node scripts/normalize-daily-short.mjs
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const date=process.env.NEWS_INTELLIGENCE_DATE;
+          const m=JSON.parse(fs.readFileSync('news-intelligence/'+date+'/manifest.json','utf8'));
+          assert(m.date===date && m.schema_version===1 && m.type==='sapiver_forge_news_intelligence');
+          assert(m.source_set.length===5 && m.healthy_source_count>=3);
+          if(!m.newsletter_ready_for_human_approval)console.error('Daily Brief readiness blockers:',JSON.stringify(m.release_blockers));
+          assert(m.newsletter_ready_for_human_approval===true && m.overall_confidence>=0.78 && m.approved_for_automatic_distribution===false);
+          assert(m.stories.length>=1 && m.stories.every(s=>s.headline && s.confirmed_fact && /^https:\/\//.test(s.url)));
+          assert.match(m.candidate_id,/^[a-f0-9]{64}$/);
+          fs.appendFileSync(process.env.GITHUB_ENV,'NEWS_INTELLIGENCE_CANDIDATE_ID='+m.candidate_id+'\n');
+          NODE
+      - name: Render the approved website edition and save the source
+        run: |
+          set -euo pipefail
+          node src/publish-news-intelligence-site.mjs
+          git config user.name sapiver-forge-intelligence-bot
+          git config user.email actions@users.noreply.github.com
+          git add "news-intelligence/$NEWS_INTELLIGENCE_DATE"
+          git add --sparse "public/daily-brief/intelligence/$NEWS_INTELLIGENCE_DATE/index.html"
+          git commit -m "Prepare Daily Brief $NEWS_INTELLIGENCE_DATE website edition [skip ci]"
+          git push origin HEAD:main
+      - uses: actions/checkout@v4
+        with:
+          ref: 55759a7584aff534f04d67d254ccb19e7099d653
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: a50156d983012254d4eaf2b6bca5c0375e82a434
+          path: previous-release
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lib/activity-house/
+            /lib/companion-book-route.mjs
+            /netlify/functions/companion-book.mjs
+          persist-credentials: false
+      - name: Reconcile all production files and update only Daily Brief routes
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          grep -Fq 'coupon=WEB10' previous-release/lib/activity-house/book-library.mjs
+          sed "s/6afc2d79bbca04e34524f8bc/$PREVIOUS/" scripts/verify-companion-live-baseline.mjs > scripts/daily-web-baseline.tmp.mjs
+          node scripts/daily-web-baseline.tmp.mjs baseline/public --reconcile
+          cp previous-release/lib/activity-house/*.mjs baseline/lib/activity-house/
+          cp previous-release/lib/companion-book-route.mjs baseline/lib/
+          cp previous-release/netlify/functions/companion-book.mjs baseline/netlify/functions/
+          python - <<'PY'
+          from pathlib import Path
+          from html import escape
+          import json, shutil, re, os
+          date=os.environ['NEWS_INTELLIGENCE_DATE']
+          web=Path('baseline/public/daily-brief')
+          archive=web/'intelligence'
+          source=Path('public/daily-brief/intelligence')/date/'index.html'
+          release=json.loads((Path('news-intelligence')/date/'site-release.json').read_text())
+          url=f'/daily-brief/intelligence/{date}/'
+          assert release['url']==url
+          title=escape(release['title'])
+          take=escape(release['practical_takeaway'])
+          editions=json.loads((archive/'editions.json').read_text())
+          assert editions and editions[0]['date']<date and all(x['date']!=date for x in editions)
+          assert not (archive/date).exists()
+          (archive/date).mkdir()
+          shutil.copyfile(source,archive/date/'index.html')
+          (archive/'editions.json').write_text(json.dumps([release,*editions],ensure_ascii=False,indent=2)+'\n')
+          index=(archive/'index.html').read_text()
+          anchor='<section class="posts"><article><p class="eyebrow">Latest verified edition</p>'
+          assert index.count(anchor)==1
+          card=f'<article><p class="eyebrow">Latest verified edition</p><h2><a href="{url}">{title}</a></h2><p>{take}</p></article>'
+          index=index.replace(anchor,'<section class="posts">'+card+'<article><p class="eyebrow">'+escape(editions[0]['date'])+'</p>',1)
+          (archive/'index.html').write_text(index)
+          hub=(web/'index.html').read_text()
+          pattern=r'(<section class="posts latest-guidance" id="latest-guidance">).*?</section>'
+          section=f'<p class="eyebrow">Latest verified intelligence</p><h2><a href="{url}">{title}</a></h2><p>{take}</p><div class="report-actions"><a class="button" href="{url}">Read the latest Daily Brief</a><a class="button button-secondary" href="/daily-brief/intelligence/">Browse the intelligence archive</a></div></section>'
+          changed,n=re.subn(pattern,lambda m:m[1]+section,hub,count=1,flags=re.S)
+          assert n==1
+          (web/'index.html').write_text(changed)
+          PY
+          cd baseline
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify a draft, then publish the identical site-only change
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          cd baseline
+          deploy() {
+            npx --yes netlify-cli@27.5.2 deploy "$@" --no-build --dir=public --site="$SITE_ID" --auth="$NETLIFY_AUTH_TOKEN" --json --message="Daily Brief $NEWS_INTELLIGENCE_DATE website only"
+          }
+          deploy > "$RUNNER_TEMP/daily-web-draft.json"
+          export CANDIDATE=$(jq -er '.deploy_id | select(test("^[a-f0-9]{24}$"))' "$RUNNER_TEMP/daily-web-draft.json")
+          node ../scripts/verify-daily-brief-web-20261210.mjs
+          deploy --prod > "$RUNNER_TEMP/daily-web-production.json"
+          export CANDIDATE=$(jq -er '.deploy_id | select(test("^[a-f0-9]{24}$"))' "$RUNNER_TEMP/daily-web-production.json")
+          DAILY_WEB_VERIFY_LIVE=1 node ../scripts/verify-daily-brief-web-20261210.mjs

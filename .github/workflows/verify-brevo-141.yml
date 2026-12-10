@@ -1,0 +1,52 @@
+name: Verify Brevo delivery status for campaign 141
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/verify-brevo-141.yml]
+permissions:
+  contents: write
+jobs:
+  verify:
+    if: github.repository == 'sapiverpress-studio/SapiverForge' && github.actor_id == '240132468' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: news-intelligence/2026-12-10
+      - name: Check Brevo without sending or modifying the campaign
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import {setTimeout as wait} from 'node:timers/promises';
+          const dir='news-intelligence/2026-12-10/';
+          const rf=dir+'brevo-send-receipt.json',mf=dir+'newsletter-metadata.json';
+          const receipt=JSON.parse(fs.readFileSync(rf,'utf8')),meta=JSON.parse(fs.readFileSync(mf,'utf8'));
+          assert(receipt.campaign_id===141&&meta.brevo_campaign_id===141&&meta.approved===true);
+          let observed;
+          for(let n=0;n<21;n++){
+            const r=await fetch('https://api.brevo.com/v3/emailCampaigns/141',{headers:{'api-key':process.env.BREVO_API_KEY,accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(15000)});
+            assert(r.ok,'Brevo campaign read HTTP '+r.status);
+            const v=await r.json();
+            assert(v.id===141&&v.subject===meta.subject);
+            observed=v;
+            if(v.status==='sent'||['suspended','archived','draft'].includes(v.status))break;
+            if(n<20)await wait(12000);
+          }
+          receipt.provider_status=String(observed.status);
+          if(observed.status==='sent'&&Number.isFinite(Date.parse(observed.sentDate))){
+            Object.assign(receipt,{verified:true,status:'sent',sent_at:observed.sentDate});
+            Object.assign(meta,{status:'sent',sent_at:observed.sentDate});
+            fs.writeFileSync(mf,JSON.stringify(meta,null,2)+'\n');
+          }
+          fs.writeFileSync(rf,JSON.stringify(receipt,null,2)+'\n');
+          console.log('Brevo campaign 141 final observed status: '+receipt.provider_status);
+          NODE
+          git config user.name sapiver-daily-runner
+          git config user.email actions@users.noreply.github.com
+          git add news-intelligence/2026-12-10/brevo-send-receipt.json news-intelligence/2026-12-10/newsletter-metadata.json
+          git diff --cached --quiet || (git commit -m "Verify Brevo delivery status for #141 [skip ci]" && git push origin HEAD:main)

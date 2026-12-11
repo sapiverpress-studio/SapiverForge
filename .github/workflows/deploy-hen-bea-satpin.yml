@@ -43,6 +43,8 @@ jobs:
           mv "$RUNNER_TEMP/with-coupon.zip" "$RUNNER_TEMP/site.zip"
           python satpin-site/tap-audio/build.py "$RUNNER_TEMP/site.zip" "$RUNNER_TEMP/with-audio.zip"
           mv "$RUNNER_TEMP/with-audio.zip" "$RUNNER_TEMP/site.zip"
+          python satpin-site/andika/apply-andika.py "$RUNNER_TEMP/site.zip" "$RUNNER_TEMP/with-fonts.zip"
+          mv "$RUNNER_TEMP/with-fonts.zip" "$RUNNER_TEMP/site.zip"
           unzip -p "$RUNNER_TEMP/site.zip" audio-bank.js | sha256sum | cut -d' ' -f1 > "$RUNNER_TEMP/audio-bank.sha"
       - name: Publish only the SATPIN Netlify project
         env:
@@ -81,6 +83,11 @@ jobs:
           file "$RUNNER_TEMP/colour.png" | grep -q 'PNG image data'
           curl --retry 2 --max-time 30 -fsS "$PUBLIC_URL/grown-ups/?release=$GITHUB_SHA" -o "$RUNNER_TEMP/grown-ups.html"
           grep -Fq 'show-signup' "$RUNNER_TEMP/grown-ups.html"
+          grep -Fq '/fonts/andika-7/Andika.css' "$RUNNER_TEMP/grown-ups.html"
+          grep -Fq '/fonts/andika-7/Andika.css' "$RUNNER_TEMP/home.html"
+          grep -Fq '/fonts/andika-7/Andika.css' "$RUNNER_TEMP/book.html"
+          curl --retry 2 --max-time 20 -fsS "$PUBLIC_URL/fonts/andika-7/Andika-Regular.woff2" -o "$RUNNER_TEMP/andika.woff2"
+          echo "bd46cba17fb1ee30023f88376810cee1787c918d34933e0d761485375e2c1bcb  $RUNNER_TEMP/andika.woff2" | sha256sum -c -
           curl --retry 2 --max-time 30 -fsS "$PUBLIC_URL/audio-bank.js?release=$GITHUB_SHA" -o "$RUNNER_TEMP/public-audio-bank.js"
           test "$(sha256sum "$RUNNER_TEMP/public-audio-bank.js" | cut -d' ' -f1)" = "$(cat "$RUNNER_TEMP/audio-bank.sha")"
           echo "Four live companions, 70 exact audio clips, colouring downloads and grown-up signup verified."

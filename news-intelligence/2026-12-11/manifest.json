@@ -53,59 +53,25 @@
   "healthy_source_count": 3,
   "human_approval_required": true,
   "approved_for_automatic_distribution": false,
-  "newsletter_ready_for_human_approval": false,
-  "quality_status": "blocked",
+  "newsletter_ready_for_human_approval": true,
+  "quality_status": "ready_with_warnings",
   "quality_warnings": [
     "Reuters, Sifted unavailable during discovery; edition proceeded with 3/5 source families."
   ],
-  "release_blockers": [
-    "1 selected story has only a homepage, profile or invalid publication link."
-  ],
-  "newsletter_subject": "Sapiver Forge Daily Brief — 2026-12-11",
+  "release_blockers": [],
+  "newsletter_subject": "Sapiver Forge Daily Brief: Google’s transcription launch and the Texas grid audit",
   "overall_confidence": 0.8875,
   "stories": [
     {
-      "category": "research",
-      "headline": "Encryption under threat in US House NDAA",
-      "confirmed_fact": "The US House has included the STOP CSAM Act in its version of the FY2027 National Defense Authorization Act, which would remove Section 230 protections and create a private right of action for providers. Security experts warn this liability structure creates strong incentives for cloud and messaging services to implement automated client-side scanning of private data.",
-      "why_it_matters": "If enacted, this would fundamentally alter the privacy landscape for cloud storage and encrypted messaging, effectively forcing providers to choose between legal liability and the integrity of end-to-end encryption.",
-      "interpretation": "While the bill is currently stalled due to a failed procedural vote, its inclusion in the NDAA signals a significant legislative push to bypass traditional privacy protections by leveraging national security vehicles.",
-      "confidence": 0.95,
-      "source": "Matthew Green/@matthew_d_green",
-      "discovered_via": "Techmeme",
-      "source_title": "The US House adds the STOP CSAM Act to the must-pass National Defense Authorization Act, potentially forcing cloud services to scan encrypted files and images (Matthew Green/@matthew_d_green)",
-      "url": "https://x.com/matthew_d_green",
-      "discovery_url": "https://www.techmeme.com/261211/p1",
-      "link_quality": "original",
-      "published_at": "2026-12-11T05:40:02.000Z",
-      "discovery_score": 8.062
-    },
-    {
-      "category": "technology",
-      "headline": "Texas grid audit halts 300 MW data centre",
-      "confirmed_fact": "Rowan Digital Infrastructure has paused construction on its 300 MW 'Project Stampede' facility in Texas, citing grid connection delays resulting from a state-ordered power audit by ERCOT.",
-      "why_it_matters": "This pause highlights the growing tension between the massive power demands of AI infrastructure and the capacity of regional grids, suggesting that even well-funded projects are not immune to utility-scale bottlenecks.",
-      "interpretation": "The move suggests that the 'AI gold rush' is hitting a very real, very physical wall in regions where power demand is outstripping infrastructure readiness.",
-      "confidence": 0.9,
-      "source": "Naureen S Malik/Bloomberg",
-      "discovered_via": "Techmeme",
-      "source_title": "Rowan says it is pausing work on its Texas data center, part of a $4.2B buildout leased to a major US tech firm, while a state-ordered audit delays grid hookup (Naureen S Malik/Bloomberg)",
-      "url": "https://www.bloomberg.com/news/articles/2026-12-10/rowan-pauses-300-mw-texas-data-center-project-amid-grid-audit-mxhvww0a",
-      "discovery_url": "https://www.techmeme.com/261210/p55",
-      "link_quality": "original",
-      "published_at": "2026-12-11T02:45:01.000Z",
-      "discovery_score": 7.78
-    },
-    {
       "category": "ai",
-      "headline": "Google expands Gemini audio capabilities",
-      "confirmed_fact": "Google has launched Gemini Transcribe 1 for long-form, pre-recorded audio and Gemini Transcribe Live 1 for low-latency streaming, both supporting dozens of languages.",
-      "why_it_matters": "These models aim to integrate high-speed transcription directly into Google's ecosystem, potentially reducing the need for third-party tools in professional and creative workflows.",
-      "interpretation": "Google is clearly betting that making transcription a native, high-performance feature across its apps will keep users within its ecosystem rather than relying on specialised alternatives.",
+      "headline": "Google launches separate models for live and recorded transcription",
+      "confirmed_fact": "Google announced Gemini Transcribe Live 1 for streaming speech and Gemini Transcribe 1 for recordings on 10 December. Google says the batch model can handle recordings up to eight hours with word-level timestamps; its support for identifying up to eight speakers applies to recordings under 15 minutes.",
+      "why_it_matters": "Live captions need words to appear quickly, while podcast editors can wait for a transcript they can search and match to the recording.",
+      "interpretation": "Choose the tool for the job first. How well it handles your speakers, accents and background noise matters more than a headline benchmark.",
       "confidence": 0.85,
-      "source": "blog.google",
+      "source": "Google’s launch announcement",
       "discovered_via": "Hacker News",
-      "source_title": "Gemini Transcribe 1",
+      "source_title": "Accurate, robust transcription for real-world audio",
       "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-transcribe-1/",
       "discovery_url": "https://news.ycombinator.com/item?id=50841026",
       "link_quality": "original",
@@ -113,47 +79,71 @@
       "discovery_score": 7.896
     },
     {
-      "category": "business",
-      "headline": "Google veteran resigns over AI pace and ethics",
-      "confirmed_fact": "Jeff Klingner, a 14-year Google veteran, resigned citing the company's departure from its 2018 pledge against developing AI for autonomous weapons and alarm over the 'reckless pace' of development.",
-      "why_it_matters": "The departure of a long-tenured engineer highlights internal friction regarding the shift in Google's AI safety and defense priorities.",
-      "interpretation": "It is a reminder that even as companies chase market dominance, they are struggling to maintain internal consensus on the ethical boundaries of their own technology.",
-      "confidence": 0.85,
-      "source": "Rebecca Bellan/TechCrunch",
+      "category": "technology",
+      "headline": "Texas grid operator reports 18 disqualified large-load projects in audit",
+      "confirmed_fact": "Texas grid operator ERCOT said its initial large-load audit found 344 projects qualified and 18 disqualified, representing about 11.2 gigawatts of proposed demand among the disqualified projects. The report gives totals and says ERCOT will notify affected parties. It does not identify individual projects.",
+      "why_it_matters": "Passing an eligibility audit and receiving a grid connection are different steps. The published totals do not say which sites will actually be built or when they might get power.",
+      "interpretation": "For developers and customers, the dates that matter are the next interconnection studies and any confirmed capacity or construction milestones.",
+      "confidence": 0.9,
+      "source": "ERCOT’s filing to the Texas utility regulator",
       "discovered_via": "Techmeme",
-      "source_title": "Jeff Klingner, a Google engineer for 14 years, resigned from his role because he was \"alarmed about the reckless pace of AI development\" at the company (Rebecca Bellan/TechCrunch)",
-      "url": "https://techcrunch.com/2026/12/10/google-engineer-resigns-over-reckless-pace-of-ai-development/",
+      "source_title": "Batch Zero eligibility verification and audit report",
+      "url": "https://www.ercot.com/files/docs/2026/12/10/Cover-Letter-for-PUC-Filing-of-Batch-Zero-Eligibility-Verification-and-Audit-Report.pdf#page=3",
+      "discovery_url": "https://www.techmeme.com/261210/p55",
+      "link_quality": "original",
+      "published_at": "2026-12-11T02:45:01.000Z",
+      "discovery_score": 7.78
+    },
+    {
+      "category": "research",
+      "headline": "US House rejects rule for debating defence and surveillance bills",
+      "confirmed_fact": "On 10 December, the US House voted 197 in favour and 224 against a rule that would have brought a defence authorisation bill and a separate surveillance reauthorisation bill to the floor. The vote was on how to consider the bills, not on final passage of either bill.",
+      "why_it_matters": "The rule’s defeat stopped those bills advancing under that procedure. The vote itself neither enacted nor changed surveillance rules.",
+      "interpretation": "The next useful evidence is a new floor rule or revised bill text. The failed vote does not establish which provisions will survive.",
+      "confidence": 0.95,
+      "source": "US House Clerk, roll call 351",
+      "discovered_via": "Techmeme",
+      "source_title": "H. Res. 1691 recorded vote, 10 December 2026",
+      "url": "https://clerk.house.gov/Votes/2026351",
+      "discovery_url": "https://www.techmeme.com/261211/p1",
+      "link_quality": "original",
+      "published_at": "2026-12-11T05:40:02.000Z",
+      "discovery_score": 8.062
+    },
+    {
+      "category": "business",
+      "headline": "Former Google Translate engineer explains his resignation",
+      "confirmed_fact": "In a public letter, Jeff Klingner said he resigned after 14 years at Google, mainly on Google Translate. He cited concerns about the pace of advanced AI development and changes to Google’s approach to military uses of AI. The letter gives his reasons for leaving.",
+      "why_it_matters": "The letter makes one engineer’s concerns public. It does not establish how widely those views are held inside Google.",
+      "interpretation": "To understand how a company applies its safety commitments, look beyond an individual resignation or a policy statement. Ask who can pause a project and how that decision is recorded.",
+      "confidence": 0.85,
+      "source": "Jeff Klingner’s resignation letter",
+      "discovered_via": "Techmeme",
+      "source_title": "Why I Left Google",
+      "url": "https://whyileftgoogle.ai/",
       "discovery_url": "https://www.techmeme.com/261210/p54",
       "link_quality": "original",
       "published_at": "2026-12-11T01:45:01.000Z",
       "discovery_score": 7.658
     }
   ],
-  "practical_takeaway": "For businesses relying on cloud storage or AI-driven transcription, keep a close eye on the legislative status of the STOP CSAM Act, as it could necessitate a rapid review of your data privacy and security architecture. Additionally, if you are planning large-scale infrastructure deployments, expect grid-related delays to be a standard part of your project timeline for the foreseeable future.",
-  "watch_next": "Monitor the progress of the FY2027 NDAA in the House to see if the STOP CSAM provisions survive, and watch for further updates from ERCOT regarding the status of the remaining AI-related projects currently under audit.",
-  "daily_email_extras": {
-    "learn": {
-      "label": "Sapiver Learn · Day 034",
-      "title": "Fallbacks and Graceful Degradation",
-      "summary": "Learn how to design AI fallbacks and graceful degradation so workflows remain useful and safe when models, tools, data or external services fail.",
-      "url": "https://suite.sapiverpress.co.uk/learn/lessons/day-034/"
-    },
-    "parents": {
-      "label": "AI Inquisitive Parents · Day 101",
-      "title": "My Family Colouring Page Maker",
-      "summary": "Turn a private family photo into adjustable black-and-white line art, add a title and border, then print or download the personalised colouring page.",
-      "url": "https://suite.sapiverpress.co.uk/parents/projects/day-101/",
-      "image": "https://suite.sapiverpress.co.uk/parents/projects/day-101/poster.png"
-    }
-  },
+  "practical_takeaway": "If you are testing AI transcription, compare it with your current tool on recordings you have permission to use. Check names and numbers as well as overall accuracy. For a data centre proposal, ask whether the connection is eligible for study or has actually been approved.",
+  "watch_next": "Watch for ERCOT’s 17 December open meeting and any new House rule for the defence and surveillance bills. For transcription, look for independent tests on the kinds of audio you actually handle.",
   "social": {
     "date": "2026-12-11",
-    "lead_headline": "Encryption under threat in US House NDAA",
-    "facebook_post": "Encryption under threat in US House NDAA\n\nIf enacted, this would fundamentally alter the privacy landscape for cloud storage and encrypted messaging, effectively forcing providers to choose between legal liability and the integrity of end-to-end encryption.\n\nToday's Sapiver Forge Daily Brief covers 4 developments across AI, technology and business.\n\nhttps://suite.sapiverpress.co.uk/daily-brief/",
-    "pinterest_title": "Encryption under threat in US House NDAA",
-    "pinterest_description": "If enacted, this would fundamentally alter the privacy landscape for cloud storage and encrypted messaging, effectively forcing providers to choose between legal liability and the integrity of end-to-end encryption.\n\nRead today's Sapiver Forge Daily Brief: https://suite.sapiverpress.co.uk/daily-brief/",
-    "tiktok_caption": "Encryption under threat in US House NDAA. Today's Sapiver Forge Daily Brief separates what is confirmed from what it might mean. #SapiverForge #AI #Technology #Business",
-    "spoken_script": "Encryption under threat in US House NDAA. The US House has included the STOP CSAM Act in its version of the FY2027 National Defense Authorization Act, which would remove Section 230 protections and create a private right of action for providers. Read the Sapiver Forge Daily Brief."
+    "lead_headline": "Google launches separate models for live and recorded transcription",
+    "facebook_post": "Google launches separate models for live and recorded transcription\n\nGoogle announced Gemini Transcribe Live 1 for streaming speech and Gemini Transcribe 1 for recordings on 10 December. Google says the batch model can handle recordings up to eight hours with word-level timestamps; its support for identifying up to eight speakers applies to recordings under 15 minutes.\n\nhttps://suite.sapiverpress.co.uk/daily-brief/intelligence/2026-12-11/",
+    "pinterest_title": "Google launches separate models for live and recorded transcription",
+    "pinterest_description": "Google announced Gemini Transcribe Live 1 for streaming speech and Gemini Transcribe 1 for recordings on 10 December. Google says the batch model can handle recordings up to eight hours with word-level timestamps; its support for identifying up to eight speakers applies to recordings under 15 minutes. Read the Daily Brief: https://suite.sapiverpress.co.uk/daily-brief/intelligence/2026-12-11/",
+    "tiktok_caption": "Google launches separate models for live and recorded transcription #SapiverForge #Technology",
+    "spoken_script": "Google has released two transcription models, one for speech as it happens and another for recordings. Its longest recording limit and its highest speaker count apply in different circumstances. If you are trying one, test it on the sort of audio you actually use."
   },
-  "candidate_id": "aaf3d4fe90f5daf82f62695089573026d0c119947da13bbe54920758b83a0a95"
+  "editorial_review": {
+    "kind": "primary_source_rewrite",
+    "removed_generator_blockers": [
+      "1 selected story has only a homepage, profile or invalid publication link."
+    ],
+    "publication_scope": "website_and_daily_email_only"
+  },
+  "candidate_id": "0aed9e487123a58db4e076e5670ffadcf72d3de206b780370e8485058a49548c"
 }

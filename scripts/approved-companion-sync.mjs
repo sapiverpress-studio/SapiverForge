@@ -1,3 +1,4 @@
+import {andika} from '../lib/companion-book-route.mjs';
 import robotProof from '../lib/activity-house/robot-bundle-repair-proof.json' with {type:'json'};
 // One-way sync of exact owner-approved and Etsy-published source revisions.
 // The existing public read route serves site-wide storage; never deploy a site per book.
@@ -22,7 +23,10 @@ function bundleMembers(state){
  if(new Set(members.map(m=>m.sha256)).size!==3||new Set(members.map(m=>m.manifestHash)).size!==3||new Set(members.map(m=>m.storageRevision)).size!==1)return null;
  return members;
 }
-const exact=(a,b)=>a&&b&&['bookId','manifestHash','interiorHash','interactiveHash','url','scriptHash'].every(k=>a[k]===b[k])&&Object.keys(a.pages||{}).length===PAGES.length&&PAGES.every(k=>a.pages[k]===b.pages[k]);
+const FONT_NAMES=Object.keys(andika);
+const fontNames=r=>r.andika===undefined?[]:r.andika&&Object.keys(r.andika).length===FONT_NAMES.length&&FONT_NAMES.every(n=>r.andika[n]===andika[n].sha256)?FONT_NAMES:null;
+const sameFonts=(a,b)=>{const aa=fontNames(a),bb=fontNames(b);return !!aa&&!!bb&&aa.length===bb.length;};
+const exact=(a,b)=>a&&b&&['bookId','manifestHash','interiorHash','interactiveHash','url','scriptHash'].every(k=>a[k]===b[k])&&sameFonts(a,b)&&Object.keys(a.pages||{}).length===PAGES.length&&PAGES.every(k=>a.pages[k]===b.pages[k]);
 export function authorisedRevision({revision,request,claim,state,product,revisionRecord}){
  if(!REV.test(revision)||request?.revision!==revision||!HASH.test(request.approvalHash||'')||!HASH.test(request.sourceHash||'')||claim?.publicCompanionApproved!==true||claim.approvalHash!==request.approvalHash||!Number.isFinite(claim.at))return false;
  return state?.phase==='published'&&state.type==='digital'&&state.metadata?.kind===state.sourceKind&&(state.sourceKind==='activity-book'||state.sourceKind===BUNDLE&&product?.currentRevision===revision&&!product.pendingRevision&&bundleMembers(state))&&state.approvalHash===request.approvalHash&&state.plan?.sourceHash===request.sourceHash&&SHA(JSON.stringify(state.plan))===request.approvalHash&&state.sourceHash===request.sourceHash&&state.archiveKey==='uploads/'+revision+'/original.zip'&&Number.isSafeInteger(state.listingId)&&state.listingId>0&&Number.isFinite(state.publishedAt)&&product?.etsyListingId===state.listingId&&revisionRecord?.id===revision&&revisionRecord.phase==='published'&&revisionRecord.listingId===state.listingId;
@@ -39,15 +43,15 @@ export function stageArchive(raw,expected,member){
   const source=join(temp,'source.zip'),out=join(temp,'out');writeFileSync(source,raw,{mode:0o600});
   execFileSync('python3',[fileURLToPath(new URL('./package-approved-companion.py',import.meta.url)),source,expected,out,...(member?['--printable-proof']:[])],{stdio:'pipe',timeout:60000});
   const receipt=JSON.parse(readFileSync(join(out,'receipt.json'),'utf8'));
-  const assets=Object.fromEntries(['index.html',...PAGES].map(n=>[n,readFileSync(join(out,n))]));
+  const assets=Object.fromEntries(['index.html',...PAGES,...(fontNames(receipt)??[])].map(n=>[n,readFileSync(join(out,n))]));
   return {receipt,assets,manifest:readFileSync(join(out,'house-manifest.json')),...(member?{printable:JSON.parse(readFileSync(join(out,'printable-proof.json'),'utf8'))}:{})};
  }finally{rmSync(temp,{recursive:true,force:true});}
 }
 export async function publishExact({dest,receipt,assets,approvedAt}){
- const id=receipt.bookId;
- if(!HASH.test(receipt.manifestHash||'')||!HASH.test(receipt.interiorHash||'')||id!=='hb-'+SHA('sapiver-book-v1\n'+receipt.manifestHash+'\n'+receipt.interiorHash).slice(0,32)||receipt.url!==ORIGIN+'/activity-books/'+id+'/'||!HASH.test(receipt.sourceArchiveHash||'')||!Number.isFinite(approvedAt)||Object.keys(assets).length!==39||Object.keys(receipt.pages||{}).length!==38||!(/^[A-Za-z0-9+/]{43}=$/.test(receipt.scriptHash||'')))throw Error('Invalid publication identity');
- const names=['index.html',...PAGES];
- for(const n of names){const b=assets[n],hash=n==='index.html'?receipt.interactiveHash:receipt.pages[n];if(!Buffer.isBuffer(b)||!HASH.test(hash||'')||SHA(b)!==hash)throw Error('Asset hash mismatch');}
+ const id=receipt.bookId, fonts=fontNames(receipt);
+ if(!HASH.test(receipt.manifestHash||'')||!HASH.test(receipt.interiorHash||'')||id!=='hb-'+SHA('sapiver-book-v1\n'+receipt.manifestHash+'\n'+receipt.interiorHash).slice(0,32)||receipt.url!==ORIGIN+'/activity-books/'+id+'/'||!HASH.test(receipt.sourceArchiveHash||'')||!Number.isFinite(approvedAt)||(!fonts||Object.keys(assets).length!==39+fonts.length)||Object.keys(receipt.pages||{}).length!==38||!(/^[A-Za-z0-9+/]{43}=$/.test(receipt.scriptHash||'')))throw Error('Invalid publication identity');
+ const names=['index.html',...PAGES,...fonts];
+ for(const n of names){const b=assets[n],hash=n==='index.html'?receipt.interactiveHash:(receipt.pages[n]??receipt.andika?.[n]);if(!Buffer.isBuffer(b)||!HASH.test(hash||'')||SHA(b)!==hash)throw Error('Asset hash mismatch');}
  const prefix='books/'+id+'/',key=prefix+'receipt';
  const prior=await dest.getWithMetadata(key,GET);
  if(prior&&(!exact(prior.data,receipt)||!['pilot','published'].includes(prior.data.status)))throw Error('Existing companion differs; never overwrite');
@@ -64,9 +68,10 @@ export async function verifyPublic(receipt,request=fetch){
  const url=receipt.url;
  const get=async (part,mime,max)=>{const r=await request(url+part,{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000)});if(r.status!==200||String(r.headers.get('content-type')||'').split(';')[0]!==mime)throw Error('Public companion unavailable');const chunks=[];let size=0;for await(const chunk of r.body||[]){size+=chunk.byteLength;if(size>max)throw Error('Public response too large');chunks.push(Buffer.from(chunk));}return Buffer.concat(chunks);};
  const pub=JSON.parse((await get('publication.json','application/json',100_000)).toString('utf8'));
- if(pub.status!=='published'||['bookId','manifestHash','interiorHash','interactiveHash','url'].some(k=>pub[k]!==receipt[k])||Object.keys(pub.pages||{}).length!==38||PAGES.some(k=>pub.pages[k]!==receipt.pages[k]))throw Error('Public receipt mismatch');
+ if(!sameFonts(pub,receipt)||pub.status!=='published'||['bookId','manifestHash','interiorHash','interactiveHash','url'].some(k=>pub[k]!==receipt[k])||Object.keys(pub.pages||{}).length!==38||PAGES.some(k=>pub.pages[k]!==receipt.pages[k]))throw Error('Public receipt mismatch');
  if(SHA(await get('index.html','text/html',2_000_000))!==receipt.interactiveHash)throw Error('Public HTML mismatch');
  for(let i=0;i<PAGES.length;i+=4)await Promise.all(PAGES.slice(i,i+4).map(async n=>{if(SHA(await get(n,'image/jpeg',5_000_000))!==receipt.pages[n])throw Error('Public page mismatch');}));
+ for(const n of fontNames(receipt))if(SHA(await get(n,andika[n].mime,andika[n].max))!==receipt.andika[n])throw Error('Public font asset mismatch');
  return url;
 }
 async function readMember(source,m){

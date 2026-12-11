@@ -48,7 +48,7 @@ test('library includes only exact verified publicly approved editions',async()=>
  assert.equal(response.status,200);assert.match(html,/Winter Canal Walk/);assert.match(html,/Woodland Adventure/);
  assert.ok(html.includes('id="'+a.id+'"'));assert.ok(!html.includes('href="/"'));
  assert.ok(!/href="[^"]*(?:clearforge|daily-brief|newsletter|\/news\/)/i.test(html));
- assert.ok(!html.includes('secretword'));assert.ok(!html.includes('amazon.co.uk/s?'));assert.ok(!html.includes('sapiverprints.etsy.com'));assert.ok(!html.includes('Buy paperback on Amazon UK'));assert.ok(!html.includes('Private book'));
+ assert.ok(!html.includes('secretword'));assert.ok(!html.includes('amazon.co.uk/s?'));assert.deepEqual([...html.matchAll(/href="(https:\/\/sapiverprints\.etsy\.com[^"]*)"/g)].map(m=>m[1]),['https://sapiverprints.etsy.com?coupon=WEB10']);assert.ok(!html.includes('Buy paperback on Amazon UK'));assert.ok(!html.includes('Private book'));
  assert.equal((await libraryHandler(new Request(base,{method:'POST'}),s)).status,405);
  assert.equal((await libraryHandler(new Request(base,{method:'HEAD'}),s)).status,200);
  const redir=await libraryHandler(new Request(base.slice(0,-1)+'?age=5-6'),s);

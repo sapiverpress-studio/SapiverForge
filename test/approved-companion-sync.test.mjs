@@ -61,6 +61,16 @@ test('one published bundle raises all three exact companion QR destinations with
 
  const actual=await syncOne(options);
  assert.equal(actual.phase,'verified');assert.equal(new Set(actual.urls).size,3);assert.equal(house.length,3);
+ for(const staged of prepared.values()){
+  const r=staged.receipt;
+  if(!r.andika)continue;
+  assert.equal(Object.keys(r.andika).length,4);
+  assert.match((await request(r.url+'index.html')).headers.get('content-security-policy'),/font-src 'self'/);
+  assert.match(await (await request(r.url+'house/style.css')).text(),/book-cover-font\.css/);
+  assert.match((await request(r.url+'house/')).headers.get('content-security-policy'),/font-src 'self'/);
+  for(const name of ['BOOK_PLAN.json','Etsy/Activity_Book_A4.pdf','pages/36.jpg','other.css'])
+   assert.equal((await request(r.url+name)).status,404);
+ }
  assert.equal(s.writes,sourceWrites);
  assert.equal([...d.m.keys()].filter(k=>k.startsWith('activity-house-sync/')).length,3);
  assert.equal([...d.m.keys()].filter(k=>/KDP\/|\.pdf$|BOOK_PLAN/.test(k)).length,0);
@@ -96,4 +106,11 @@ test('historical Robot repair requires a new explicit web approval and the exact
  for(const altered of [{request:{...req,publicRepairApproved:false}},{request:{...req,requestedAt:at}},{state:{...s,listingId:123}},{state:{...s,sourceHash:'a'.repeat(64)}},{product:{...a.product,pendingRevision:'x'.repeat(32)}},{claim:null}]){
   assert.equal(authorisedRobotRepair({...a,...altered}),false);
  }
+});
+
+test('font receipts cannot add arbitrary assets or incomplete font packs',async()=>{
+ const {assets,receipt}=fixture(),d=new Store();
+ for(const andika of [{'arbitrary.css':sha('bad')},{'book-cover-font.css':sha('bad')},{}])
+  await assert.rejects(publishExact({dest:d,assets,receipt:{...receipt,andika},approvedAt:at}),/publication identity/);
+ assert.equal(d.writes,0);
 });

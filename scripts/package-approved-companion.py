@@ -1,5 +1,5 @@
 """Build the exact public companion from an approved original Worksheet Forge ZIP.
-No print PDFs, manifest, Etsy files or embedded fonts are returned.
+No print PDFs, manifest or Etsy files are returned. Only the exact approved Andika web assets may travel with the HTML.
 """
 import argparse, base64, hashlib, json, re, stat, zipfile
 from pathlib import Path
@@ -10,13 +10,27 @@ PAGES = [f'pages/{i:02d}.jpg' for i in [*range(36), 39, 40]]
 SHA = lambda b: hashlib.sha256(b).hexdigest()
 HEX = re.compile(r'^[a-f0-9]{64}$')
 
+# Keep these exact pins in sync with the publishing handler.
+ANDIKA = {
+  "book-cover-font.css": {"sha256":"9fa4e6d3b349e7aec7c655efa7566938c0214f88cf37d91fa34e245bd1dd0833","mime":"text/css","max":4096},
+  "Andika-OFL.txt": {"sha256":"fd0f044f061aa463fa1675a71fa0c229a067e2062c321c89e5f20965883f23b2","mime":"text/plain","max":16384},
+  "Andika-Regular.woff2": {"sha256":"bd46cba17fb1ee30023f88376810cee1787c918d34933e0d761485375e2c1bcb","mime":"font/woff2","max":1048576},
+  "Andika-Bold.woff2": {"sha256":"d42a45070e8e85ed4122a56c826fd3e894ba5ea205fcda6c6bcd000efabff208","mime":"font/woff2","max":1048576}
+}
+
 class HtmlCheck(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.scripts = 0
+        self.andika = False
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
-        if tag in {'iframe','frame','object','embed','base','form','link','a'} or (tag=='meta' and 'http-equiv' in a):
+        if tag == 'link':
+            if self.andika or len(attrs)!=2 or a!={'rel':'stylesheet','href':'./book-cover-font.css'}:
+                raise ValueError('Unexpected stylesheet')
+            self.andika=True
+            return
+        if tag in {'iframe','frame','object','embed','base','form','a'} or (tag=='meta' and 'http-equiv' in a):
             raise ValueError('Unexpected active HTML element')
         if any(k.startswith('on') for k in a): raise ValueError('Inline event handler')
         if tag == 'script':
@@ -54,6 +68,14 @@ def package(source, expected_hash):
             if len(raw)>5_000_000 or not raw.startswith(b'\xff\xd8') or not raw.endswith(b'\xff\xd9'):raise ValueError('Invalid companion JPEG')
             assets[name]=raw
         receipt={'bookId':book_id,'manifestHash':mh,'interiorHash':ih,'interactiveHash':SHA(h),'url':f'{ORIGIN}/activity-books/{book_id}/','pages':{n:SHA(assets[n]) for n in PAGES},'scriptHash':base64.b64encode(hashlib.sha256(scripts[0].encode()).digest()).decode(),'sourceArchiveHash':expected_hash}
+        if parser.andika:
+            font_hashes={}
+            for name,spec in ANDIKA.items():
+                raw=z.read('Interactive/'+name)
+                if len(raw)>spec['max'] or SHA(raw)!=spec['sha256']:raise ValueError('Unexpected Andika asset')
+                assets[name]=raw
+                font_hashes[name]=spec['sha256']
+            receipt['andika']=font_hashes
         return receipt,assets
 
 if __name__=='__main__':
@@ -72,4 +94,4 @@ if __name__=='__main__':
     if SHA(manifest)!=receipt['manifestHash']: raise ValueError('Manifest changed')
     (out/'house-manifest.json').write_bytes(manifest)
     (out/'receipt.json').write_text(json.dumps(receipt,separators=(',',':')),encoding='utf-8')
-    print('Validated 39 exact companion assets; book ID '+receipt['bookId'])
+    print(f'Validated {len(assets)} exact companion assets; book ID '+receipt['bookId'])

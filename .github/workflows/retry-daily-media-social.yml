@@ -66,8 +66,8 @@ jobs:
           if (automatic) {
             if (date < '2026-12-12') { console.log('Automatic reconciliation does not backfill old editions.'); process.exit(0); }
             const email = read('newsletter-metadata');
-            if (deploy?.scope !== 'website_only' || email?.status !== 'sent' || email.approved !== true || !Number.isFinite(Date.parse(email.sent_at))) {
-              console.log('No approved audited edition requiring the separate social route.'); process.exit(0);
+            if (deploy?.status !== 'deployed' || email?.status !== 'sent' || email.approved !== true || !Number.isFinite(Date.parse(email.sent_at))) {
+              console.log('No approved deployed edition with a verified newsletter send.'); process.exit(0);
             }
             if (deploy.candidate_id !== email.candidate_id) throw Error('Website and approved send are for different candidates.');
           }
@@ -78,7 +78,7 @@ jobs:
           const candidate = String(manifest.candidate_id || '').trim();
           if (!/^[a-f0-9]{64}$/.test(candidate) || manifest.date !== date || siteRelease.date !== date || siteRelease.candidate_id !== candidate || deploy?.date !== date || deploy.candidate_id !== candidate || deploy.status !== 'deployed') throw new Error('Released candidate does not match the current manifest; refusing retry.');
           if (manifest.newsletter_ready_for_human_approval !== true) throw new Error('Current candidate is not verification-ready.');
-          fs.appendFileSync(process.env.GITHUB_ENV, `NEWS_INTELLIGENCE_DATE=${date}\nNEWS_INTELLIGENCE_CANDIDATE_ID=${candidate}\n`);
+          fs.appendFileSync(process.env.GITHUB_ENV, `NEWS_INTELLIGENCE_DATE=${date}\nNEWS_INTELLIGENCE_CANDIDATE_ID=${candidate}\nAUDITED_WEBSITE_ONLY=${deploy.scope === 'website_only'}\n`);
 
           const dailyDir = `reports/daily-intelligence/${date}`;
           const dailyManifestPath = `${dailyDir}/candidate-manifest.json`;
@@ -224,7 +224,7 @@ jobs:
 
           SHORT_IDENTITY="$PUBLISHED_SHORT.edition"
           EXPECTED_IDENTITY="$NEWS_INTELLIGENCE_CANDIDATE_ID:$(sha256sum "$DAILY_PODCAST_REPORT_DIR/short-script.txt" | cut -d ' ' -f 1)"
-          if [ ! -s "$PUBLISHED_SHORT" ] || { [ "$AUTOMATIC_RECONCILE" = "true" ] && [ "$(cat "$SHORT_IDENTITY" 2>/dev/null || true)" != "$EXPECTED_IDENTITY" ]; }; then
+          if [ ! -s "$PUBLISHED_SHORT" ] || { [ "$AUTOMATIC_RECONCILE" = "true" ] && [ "$AUDITED_WEBSITE_ONLY" = "true" ] && [ "$(cat "$SHORT_IDENTITY" 2>/dev/null || true)" != "$EXPECTED_IDENTITY" ]; }; then
             SHORT_MP3="${RUNNER_TEMP}/sapiver-forge-short.mp3"
             SHORT_MP4="${RUNNER_TEMP}/sapiver-forge-short.mp4"
             INPUT_PATH="${DAILY_PODCAST_REPORT_DIR}/short-script.txt" OUTPUT_PATH="$SHORT_MP3" node scripts/generate-elevenlabs-mp3.mjs

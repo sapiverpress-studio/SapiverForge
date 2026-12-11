@@ -41,6 +41,9 @@ jobs:
           PY
           python satpin-site/apply-coupon.py "$RUNNER_TEMP/site.zip" "$RUNNER_TEMP/with-coupon.zip"
           mv "$RUNNER_TEMP/with-coupon.zip" "$RUNNER_TEMP/site.zip"
+          python satpin-site/tap-audio/build.py "$RUNNER_TEMP/site.zip" "$RUNNER_TEMP/with-audio.zip"
+          mv "$RUNNER_TEMP/with-audio.zip" "$RUNNER_TEMP/site.zip"
+          unzip -p "$RUNNER_TEMP/site.zip" audio-bank.js | sha256sum | cut -d' ' -f1 > "$RUNNER_TEMP/audio-bank.sha"
       - name: Publish only the SATPIN Netlify project
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
@@ -70,8 +73,14 @@ jobs:
           for slug in first-sounds sounds-side-by-side one-more-letter word-explorers; do
             curl --retry 3 --max-time 30 --silent --show-error --fail "$PUBLIC_URL/books/$slug/?release=$GITHUB_SHA" -o "$RUNNER_TEMP/book.html"
             grep -Fq 'Print a colouring sheet' "$RUNNER_TEMP/book.html"
+            grep -Fq 'Phonics sounds:' "$RUNNER_TEMP/book.html"
+            grep -Fq 'app-audio.js' "$RUNNER_TEMP/book.html"
             grep -Fq 'href="https://sapiverprints.etsy.com?coupon=WEB10"' "$RUNNER_TEMP/book.html"
           done
           curl --max-time 30 --silent --show-error --fail -o "$RUNNER_TEMP/colour.png" "$PUBLIC_URL/art/colour/tap.png"
           file "$RUNNER_TEMP/colour.png" | grep -q 'PNG image data'
-          echo "Four live companion pages and printable colouring art verified."
+          curl --retry 2 --max-time 30 -fsS "$PUBLIC_URL/grown-ups/?release=$GITHUB_SHA" -o "$RUNNER_TEMP/grown-ups.html"
+          grep -Fq 'show-signup' "$RUNNER_TEMP/grown-ups.html"
+          curl --retry 2 --max-time 30 -fsS "$PUBLIC_URL/audio-bank.js?release=$GITHUB_SHA" -o "$RUNNER_TEMP/public-audio-bank.js"
+          test "$(sha256sum "$RUNNER_TEMP/public-audio-bank.js" | cut -d' ' -f1)" = "$(cat "$RUNNER_TEMP/audio-bank.sha")"
+          echo "Four live companions, 70 exact audio clips, colouring downloads and grown-up signup verified."

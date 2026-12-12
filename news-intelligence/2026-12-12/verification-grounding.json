@@ -1,0 +1,328 @@
+{
+  "searchEntryPoint": {
+    "renderedContent": "<style>\n.container {\n  align-items: center;\n  border-radius: 8px;\n  display: flex;\n  font-family: Google Sans, Roboto, sans-serif;\n  font-size: 14px;\n  line-height: 20px;\n  padding: 8px 12px;\n}\n.chip {\n  display: inline-block;\n  border: solid 1px;\n  border-radius: 16px;\n  min-width: 14px;\n  padding: 5px 16px;\n  text-align: center;\n  user-select: none;\n  margin: 0 8px;\n  -webkit-tap-highlight-color: transparent;\n}\n.carousel {\n  overflow: auto;\n  scrollbar-width: none;\n  white-space: nowrap;\n  margin-right: -12px;\n}\n.headline {\n  display: flex;\n  margin-right: 4px;\n}\n.gradient-container {\n  position: relative;\n}\n.gradient {\n  position: absolute;\n  transform: translate(3px, -9px);\n  height: 36px;\n  width: 9px;\n}\n@media (prefers-color-scheme: light) {\n  .container {\n    background-color: #fafafa;\n    box-shadow: 0 0 0 1px #0000000f;\n  }\n  .headline-label {\n    color: #1f1f1f;\n  }\n  .chip {\n    background-color: #ffffff;\n    border-color: #d2d2d2;\n    color: #5e5e5e;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #f2f2f2;\n  }\n  .chip:focus {\n    background-color: #f2f2f2;\n  }\n  .chip:active {\n    background-color: #d8d8d8;\n    border-color: #b6b6b6;\n  }\n  .logo-dark {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #fafafa 15%, #fafafa00 100%);\n  }\n}\n@media (prefers-color-scheme: dark) {\n  .container {\n    background-color: #1f1f1f;\n    box-shadow: 0 0 0 1px #ffffff26;\n  }\n  .headline-label {\n    color: #fff;\n  }\n  .chip {\n    background-color: #2c2c2c;\n    border-color: #3c4043;\n    color: #fff;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #353536;\n  }\n  .chip:focus {\n    background-color: #353536;\n  }\n  .chip:active {\n    background-color: #464849;\n    border-color: #53575b;\n  }\n  .logo-light {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #1f1f1f 15%, #1f1f1f00 100%);\n  }\n}\n</style>\n<div class=\"container\">\n  <div class=\"headline\">\n    <svg class=\"logo-light\" width=\"18\" height=\"18\" viewBox=\"9 9 35 35\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M42.8622 27.0064C42.8622 25.7839 42.7525 24.6084 42.5487 23.4799H26.3109V30.1568H35.5897C35.1821 32.3041 33.9596 34.1222 32.1258 35.3448V39.6864H37.7213C40.9814 36.677 42.8622 32.2571 42.8622 27.0064V27.0064Z\" fill=\"#4285F4\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 43.8555C30.9659 43.8555 34.8687 42.3195 37.7213 39.6863L32.1258 35.3447C30.5898 36.3792 28.6306 37.0061 26.3109 37.0061C21.8282 37.0061 18.0195 33.9811 16.6559 29.906H10.9194V34.3573C13.7563 39.9841 19.5712 43.8555 26.3109 43.8555V43.8555Z\" fill=\"#34A853\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M16.6559 29.8904C16.3111 28.8559 16.1074 27.7588 16.1074 26.6146C16.1074 25.4704 16.3111 24.3733 16.6559 23.3388V18.8875H10.9194C9.74388 21.2072 9.06992 23.8247 9.06992 26.6146C9.06992 29.4045 9.74388 32.022 10.9194 34.3417L15.3864 30.8621L16.6559 29.8904V29.8904Z\" fill=\"#FBBC05\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 16.2386C28.85 16.2386 31.107 17.1164 32.9095 18.8091L37.8466 13.8719C34.853 11.082 30.9659 9.3736 26.3109 9.3736C19.5712 9.3736 13.7563 13.245 10.9194 18.8875L16.6559 23.3388C18.0195 19.2636 21.8282 16.2386 26.3109 16.2386V16.2386Z\" fill=\"#EA4335\"/>\n    </svg>\n    <svg class=\"logo-dark\" width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" xmlns=\"http://www.w3.org/2000/svg\">\n      <circle cx=\"24\" cy=\"23\" fill=\"#FFF\" r=\"22\"/>\n      <path d=\"M33.76 34.26c2.75-2.56 4.49-6.37 4.49-11.26 0-.89-.08-1.84-.29-3H24.01v5.99h8.03c-.4 2.02-1.5 3.56-3.07 4.56v.75l3.91 2.97h.88z\" fill=\"#4285F4\"/>\n      <path d=\"M15.58 25.77A8.845 8.845 0 0 0 24 31.86c1.92 0 3.62-.46 4.97-1.31l4.79 3.71C31.14 36.7 27.65 38 24 38c-5.93 0-11.01-3.4-13.45-8.36l.17-1.01 4.06-2.85h.8z\" fill=\"#34A853\"/>\n      <path d=\"M15.59 20.21a8.864 8.864 0 0 0 0 5.58l-5.03 3.86c-.98-2-1.53-4.25-1.53-6.64 0-2.39.55-4.64 1.53-6.64l1-.22 3.81 2.98.22 1.08z\" fill=\"#FBBC05\"/>\n      <path d=\"M24 14.14c2.11 0 4.02.75 5.52 1.98l4.36-4.36C31.22 9.43 27.81 8 24 8c-5.93 0-11.01 3.4-13.45 8.36l5.03 3.85A8.86 8.86 0 0 1 24 14.14z\" fill=\"#EA4335\"/>\n    </svg>\n    <div class=\"gradient-container\"><div class=\"gradient\"></div></div>\n  </div>\n  <div class=\"carousel\">\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Zoomlogi%22+Series+A+Flare+Capital+General+Catalyst+Axios&client=app-vertex-grounding&safesearch=active\">&quot;Zoomlogi&quot; Series A Flare Capital General Catalyst Axios</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Kaon%22+brain+mapping+265M+Andreessen+Horowitz+Axios&client=app-vertex-grounding&safesearch=active\">&quot;Kaon&quot; brain mapping 265M Andreessen Horowitz Axios</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Character.AI%22+bankruptcy+data+100+million+young+users+Reuters&client=app-vertex-grounding&safesearch=active\">&quot;Character.AI&quot; bankruptcy data 100 million young users Reuters</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22UK+Atomic+Energy+Authority%22+cyber+incident+FT+Financial+Times&client=app-vertex-grounding&safesearch=active\">&quot;UK Atomic Energy Authority&quot; cyber incident FT Financial Times</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22japan%27s+elderly+are+turning+to+robot+companions%22+bloomberg&client=app-vertex-grounding&safesearch=active\">&quot;japan&#39;s elderly are turning to robot companions&quot; bloomberg</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22some+farmers+now+see+agents,+robots+and+other+A.I.+tools%22+nytimes&client=app-vertex-grounding&safesearch=active\">&quot;some farmers now see agents, robots and other A.I. tools&quot; nytimes</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Search+smuggling:+AI+rigs+its+research+to+prove+its+point%22+dan+shapiro&client=app-vertex-grounding&safesearch=active\">&quot;Search smuggling: AI rigs its research to prove its point&quot; dan shapiro</a>\n  </div>\n</div>"
+  },
+  "groundingChunks": [
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHgyE1kH4ECo4zDOHSBxuNOjeNcVVH4oXo06934SkL8oTVnh1fdKcKmC2mAzHMlYCy0oKXjU1NIGCsrfbpjrwOehiZ9FpOd0j2VT2eBX5HS24SWA4mFcv1yzmRIUBG_RNRK02X7yHMQ_9evlm93_oyZCO1hYQvPctasRKjWRa79advo0UaMOyhUsdwjcO74RbTuxOUIAXoh01c=",
+        "title": "explainx.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGyTwkAiSw_BuNTqgfFbyMN8o_iQ4fET7pn5E4JqwIeH8EZmc_9v6hd7zYjyaOjAkG075C39eic2WEiJCVb9twkGzRVNamE_INUkx07LGO_WTQl771lZhtSvVlCSzHboQwGVPvubxIOOTP5yPDmjOZhmI3c4066CDsroiR2NpIzMqo8Y54C-ykFaESvIrVhyon0GZbn1peiuzq0pCnUy-XMpTLe12iZn_NzqFrPhi7wqEUg2jq5OdpE7_m44kjDYTGFfD79_l79",
+        "title": "westlaw.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEqh-d7g5jHHEI-nV_g4PsoWujHqpzDGFuvJBQTb84DqK9-V1F4IDrmG2ad1Sz2ZqFeGfRFKKQUYy1uy2MpBf9Nz58Rnu1eBYQMxyQZVd4WlHHLYUXfaLEAzv2Em1TgD9NmuDyrnAOTFzbOTBq6n-KzPp2wJu6-ENWQ5im4Z2sNNq61r8I=",
+        "title": "ft.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGBKTp6Tm7B9MZe11zh7oIcj0VHkfEfOgWiGQs5veVsd3kwiLn8YiQ3coZsBWswCeTyHaKr4e-tKgjNm04A_bEh8m_045Kvm8uN-NY4A8gVLoGCS0MHTWf8lV74Elr_egf4VZnmOPopij4Kxo2EjGd9oEWHxgFIMCbnmrLHYjT2Vphssn23DWMf0X6Txc5Iog0Ylw==",
+        "title": "jack1065.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEMOE-teCWbW4N4AtnpZ6jcsU6FMxZss5P7fGzV-9A7dExENc_jpvZ-vEA-gKFwRlr0vqYxAsyoa58E-rYoig85G_0mKHW_XKGHyiLPDspr70PMh-9DCKIrUtxGq_VivsW2HDxzxnFj1z-1n444Cki6U2eddt7GhJMkNKnijazLzFZSr1DotR6dtv2PYigCDTMouXjrZh7ke1DD_LbX5jZ7jaVXztBBhtOhaOa-67belOPM6g==",
+        "title": "financialexpress.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEM8lxkBaq5KnrTPB9EzOPwhka9to1l2qZ-GZfKv98dEYkeFFAP8addlhD9aZsJxfdY2A9OPKdVfVw8IWOS_qQU_iLYSQ9kd-kqXj6K89i28-hilJC_D5dctcUOtPLINB5HRM8kkVSi6MzknEGRQ7I2h5DaV-nKY86TchQeL4_ZtsE21DIFRNeui6M=",
+        "title": "axios.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE5yEFWBMM3UGkQaEZygmkV8NEYhgCSkxMvbe75yYVPt5drsa1WVtQhdhbP9zwarAt7VBV5E-Z-zm1gmDpm7Rg_f26UQfIjXhI_fGvx39S8NH2caviD_8sYxG8V5prTjFChDfToIaUSwsoQA61JOlVyUhyLVnkH9AERSybeEY-kAVPG2FA1DNg_HRMF0VzyZ08LCSsqGw7ZUU6dAjBlpOz4DzOp_gyikLVT3LL1DTbMnA==",
+        "title": "zoomlogi.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF9MntgG8TZN1pOjdLkOqaXs_5ayI-JWbQUHc6Pdk3BuHWGwPoM4k3rkKHrRivmM_zK-KaHucuADoHq0FwQsSkP9QdgbOLhEsqXbHrT1TqesWUYOTrgKkvjrjUEyBjCgUwwNnFVipxsJ5I_Akp2SKN8Y2apd_IEXn0zFio3MgmMKjJzOhyhWuuDO64=",
+        "title": "veryfrontier.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHOBhl-_HjiIXvHki6IiWG0ROaKue-hxWBwthpfWqAnHRsoJW6DyfQQzl7I8iEfQDzBVk1fU-l1W48ByAB4eSBWVoNNgYSTx-2xmCywOCLP3QFKKDFoZC14K2UU248ejlxls3e2CDiSzACCramnoNHzSSUdmTCJvg==",
+        "title": "techinnovateit.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEgPc6I1olB0O93ag_EKldHn1iN4DC4TR6F2jiAs_pec6v7g2_Ff4NkB_Vwl7ftVn378eGduTkh2BLMP1RHLEFrlsPuw1RK-h3xXiOquA==",
+        "title": "buzzing.cc"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQETCNdsaUDKaAb_wCneax0Nwn_qMkKLWowfVWKFOXRj8Ol7Pw0QuD4rQhdHDVaiOHPYPFbHSYJJKuz6JIXJ4un9YfUSeHXBTD5bAH8XScr0TbmHlCwA07CcKaaSrHOjoMlQmg-cIHvxoAseYaKBIOEYtQC3SUALyldX0VU5DlsNzo7fJQfBbVmUxvpoOobbrOjrp63OVHQY_w5VKqSWm-Wds9c=",
+        "title": "thestar.com.my"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFgWfLV_T63lUSMHywn5oxFKMACBydoaG_sJBTWDGPa8dVPNql83pUiZafzlKnZyh9V1t-F_TVgOBGM1jkQ38UmV1l_mHaqLKhFJvZ73YE1Y-rdaqghGrUkuQo0ebsJW7x2o9UL51VRdY6mtQmFZFViPk6bZrLAC5_gjCUrWd1agnuSFGPZ46Agm9ZQhLN9aovfsMpj9oR_lsZ0PA==",
+        "title": "strategian.com"
+      }
+    }
+  ],
+  "groundingSupports": [
+    {
+      "segment": {
+        "startIndex": 200,
+        "endIndex": 449,
+        "text": "**Confirmed:** A filing by court-appointed consumer privacy ombudsman Lucy L. Thomson in the Chapter 11 bankruptcy of Character Technologies Inc. (Delaware) states that Character.AI has collected data on approximately 190 million accounts since 2021"
+      },
+      "groundingChunkIndices": [
+        0
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 451,
+        "endIndex": 544,
+        "text": "Thomson estimates that over 100 million of those accounts belong to users under the age of 18"
+      },
+      "groundingChunkIndices": [
+        1,
+        0
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 546,
+        "endIndex": 689,
+        "text": "She recommended that the court exclude minor accounts from any platform asset sale and require explicit opt-in consent for adult data transfers"
+      },
+      "groundingChunkIndices": [
+        0
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 693,
+        "endIndex": 833,
+        "text": "**Caveats:** The exact number of underage users is uncertain because self-reported dates of birth on the platform are notoriously unreliable"
+      },
+      "groundingChunkIndices": [
+        1,
+        0
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 835,
+        "endIndex": 940,
+        "text": "Consequently, the ombudsman recommended treating all accounts with unverified ages as belonging to minors"
+      },
+      "groundingChunkIndices": [
+        0
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1177,
+        "endIndex": 1372,
+        "text": "**Confirmed:** The UK Atomic Energy Authority (UKAEA), which leads Britain’s nuclear fusion research program in Oxfordshire, confirmed a cybersecurity incident detected on Wednesday, December 9"
+      },
+      "groundingChunkIndices": [
+        2,
+        3
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1374,
+        "endIndex": 1512,
+        "text": "As a precautionary measure, the authority suspended internal Microsoft services, leaving staff temporarily unable to access email or Teams"
+      },
+      "groundingChunkIndices": [
+        2,
+        3
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1514,
+        "endIndex": 1634,
+        "text": "UKAEA stated that recovery is underway and that its operational sites and experimental activities remain safe and secure"
+      },
+      "groundingChunkIndices": [
+        2,
+        3
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1712,
+        "endIndex": 1817,
+        "text": "NET vulnerabilities) and the identity of the threat actor have not been officially disclosed or confirmed"
+      },
+      "groundingChunkIndices": [
+        3,
+        4
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2060,
+        "endIndex": 2203,
+        "text": "**Confirmed:** Neurotech startup Kaon emerged from stealth with $265 million in funding co-led by Andreessen Horowitz (a16z) and UC Investments"
+      },
+      "groundingChunkIndices": [
+        5
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2205,
+        "endIndex": 2333,
+        "text": "The startup is focused on developing AI models capable of decoding human brain activity for medical and therapeutic applications"
+      },
+      "groundingChunkIndices": [
+        5
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2337,
+        "endIndex": 2490,
+        "text": "**Caveats:** First reported on December 10, 2026; details on specific hardware architectures or clinical trial timelines remain limited in public filings"
+      },
+      "groundingChunkIndices": [
+        5
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2694,
+        "endIndex": 2915,
+        "text": "**Confirmed:** San Francisco-based Zoomlogi announced $28 million in combined Seed and Series A financing co-led by Flare Capital Partners and General Catalyst, alongside Cerberus Ventures and Cedars-Sinai Health Ventures"
+      },
+      "groundingChunkIndices": [
+        6,
+        7
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2917,
+        "endIndex": 3043,
+        "text": "The company develops AI agents designed to monitor and automate handoffs for temperature-sensitive biopharmaceutical shipments"
+      },
+      "groundingChunkIndices": [
+        6,
+        7
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3047,
+        "endIndex": 3093,
+        "text": "**Caveats:** First announced December 10, 2026"
+      },
+      "groundingChunkIndices": [
+        7
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3095,
+        "endIndex": 3210,
+        "text": "The company did not publicly break down the exact valuation or valuation split between the Seed and Series A rounds"
+      },
+      "groundingChunkIndices": [
+        7
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3422,
+        "endIndex": 3719,
+        "text": "**Confirmed:** Software entrepreneur Dan Shapiro published an empirical analysis demonstrating \"search smuggling,\" a phenomenon where LLMs performing automated research construct web search queries containing pre-assumed answers or values (e.g., embedding target price figures into search strings)"
+      },
+      "groundingChunkIndices": [
+        8
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3721,
+        "endIndex": 3865,
+        "text": "Across 1,075 tested runs on 11 models, query bias occurred frequently, skewing the retrieved results to confirm the model's initial prompt state"
+      },
+      "groundingChunkIndices": [
+        8
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3869,
+        "endIndex": 4051,
+        "text": "**Caveats:** This is a self-published blog post based on observational experiments (associated with the Wharton Generative AI Lab community) rather than a peer-reviewed journal paper"
+      },
+      "groundingChunkIndices": [
+        8
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4053,
+        "endIndex": 4113,
+        "text": "Primary testing was concentrated on price estimation queries"
+      },
+      "groundingChunkIndices": [
+        8
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4352,
+        "endIndex": 4568,
+        "text": "**Confirmed:** A Bloomberg feature details the expanding market for robotic companion pets and avatars in Japan (such as Groove X's Lovot and Sharp's Poketomo) aimed at alleviating isolation among elderly populations"
+      },
+      "groundingChunkIndices": [
+        9
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5031,
+        "endIndex": 5219,
+        "text": "**Confirmed:** A New York Times report highlights how US agricultural operations are turning to computer vision agents and field robotics to manage yield predictions and reduce input costs"
+      },
+      "groundingChunkIndices": [
+        10
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5380,
+        "endIndex": 5466,
+        "text": "**Caveats:** Mainstream feature story originally published earlier in the week (Dec 8)"
+      },
+      "groundingChunkIndices": [
+        11
+      ]
+    }
+  ],
+  "webSearchQueries": [
+    "\"Zoomlogi\" Series A Flare Capital General Catalyst Axios",
+    "\"Kaon\" brain mapping 265M Andreessen Horowitz Axios",
+    "\"Character.AI\" bankruptcy data 100 million young users Reuters",
+    "\"UK Atomic Energy Authority\" cyber incident FT Financial Times",
+    "\"japan's elderly are turning to robot companions\" bloomberg",
+    "\"some farmers now see agents, robots and other A.I. tools\" nytimes",
+    "\"Search smuggling: AI rigs its research to prove its point\" dan shapiro"
+  ]
+}

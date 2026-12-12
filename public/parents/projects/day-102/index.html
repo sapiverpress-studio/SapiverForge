@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Our Family Seating Shuffle</title>
+<style>
+:root{--ink:#172033;--paper:#fffaf2;--card:#fff;--purple:#6650d8;--yellow:#ffd65a;--line:#ddd5c9}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:linear-gradient(135deg,#fff9e9,#f0ecff);min-height:100vh}
+button,input,select{font:inherit}button{cursor:pointer}.wrap{max-width:1040px;margin:auto;padding:18px}.top{display:flex;gap:14px;justify-content:space-between;align-items:center}.brand{font-weight:850}.brand span{color:var(--purple)}.suite{color:var(--purple);font-weight:750;text-decoration:none}
+h1{font-size:clamp(2rem,7vw,4rem);line-height:1;margin:.55em 0 .2em;letter-spacing:-.05em}.lead{font-size:1.1rem;max-width:700px;margin:0 0 22px}
+.grid{display:grid;grid-template-columns:330px 1fr;gap:18px}.panel{background:rgba(255,255,255,.94);border:1px solid #fff;border-radius:24px;padding:18px;box-shadow:0 15px 40px #42347318}
+h2{font-size:1.15rem;margin:0 0 12px}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.field{display:grid;gap:5px;margin:10px 0}.field label,.small{font-size:.85rem;color:#5f6472}
+input,select{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px;background:#fff}.primary,.secondary,.ghost,.danger{border:0;border-radius:12px;padding:11px 14px;font-weight:800}.primary{background:var(--purple);color:#fff}.secondary{background:var(--yellow);color:#342a00}.ghost{background:#efedf6}.danger{background:#ffe8e5;color:#9a2d22}
+.people{display:grid;gap:8px;margin:13px 0}.person{display:flex;align-items:center;gap:9px;border:2px solid transparent;border-radius:13px;padding:8px;background:#f6f4fb}.person.selected{border-color:var(--purple)}.dot{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;font-size:.8rem}.person b{flex:1}.icon{border:0;background:transparent;padding:5px;font-size:1.1rem}
+.canvas{min-height:520px;display:grid;place-items:center;position:relative;overflow:hidden}.table{position:relative;width:min(70vw,460px);height:min(70vw,420px);max-width:100%}.surface{position:absolute;inset:20%;background:#f0b879;border:8px solid #d59452;box-shadow:inset 0 0 0 3px #f9d5a8,0 15px 25px #69441722}.round .surface{border-radius:50%}.rectangle .surface{inset:24% 16%;border-radius:32px}
+.seat{position:absolute;width:88px;min-height:64px;transform:translate(-50%,-50%);border:3px solid #fff;border-radius:18px;padding:7px 5px;background:#ece9f2;box-shadow:0 5px 12px #1720332c;text-align:center;font-weight:800;display:grid;place-items:center}.seat.empty{border-style:dashed;color:#686b75;font-weight:650}.seat.locked:after{content:"🔒";position:absolute;right:-4px;top:-8px;font-size:.9rem}.seat:focus-visible{outline:4px solid #111;outline-offset:2px}.hint{text-align:center;color:#666b76;margin:8px 0 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.actions button{flex:1 1 130px}.history{display:grid;gap:8px}.history button{text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px}
+details{background:#fff;border-radius:18px;padding:14px 16px;margin-top:18px;border:1px solid #e8e1d7}summary{font-weight:850;cursor:pointer}.prompt{white-space:pre-wrap;background:#f4f2fb;border-radius:12px;padding:12px;font-size:.9rem}
+footer{text-align:center;padding:26px 12px;color:#696e79}@media(max-width:760px){.grid{grid-template-columns:1fr}.canvas{min-height:410px}.panel{padding:14px}.seat{width:76px;min-height:57px;font-size:.82rem}.table{width:min(92vw,420px);height:min(92vw,400px)}}
+@media print{body{background:#fff}.top,.intro,.controls,.actions,details,footer,.hint{display:none}.grid{display:block}.panel{box-shadow:none;border:0}.canvas{min-height:650px}.table{width:600px;height:560px}.seat{width:110px}}
+</style></head>
+<body><main class="wrap">
+<header class="top"><div class="brand">AI <span>Inquisitive Parents</span></div><a class="suite" href="https://suite.sapiverpress.co.uk">Explore the suite ↗</a></header>
+<section class="intro"><h1>Our Family Seating Shuffle</h1><p class="lead">Build your table, lock important places and give everybody else a fair new seat in one tap.</p></section>
+<div class="grid">
+<aside class="panel controls"><h2>1. Build your table</h2>
+<div class="row"><div class="field"><label for="shape">Table shape</label><select id="shape"><option value="round">Round</option><option value="rectangle">Rectangle</option></select></div><div class="field"><label for="seatCount">Seats</label><select id="seatCount"></select></div></div>
+<div class="field"><label for="newName">Add a family member or guest</label><div class="row"><input id="newName" maxlength="18" placeholder="Name"><button class="primary" id="add">Add</button></div></div>
+<div class="people" id="people"></div><button class="ghost" id="sample">Load sample family</button>
+<p class="small">Select a person, then tap a seat. Tap an occupied seat with no person selected to lock or unlock it.</p>
+<h2>Recent plans</h2><div class="history" id="history"></div>
+</aside>
+<section class="panel"><h2>2. Arrange and shuffle</h2><div class="canvas"><div class="table round" id="table"><div class="surface" aria-hidden="true"></div></div></div><p class="hint" id="hint" aria-live="polite">Add people or load the sample family to begin.</p>
+<div class="actions"><button class="primary" id="shuffle">Shuffle unlocked seats</button><button class="secondary" id="save">Save this plan</button><button class="ghost" id="rotate">Rotate seats</button><button class="ghost" id="print">Print plan</button><button class="danger" id="clear">Start over</button></div></section>
+</div>
+<details><summary>Privacy and grown-up guidance</summary><p>Names, table settings and saved seating plans stay in local browser storage on this device. Nothing is uploaded. A grown-up should help younger children add suitable names and decide whether anyone needs a particular locked seat.</p></details>
+<details><summary>Build your own with AI</summary><p>Copy this beginner-friendly prompt into your preferred AI coding assistant:</p><div class="prompt">Build me a polished, mobile-friendly standalone HTML family seating planner with no external libraries. Let people add named family members with colours, choose a round or rectangular table with 4–12 seats, assign people by tapping seats, lock selected places, shuffle only unlocked people, avoid repeating the previous arrangement, save recent plans in localStorage and print the finished table. Include sample data, accessible controls, accurate privacy wording and a link to https://suite.sapiverpress.co.uk.</div></details>
+</main><footer>Made to show how an ordinary parent can use AI to build a small app shaped around their own family.</footer>
+<script>
+const KEY='aip-seating-shuffle-v1', colours=['#ff8f8f','#7bd5c7','#ffd66f','#9db5ff','#d7a7f3','#ffad70','#91d47d','#eaa5c8','#78c5e8','#c8b58d','#a6dbb8','#c8a8ff'];
+const $=s=>document.querySelector(s); let state={shape:'round',count:6,people:[],seats:Array(6).fill(null),locks:[],last:[],history:[]}, selected=null;
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.people))state={...state,...x}}catch(e){} normalize()}
+function persist(){localStorage.setItem(KEY,JSON.stringify(state))}
+function normalize(){state.count=Math.max(4,Math.min(12,+state.count||6));state.seats=Array.from({length:state.count},(_,i)=>state.seats?.[i]??null);state.locks=(state.locks||[]).filter(i=>i<state.count);state.history=(state.history||[]).slice(0,5)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function seatPos(i,n){if(state.shape==='round'){const a=(i/n)*Math.PI*2-Math.PI/2;return [50+44*Math.cos(a),50+44*Math.sin(a)]}const per=2*(1.25+.78),d=(i/n)*per;if(d<1.25)return [10+80*d/1.25,8];if(d<2.03)return [91,8+84*(d-1.25)/.78];if(d<3.28)return [90-80*(d-2.03)/1.25,92];return [9,92-84*(d-3.28)/.78]}
+function person(id){return state.people.find(p=>p.id===id)}
+function render(){
+ $('#shape').value=state.shape;$('#seatCount').value=state.count;$('#table').className='table '+state.shape;
+ $('#people').innerHTML=state.people.map(p=>'<div class="person '+(selected===p.id?'selected':'')+'" data-id="'+p.id+'"><span class="dot" style="background:'+p.colour+'">'+p.name.slice(0,1).toUpperCase()+'</span><b>'+esc(p.name)+'</b><button class="icon" data-remove="'+p.id+'" aria-label="Remove '+esc(p.name)+'">×</button></div>').join('')||'<p class="small">No people added yet.</p>';
+ $('#table').querySelectorAll('.seat').forEach(x=>x.remove());
+ state.seats.forEach((id,i)=>{const p=person(id),pos=seatPos(i,state.count),b=document.createElement('button');b.className='seat '+(!p?'empty':'')+(state.locks.includes(i)?' locked':'');b.style.left=pos[0]+'%';b.style.top=pos[1]+'%';if(p)b.style.background=p.colour;b.dataset.seat=i;b.innerHTML=p?esc(p.name):'Seat '+(i+1);b.setAttribute('aria-label',(p?p.name:'Empty seat '+(i+1))+(state.locks.includes(i)?', locked':''));$('#table').appendChild(b)});
+ $('#history').innerHTML=state.history.map((h,i)=>'<button data-history="'+i+'"><b>'+esc(h.label)+'</b><br><span class="small">'+esc(h.names)+'</span></button>').join('')||'<p class="small">Saved plans will appear here.</p>';
+ persist()
+}
+function add(name){name=name.trim();if(!name)return;if(state.people.length>=state.count){$('#hint').textContent='Add another seat before adding more people.';return}const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);state.people.push({id,name,colour:colours[state.people.length%colours.length]});selected=id;$('#newName').value='';render();$('#hint').textContent='Now tap an empty seat for '+name+'.'}
+function assign(i){i=+i;if(selected){const prev=state.seats.indexOf(selected);if(prev>=0&&!state.locks.includes(prev))state.seats[prev]=null;if(state.seats[i]&&!state.locks.includes(i)){const displaced=state.seats[i];state.seats[i]=selected;selected=displaced}else if(!state.locks.includes(i)){state.seats[i]=selected;selected=null}}else if(state.seats[i]){state.locks.includes(i)?state.locks=state.locks.filter(x=>x!==i):state.locks.push(i)}render()}
+function shuffle(){let ids=state.people.map(p=>p.id).filter(id=>!state.seats.some((x,i)=>x===id&&state.locks.includes(i)));const open=state.seats.map((_,i)=>i).filter(i=>!state.locks.includes(i));for(let tries=0;tries<40;tries++){ids.sort(()=>Math.random()-.5);if(open.every((seat,j)=>state.last[seat]!==ids[j])||tries===39)break}open.forEach((seat,j)=>state.seats[seat]=ids[j]||null);state.last=[...state.seats];selected=null;render();$('#hint').textContent='Fresh plan ready — locked places stayed put.'}
+$('#add').onclick=()=>add($('#newName').value);$('#newName').onkeydown=e=>{if(e.key==='Enter')add(e.target.value)};
+$('#people').onclick=e=>{const r=e.target.closest('[data-remove]');if(r){const id=r.dataset.remove;state.people=state.people.filter(p=>p.id!==id);state.seats=state.seats.map(x=>x===id?null:x);if(selected===id)selected=null;render();return}const p=e.target.closest('[data-id]');if(p){selected=selected===p.dataset.id?null:p.dataset.id;render()}};
+$('#table').onclick=e=>{const s=e.target.closest('[data-seat]');if(s)assign(s.dataset.seat)};
+$('#shape').onchange=e=>{state.shape=e.target.value;render()};$('#seatCount').onchange=e=>{state.count=+e.target.value;normalize();render()};
+$('#shuffle').onclick=shuffle;$('#rotate').onclick=()=>{state.seats.unshift(state.seats.pop());state.locks=state.locks.map(i=>(i+1)%state.count);render();$('#hint').textContent='The whole plan rotated one seat.'};
+$('#save').onclick=()=>{const now=new Date(),label=now.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' · '+now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});state.history.unshift({label,names:state.seats.map(id=>person(id)?.name||'Empty').join(' • '),seats:[...state.seats],locks:[...state.locks],shape:state.shape,count:state.count});state.history=state.history.slice(0,5);render();$('#hint').textContent='Plan saved on this device.'};
+$('#history').onclick=e=>{const b=e.target.closest('[data-history]');if(!b)return;const h=state.history[+b.dataset.history];state.shape=h.shape;state.count=h.count;state.seats=[...h.seats];state.locks=[...h.locks];normalize();render();$('#hint').textContent='Saved plan restored.'};
+$('#sample').onclick=()=>{state.people=['Asha','Ben','Gran','Leo','Mum','Dad'].map((name,i)=>({id:'sample'+i,name,colour:colours[i]}));state.count=6;state.seats=state.people.map(p=>p.id);state.locks=[];state.last=[];selected=null;normalize();render();$('#hint').textContent='Sample family loaded — tap a name, a seat, or shuffle.'};
+$('#clear').onclick=()=>{if(confirm('Clear all names and saved plans on this device?')){state={shape:'round',count:6,people:[],seats:Array(6).fill(null),locks:[],last:[],history:[]};selected=null;render()}};
+$('#print').onclick=()=>window.print();for(let n=4;n<=12;n++)$('#seatCount').add(new Option(n,n));load();render();
+</script></body></html>

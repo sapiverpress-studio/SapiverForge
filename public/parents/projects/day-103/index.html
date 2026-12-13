@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Our Family Screen-Time Bank</title>
+<style>
+:root{--ink:#132037;--muted:#667085;--paper:#f5f7ff;--card:#fff;--violet:#6657d9;--mint:#37c7a2;--coral:#ff746b;--yellow:#ffd460;--line:#dde2f0}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);background:radial-gradient(circle at 8% 0,#fff4c9,transparent 34%),linear-gradient(145deg,#f6f3ff,#edf9f6)}
+button,input{font:inherit}button{cursor:pointer}.wrap{max-width:1050px;margin:auto;padding:18px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{font-weight:900}.brand span{color:var(--violet)}a{color:var(--violet);font-weight:800;text-decoration:none}
+h1{font-size:clamp(2.1rem,7vw,4.2rem);line-height:.98;letter-spacing:-.055em;margin:.55em 0 .18em}.lead{font-size:1.08rem;max-width:720px;margin:0 0 22px}.grid{display:grid;grid-template-columns:330px 1fr;gap:18px}
+.panel{background:#ffffffed;border:1px solid #fff;border-radius:25px;padding:18px;box-shadow:0 16px 45px #25345e17}h2{font-size:1.12rem;margin:0 0 12px}.field{display:grid;gap:5px;margin:10px 0}.field label,.small{font-size:.84rem;color:var(--muted)}
+input{width:100%;border:1.5px solid var(--line);border-radius:13px;padding:11px;background:#fff}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}.primary,.secondary,.ghost,.danger{border:0;border-radius:13px;padding:11px 13px;font-weight:850}.primary{background:var(--violet);color:#fff}.secondary{background:var(--yellow);color:#3b3000}.ghost{background:#eef0f8}.danger{background:#ffe7e5;color:#a42b25}
+.profiles{display:grid;gap:9px;margin:13px 0}.profile{display:grid;grid-template-columns:42px 1fr auto;align-items:center;gap:9px;padding:10px;border:2px solid transparent;background:#f5f6fb;border-radius:15px}.profile.active{border-color:var(--violet);background:#f0edff}.avatar{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-weight:900}.profile b{display:block}.profile span{font-size:.83rem;color:var(--muted)}.profile button{border:0;background:transparent;font-size:1.2rem}
+.hero{display:grid;place-items:center;text-align:center;min-height:330px}.who{font-weight:850;color:var(--violet)}.ring{--p:0;width:225px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;margin:12px;background:conic-gradient(var(--mint) calc(var(--p)*1%),#e7eaf3 0);position:relative}.ring:after{content:"";position:absolute;inset:16px;border-radius:50%;background:#fff}.time{position:relative;z-index:1}.minutes{font-size:3.4rem;font-weight:950;letter-spacing:-.06em;line-height:1}.minutes small{font-size:1rem;letter-spacing:0}.status{color:var(--muted);margin-top:7px}.quick,.actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.quick button{min-width:72px}.actions{margin-top:16px}.actions button{flex:1 1 135px}
+.history{margin-top:20px}.log{display:grid;gap:7px}.log-item{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:8px 0}.log-item span:last-child{white-space:nowrap;font-weight:800}.empty{color:var(--muted);font-size:.9rem}
+details{background:#fff;border:1px solid #e1e5ef;border-radius:18px;padding:14px 16px;margin-top:17px}summary{font-weight:850;cursor:pointer}.prompt{white-space:pre-wrap;background:#f3f1fb;border-radius:12px;padding:12px;font-size:.9rem}
+footer{text-align:center;color:var(--muted);padding:25px 12px}@media(max-width:760px){.grid{grid-template-columns:1fr}.panel{padding:14px}.hero{min-height:300px}.ring{width:205px}}@media print{.top,.intro,aside,.quick,.actions,details,footer{display:none}.grid{display:block}.panel{box-shadow:none}.history{display:block}}
+</style></head>
+<body><main class="wrap">
+<header class="top"><div class="brand">AI <span>Inquisitive Parents</span></div><a href="https://suite.sapiverpress.co.uk">Explore the suite ↗</a></header>
+<section class="intro"><h1>Our Family Screen-Time Bank</h1><p class="lead">Give each person a clear minutes balance, start a session from their account and let the bank do the counting.</p></section>
+<div class="grid">
+<aside class="panel"><h2>Family accounts</h2><div class="field"><label for="name">Add a person</label><div class="row"><input id="name" maxlength="16" placeholder="Name"><button class="primary" id="add">Add</button></div></div><div class="profiles" id="profiles"></div><button class="ghost" id="sample">Load sample family</button>
+<hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h2>Daily refill</h2><div class="field"><label for="allowance">Minutes added each new day</label><input id="allowance" type="number" min="0" max="240" step="5" value="30"></div><button class="ghost" id="applyAllowance">Save refill rule</button><p class="small">The daily refill happens when this app is next opened on a new day. It is not a device restriction or parental-control lock.</p></aside>
+<section class="panel"><div class="hero"><div class="who" id="who">Choose an account</div><div class="ring" id="ring"><div class="time"><div class="minutes" id="minutes">—</div><div class="status" id="status">Add or select somebody</div></div></div>
+<div class="quick"><button class="secondary" data-add="5">+5 min</button><button class="secondary" data-add="10">+10 min</button><button class="secondary" data-add="15">+15 min</button><button class="ghost" data-add="-5">−5 min</button></div></div>
+<div class="actions"><button class="primary" id="start10">Start 10-minute session</button><button class="primary" id="startAll">Use full balance</button><button class="danger" id="stop">Stop session</button><button class="ghost" id="reset">Reset today</button></div>
+<section class="history"><h2>Recent activity</h2><div class="log" id="log"></div></section></section>
+</div>
+<details><summary>Privacy and grown-up guidance</summary><p>Names, balances, refill settings and activity history stay in local browser storage on this device. Nothing is uploaded. This app is a shared visual agreement, not a secure operating-system parental control. A grown-up should choose suitable limits and continue to supervise device use.</p></details>
+<details><summary>Build your own with AI</summary><p>Copy this beginner-friendly prompt:</p><div class="prompt">Build me a polished mobile-friendly standalone HTML screen-time bank with no external libraries. Let a parent add named family profiles, give or remove minutes, set a daily refill, run a live countdown that spends from the selected balance, stop early and return unused minutes, and keep a recent local activity history. Save everything in localStorage, explain that it is not a secure device lock, include sample data, accessible controls and a link to https://suite.sapiverpress.co.uk.</div></details>
+</main><footer>Built to show how an ordinary parent can use AI to make a small app around their own family rules.</footer>
+<script>
+const KEY='aip-screen-bank-v1', colours=['#ffd460','#81d9c1','#ff9c96','#a9b6ff','#d7a7f3','#8bd0ee'];const $=s=>document.querySelector(s);
+let data={people:[],active:null,allowance:30,lastDay:'',log:[],session:null},timer=null;
+const today=()=>new Date().toISOString().slice(0,10);const fmt=s=>new Date(s).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.people))data={...data,...x}}catch(e){}dailyRefill();resume()}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function dailyRefill(){if(data.lastDay===today())return;if(data.lastDay){data.people.forEach(p=>{p.balance+=+data.allowance;addLog(p.name,'Daily refill',+data.allowance)})}data.lastDay=today();save()}
+function person(){return data.people.find(p=>p.id===data.active)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function addLog(name,label,delta){data.log.unshift({name,label,delta,at:new Date().toISOString()});data.log=data.log.slice(0,30)}
+function remaining(){if(!data.session)return 0;return Math.max(0,Math.ceil((data.session.ends-Date.now())/1000))}
+function finish(natural=false){if(!data.session)return;const p=data.people.find(x=>x.id===data.session.personId),unused=remaining(),reserved=data.session.reserved;if(p&&unused>0){const mins=Math.ceil(unused/60);p.balance+=mins;addLog(p.name,natural?'Session finished':'Stopped early',-(reserved-mins))}else if(p)addLog(p.name,'Session finished',-reserved);data.session=null;clearInterval(timer);timer=null;save();render()}
+function tick(){if(!data.session)return;const sec=remaining();if(sec<=0){finish(true);return}const m=Math.floor(sec/60),s=sec%60;$('#minutes').innerHTML=m+':'+String(s).padStart(2,'0')+'<small> left</small>';$('#status').textContent='Session running';const p=person(),total=data.session.reserved*60;$('#ring').style.setProperty('--p',Math.max(0,sec/total*100));document.title=m+':'+String(s).padStart(2,'0')+' · Screen-Time Bank'}
+function resume(){if(data.session){if(remaining()<=0)finish(true);else{timer=setInterval(tick,250);tick()}}}
+function render(){
+ const p=person();$('#profiles').innerHTML=data.people.map((x,i)=>'<div class="profile '+(x.id===data.active?'active':'')+'" data-id="'+x.id+'"><div class="avatar" style="background:'+x.colour+'">'+esc(x.name[0].toUpperCase())+'</div><div><b>'+esc(x.name)+'</b><span>'+x.balance+' minutes</span></div><button data-remove="'+x.id+'" aria-label="Remove '+esc(x.name)+'">×</button></div>').join('')||'<p class="empty">No accounts yet.</p>';
+ $('#who').textContent=p?p.name+"'s balance":'Choose an account';if(!data.session){$('#minutes').innerHTML=p?p.balance+'<small> min</small>':'—';$('#status').textContent=p?(p.balance?'Ready for a session':'No minutes available'):'Add or select somebody';$('#ring').style.setProperty('--p',p?Math.min(100,p.balance/60*100):0);document.title='Our Family Screen-Time Bank'}
+ $('#allowance').value=data.allowance;$('#log').innerHTML=data.log.slice(0,8).map(x=>'<div class="log-item"><span><b>'+esc(x.name)+'</b> · '+esc(x.label)+'<br><small>'+fmt(x.at)+'</small></span><span style="color:'+(x.delta>=0?'#16836c':'#b43b34')+'">'+(x.delta>0?'+':'')+x.delta+' min</span></div>').join('')||'<p class="empty">Adjustments and completed sessions will appear here.</p>';save()
+}
+function addPerson(name,balance=30){name=name.trim();if(!name)return;const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);data.people.push({id,name,balance,colour:colours[data.people.length%colours.length]});data.active=id;$('#name').value='';addLog(name,'Account created',balance);render()}
+function adjust(n){const p=person();if(!p||data.session)return;p.balance=Math.max(0,p.balance+n);addLog(p.name,n>0?'Minutes added':'Minutes removed',n);render()}
+function start(mins){const p=person();if(!p||data.session||p.balance<=0)return;const use=Math.min(mins,p.balance);p.balance-=use;data.session={personId:p.id,reserved:use,ends:Date.now()+use*60000};save();timer=setInterval(tick,250);tick();render()}
+$('#add').onclick=()=>addPerson($('#name').value);$('#name').onkeydown=e=>{if(e.key==='Enter')addPerson(e.target.value)};
+$('#profiles').onclick=e=>{const r=e.target.closest('[data-remove]');if(r){const id=r.dataset.remove;if(data.session?.personId===id)return;data.people=data.people.filter(p=>p.id!==id);if(data.active===id)data.active=data.people[0]?.id||null;render();return}const p=e.target.closest('[data-id]');if(p&&!data.session){data.active=p.dataset.id;render()}};
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>adjust(+b.dataset.add));$('#start10').onclick=()=>start(10);$('#startAll').onclick=()=>{const p=person();if(p)start(p.balance)};$('#stop').onclick=()=>finish(false);
+$('#applyAllowance').onclick=()=>{data.allowance=Math.max(0,Math.min(240,+$('#allowance').value||0));save();render();$('#status').textContent='Daily refill saved'};
+$('#reset').onclick=()=>{const p=person();if(!p||data.session)return;const change=data.allowance-p.balance;p.balance=data.allowance;addLog(p.name,'Balance reset',change);render()};
+$('#sample').onclick=()=>{if(data.session)return;data.people=[['Asha',35],['Ben',20],['Leo',45]].map((x,i)=>({id:'sample'+i,name:x[0],balance:x[1],colour:colours[i]}));data.active='sample0';data.log=[];data.lastDay=today();render()};
+load();render();
+</script></body></html>

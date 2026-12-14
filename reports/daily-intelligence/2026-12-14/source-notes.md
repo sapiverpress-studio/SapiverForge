@@ -1,5 +1,6 @@
-# Sources for The widening chasm in chip manufacturing
+# Sources for How far behind is China’s leading-edge chipmaking?
 
-- [Shane Downing/Tom's Hardware: SMIC co-founder Xie Zhifeng says China's chipmakers, once a year behind TSMC, are now five or six years behind, and the gap is widening amid US restrictions (Shane Downing/Tom's Hardware)](https://www.tomshardware.com/tech-industry/semiconductors/co-founder-of-chinas-leading-chipmaker-says-country-is-now-five-or-six-years-behind-tsmc-collapsing-from-one-year-at-its-best-smic-blames-us-restrictions-on-chipmaking-equipment)
-- Daily Brief date: 2026-12-14
-- Confidence: 0.95
+- [Xie’s original interview](https://news.qq.com/rain/a/20261125A0FDYW00)
+- [Tom’s Hardware coverage](https://www.tomshardware.com/tech-industry/semiconductors/co-founder-of-chinas-leading-chipmaker-says-country-is-now-five-or-six-years-behind-tsmc-collapsing-from-one-year-at-its-best-smic-blames-us-restrictions-on-chipmaking-equipment)
+- Estimate, not an independent timing standard.
+- Daily Brief: https://suite.sapiverpress.co.uk/daily-brief/intelligence/2026-12-14/

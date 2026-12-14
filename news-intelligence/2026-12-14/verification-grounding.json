@@ -1,0 +1,307 @@
+{
+  "searchEntryPoint": {
+    "renderedContent": "<style>\n.container {\n  align-items: center;\n  border-radius: 8px;\n  display: flex;\n  font-family: Google Sans, Roboto, sans-serif;\n  font-size: 14px;\n  line-height: 20px;\n  padding: 8px 12px;\n}\n.chip {\n  display: inline-block;\n  border: solid 1px;\n  border-radius: 16px;\n  min-width: 14px;\n  padding: 5px 16px;\n  text-align: center;\n  user-select: none;\n  margin: 0 8px;\n  -webkit-tap-highlight-color: transparent;\n}\n.carousel {\n  overflow: auto;\n  scrollbar-width: none;\n  white-space: nowrap;\n  margin-right: -12px;\n}\n.headline {\n  display: flex;\n  margin-right: 4px;\n}\n.gradient-container {\n  position: relative;\n}\n.gradient {\n  position: absolute;\n  transform: translate(3px, -9px);\n  height: 36px;\n  width: 9px;\n}\n@media (prefers-color-scheme: light) {\n  .container {\n    background-color: #fafafa;\n    box-shadow: 0 0 0 1px #0000000f;\n  }\n  .headline-label {\n    color: #1f1f1f;\n  }\n  .chip {\n    background-color: #ffffff;\n    border-color: #d2d2d2;\n    color: #5e5e5e;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #f2f2f2;\n  }\n  .chip:focus {\n    background-color: #f2f2f2;\n  }\n  .chip:active {\n    background-color: #d8d8d8;\n    border-color: #b6b6b6;\n  }\n  .logo-dark {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #fafafa 15%, #fafafa00 100%);\n  }\n}\n@media (prefers-color-scheme: dark) {\n  .container {\n    background-color: #1f1f1f;\n    box-shadow: 0 0 0 1px #ffffff26;\n  }\n  .headline-label {\n    color: #fff;\n  }\n  .chip {\n    background-color: #2c2c2c;\n    border-color: #3c4043;\n    color: #fff;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #353536;\n  }\n  .chip:focus {\n    background-color: #353536;\n  }\n  .chip:active {\n    background-color: #464849;\n    border-color: #53575b;\n  }\n  .logo-light {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #1f1f1f 15%, #1f1f1f00 100%);\n  }\n}\n</style>\n<div class=\"container\">\n  <div class=\"headline\">\n    <svg class=\"logo-light\" width=\"18\" height=\"18\" viewBox=\"9 9 35 35\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M42.8622 27.0064C42.8622 25.7839 42.7525 24.6084 42.5487 23.4799H26.3109V30.1568H35.5897C35.1821 32.3041 33.9596 34.1222 32.1258 35.3448V39.6864H37.7213C40.9814 36.677 42.8622 32.2571 42.8622 27.0064V27.0064Z\" fill=\"#4285F4\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 43.8555C30.9659 43.8555 34.8687 42.3195 37.7213 39.6863L32.1258 35.3447C30.5898 36.3792 28.6306 37.0061 26.3109 37.0061C21.8282 37.0061 18.0195 33.9811 16.6559 29.906H10.9194V34.3573C13.7563 39.9841 19.5712 43.8555 26.3109 43.8555V43.8555Z\" fill=\"#34A853\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M16.6559 29.8904C16.3111 28.8559 16.1074 27.7588 16.1074 26.6146C16.1074 25.4704 16.3111 24.3733 16.6559 23.3388V18.8875H10.9194C9.74388 21.2072 9.06992 23.8247 9.06992 26.6146C9.06992 29.4045 9.74388 32.022 10.9194 34.3417L15.3864 30.8621L16.6559 29.8904V29.8904Z\" fill=\"#FBBC05\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 16.2386C28.85 16.2386 31.107 17.1164 32.9095 18.8091L37.8466 13.8719C34.853 11.082 30.9659 9.3736 26.3109 9.3736C19.5712 9.3736 13.7563 13.245 10.9194 18.8875L16.6559 23.3388C18.0195 19.2636 21.8282 16.2386 26.3109 16.2386V16.2386Z\" fill=\"#EA4335\"/>\n    </svg>\n    <svg class=\"logo-dark\" width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" xmlns=\"http://www.w3.org/2000/svg\">\n      <circle cx=\"24\" cy=\"23\" fill=\"#FFF\" r=\"22\"/>\n      <path d=\"M33.76 34.26c2.75-2.56 4.49-6.37 4.49-11.26 0-.89-.08-1.84-.29-3H24.01v5.99h8.03c-.4 2.02-1.5 3.56-3.07 4.56v.75l3.91 2.97h.88z\" fill=\"#4285F4\"/>\n      <path d=\"M15.58 25.77A8.845 8.845 0 0 0 24 31.86c1.92 0 3.62-.46 4.97-1.31l4.79 3.71C31.14 36.7 27.65 38 24 38c-5.93 0-11.01-3.4-13.45-8.36l.17-1.01 4.06-2.85h.8z\" fill=\"#34A853\"/>\n      <path d=\"M15.59 20.21a8.864 8.864 0 0 0 0 5.58l-5.03 3.86c-.98-2-1.53-4.25-1.53-6.64 0-2.39.55-4.64 1.53-6.64l1-.22 3.81 2.98.22 1.08z\" fill=\"#FBBC05\"/>\n      <path d=\"M24 14.14c2.11 0 4.02.75 5.52 1.98l4.36-4.36C31.22 9.43 27.81 8 24 8c-5.93 0-11.01 3.4-13.45 8.36l5.03 3.85A8.86 8.86 0 0 1 24 14.14z\" fill=\"#EA4335\"/>\n    </svg>\n    <div class=\"gradient-container\"><div class=\"gradient\"></div></div>\n  </div>\n  <div class=\"carousel\">\n<a class=\"chip\" href=\"https://www.google.com/search?q=Squint+%22tribal+knowledge%22+WSJ+Wall+Street+Journal&client=app-vertex-grounding&safesearch=active\">Squint &quot;tribal knowledge&quot; WSJ Wall Street Journal</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=South+Korea+free+homegrown+AI+service+Reuters+SK+Telecom+KT+Kakao&client=app-vertex-grounding&safesearch=active\">South Korea free homegrown AI service Reuters SK Telecom KT Kakao</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=FT+H3C+credit+guarantee+Nvidia+chips&client=app-vertex-grounding&safesearch=active\">FT H3C credit guarantee Nvidia chips</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=SMIC+Xie+Zhifeng+China+chipmakers+five+six+years+behind+TSMC&client=app-vertex-grounding&safesearch=active\">SMIC Xie Zhifeng China chipmakers five six years behind TSMC</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22invariant+subspace+problem%22+Anthropic+%22Quanta+Magazine%22&client=app-vertex-grounding&safesearch=active\">&quot;invariant subspace problem&quot; Anthropic &quot;Quanta Magazine&quot;</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=China+rare+earth+export+restrictions+NYT+Keith+Bradsher+100x&client=app-vertex-grounding&safesearch=active\">China rare earth export restrictions NYT Keith Bradsher 100x</a>\n  </div>\n</div>"
+  },
+  "groundingChunks": [
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHRPsyJ0hYf1OG5aQJiVXaxvxVNsvCGzHaklXnLaYKqHBv3qsisgqaI7db-CLFTqjb5_l8JPBjhYdQoe4eiIsIeqsUa6SD4-Ik4stjhUZUpFzJQZs8fcrI-hg3XRBL3Uixy51Bn88tyQeH6m5XOdldLcyONkITjdLUMLXYA2YCGvXwoiD4=",
+        "title": "ft.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEL_UlDMW_w1grt3Ruv0Sh4_eryHO-nWx-brCR6m0yqlRvHeKlOBIXv-j_nZ96RKh_AUhG1ptDJ_W49Ze4GNqTtlz4DddDwY2S-KK-39koj_Lm6hHFxC1qh7drtO7nOSqpKxfhBYY8LixTvnhDfFQbyXc1rkOflVZm1h4JCk0LFpFD_-JLjzvwQaIbTFpOh",
+        "title": "tradersunion.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFYX2Pe0MRauvsn7rPN3fGg6DYfm8Qo-V14EBzR7wM9XTmwM7415u7_dWC28izqSLcWvx0jJhWWJKatfPsRoMOpnt2paEkoRM99utnzf5ZLtD0ppWYVSS5hTRZnim7AIcG7iGcAHug7zGpQrobEJ7yxxnVUBqfFfeFAkLOHiTlsha2c3GS5IvHEAYmqGFU4L9a3B6P9oPatwKviIFpXmgBZYA==",
+        "title": "phemex.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGpdRaqdY1LSBZIJRnA3-43Q34Hov04MSShRALQFjZ7drZxIHOxmUxmbjcGeyPW8QfMVI9qFZqpmA68n13c-hLxQNtE_HKEWCvTMd6dmE6Bsk3IOQUh33yemQxLgsFJdfbg5crpynGbpkUD4ho=",
+        "title": "kaohooninternational.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGBOOaliBvmls4qZwlb8ooZlSN_O7TJMYt5yisWes-icxrm8uzcbEq1KfV8EDMiXihDtov2w5iGipPedPpEyac4r7pDDGDzru__i9qvxqDAHaQlgNgqG_dz2zNGcqBgaKNcGay43OKA6Qj6w_KWkldSKOLjEk_BiXGM-lveYdThlxP0t99Jhm9-vm4=",
+        "title": "japantimes.co.jp"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEcgIkXMwyMlonhrBjknv8-Ajkx0biuSFTwFeD5kr7HkXyB9J887DvvLe12Wn4RFTERIbJu2JkfsDmAz1DfE8qtpSYF_gajwrxS_T3HuCWtI4ReWPsva7eHkwqIBRx4TWbhBdTlpP5sllGI-nTu63pOzUfrmHQxHZ1bVJe4JmCFsG-vG_KFy4XRUrY6fSFjcEJ00SMpY5DAUIHcmCt2FTbacV8E686iYjdNlA-dKDlL7dGsJMBHH0T7ZJtNGg==",
+        "title": "bworldonline.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFArDsI21l8zNImbHU6ilh4VyrNl__0Y_hDrYtzhVsTvzLzZnrnBCO8E7GIvA9nvYL2EBrbfMr9u6_QW60L2YfM9lURo2a9N0vPQbx46ARiNtp4go-bo8sd8n7G95CtCh7aLpUyD_yXiZ1tWbqYbfE7Zbk4MnN4UyptydyKq9Y9545i4PwAOsP44bIQEd3pTO8695V8STghdZxpYx33icQD1UwMKRkLCKJ92Q==",
+        "title": "newswav.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGDm0ha7q5kopojaJIKXUbLP_0JlGaWXfySDGe33MKzfz0pwXND7Lqe9a0X6dOA_Yl1bPrZl0T-aisbWSU0CMhUF6JobPstYELVjn0A-LpFeaqzoriU-jU2bQqyviejgH-k",
+        "title": "maccus.fr"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH5R7vapuQ8JAVQ-bU3Vqs_w1H09gPM3vpNqfp83YfBxlURnvaB833LvF1D1IlhCTFr0Kkwo_X_0nAZRb04oAxB5h2xl8G1OLPqMDgNm1iT1tyProHcNS7b_pPQ02FVMODKL5EqB42IYExAgRpMIliuoOKZ7UkqtTK2dHwMtl-1k2hsdrwb9U8Xk5Yr6_gbqcDn81RVMA==",
+        "title": "lowyat.net"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGPMQY2PnfpGhzAS5W_K7o1pWdU-7EHquhDvYtyIF8vt-JNgzeIgh_Ec8oHo6Sry_atte40gg2UQcQnwWzgcmkPWab9Qf4jx2N-P_pIxbZZ4YC-jSw9-YgFoXkmhJWf4Fk5QoM9-E6Rr69hM-zAvsCZi2g0AIpcPnYEorsbTLPFQmYIoD-dNopKoHCKq6arzrs_CzDzMZ7layjxAnoKauk-u-83JIuwp44sO0p_aeFn0eK7gYA2ECmwLFjOmDt_T-QpvVJdMGooft1lDOZQ0kcNrXXRUidLfSw_--J6ZxQPAc8ghs0PVQTWDdOilVijFlitMx5RO9nch33aIEPdgpmA5tht-iY2ZAY00aqJP66FupGZ2t3x15zVAxOYJ9Vrl8ZBrw==",
+        "title": "tomshardware.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGWdWkbY2BLyE4BpyCKmOjr59DwzPDjAfZUkULfQPuY4T2SGjeBcqpgokEjlNXKFmZL7CAI5qHVsdGHe9WNFFwo-fADv8RypwJLHfMLt_c6N6GM_7mZqa25ZGlW0Z5cZJF_VQQRj2NgqBA44hRmG_r-PIldkkZ6klMW66QeeMSI4eTCOMPN6Lx4QygCAdXVSgu4MPUN7h4zxZUshuqmcll6G6QgMWhWKfNZFtDzU5st2tr7y2iM772HaYV1",
+        "title": "indiatimes.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGdmJ1YXFpYHD86FK4vWqlKVfywzDN5atKVkpNcvtomHALcBIOH5ZrPe2qSMnWmhA4vLi4f0owaIrNg_jOmfnCNvsaeepZRzDk_4HMB9OxV2KJCxDoutCe_lC5_cClc81mggX4IfNTU2EFJzogBB6I0k5FstEq1dfm8PMfKdv4nikNxWWcVzyBywR5USSEhjnyukI7Ww5ecioTlTngL8lX0C7UGhx5nVQ==",
+        "title": "explainx.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEoslh7EaRjwewdbjcoYntWA_gLEAm3oDphTBHdXKahuaTqk6347IkE-EwavxFQh9NDL6aUVupTTdrDOtcitOjxI8aHO9ho0X-qc1wwOUdo",
+        "title": "techmeme.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFMbRu6FhZcxGfynd400mUSCGDLIBAM9p25apzzlXl5w2MocJimOz_JEk0vVrd4IIHl8ZJo25a_Evt28drAkR_mH5C2y6Iq1JzApeW-hNa6ANnZVhHmXFrX",
+        "title": "techmeme.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHQt88C3shmcVFGFXUBJ_5g_zGZ_g2z8c_QMh1CIbD0K_D_WLUFq38cRBXaoRQ8zksN4gjqilRAlDLFYb0dutz5MAIvye9JYDWQXflh0gvYLK2YMjgBOQCgNEcHc7C1yZ12WhTKWWl91LLvegMpWkRsOJol03lsxff-dpusQjL46sp-i7TvKwkPyM9A",
+        "title": "quantamagazine.org"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFUNRvVHxiJxaxL6pwWrKkU_tE_eeI2CObbXqSQW9Rdy1ccF2IfIhnfdFaUlTSKBoQ2DyAVkFuUr3e5WqOjtUKtYSG2gYQkIRJ-_LtAKgtmJlNFj27vD5snnyd7SdffyXeP49sDpliKx3WfI-CyH2Jp1B0WdK2aBIA=",
+        "title": "magica.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGqfFHjcWKRloymdcndvOM8cfJ_Ye98ZFtLbGjSJWMAM0-i2Ku4chYn1B5YQ79RAfAFbP61FIE69yf0XGQfFsNiXBYTgNDN_BT8DNNi9UByZuYpAoQHjfeiiNfN2mzWP9iHrGgCDjx2-_gNAnCT2yLSnFLXiVd5i4UH5LD-PoTXsOdakTMkjsnqom_c6G9t3HUDNGoZgH-J",
+        "title": "apple.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQExEjcEXl8MS_dPRvGFogBqNwg6WbNRD9cOGLKsS2J1-x-n5mPzsxOwQjztIJcro-LS0Wr9ekPaL5MzYbLqgqOAqJZUzNQjWC-J3UXbs07wgCpvtE4kzwxjvPKzrGHTRY6aA2j0p6PGzasRrvyIb7-8BdQ0txd_",
+        "title": "apple.com"
+      }
+    }
+  ],
+  "groundingSupports": [
+    {
+      "segment": {
+        "startIndex": 208,
+        "endIndex": 492,
+        "text": "**Confirmed:** According to Financial Times reporting and regulatory exchange filings, state-backed Chinese server supplier H3C Group (subsidiary of Unisplendour) is halving its maximum vendor credit guarantee cap for subsidiaries purchasing Nvidia chips from $2 billion to $1 billion"
+      },
+      "groundingChunkIndices": [
+        0,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 494,
+        "endIndex": 546,
+        "text": "The new cap runs from April 1, 2027, to May 31, 2029"
+      },
+      "groundingChunkIndices": [
+        1,
+        2
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 550,
+        "endIndex": 651,
+        "text": "**Important Caveats:** The reduction takes effect after the current $2B ceiling expires in March 2027"
+      },
+      "groundingChunkIndices": [
+        2
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 653,
+        "endIndex": 806,
+        "text": "The cut reflects Chinese tech firms adjusting capital allocations and preparing for tighter US restrictions on remote server renting and hardware exports"
+      },
+      "groundingChunkIndices": [
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1020,
+        "endIndex": 1213,
+        "text": "**Confirmed:** Reuters and South Korea’s Ministry of Science and ICT confirm the launch of \"AI for All,\" a free government-backed generative AI initiative launching Tuesday, December 15, 2026"
+      },
+      "groundingChunkIndices": [
+        3,
+        4
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1215,
+        "endIndex": 1461,
+        "text": "Developed in partnership with SK Telecom, KT, and Kakao, the platform connects citizens to public services, travel bookings, and everyday administrative tasks using domestic foundation models (including Kakao's Kanana and LG AI Research's EXAONE)"
+      },
+      "groundingChunkIndices": [
+        3,
+        5
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1465,
+        "endIndex": 1738,
+        "text": "**Important Caveats:** Officials claim performance approaches ~90% of paid foreign alternatives, but independent benchmarks from Artificial Analysis place the underlying domestic models significantly lower (8–11 on their intelligence index vs. 65 for top frontier models)"
+      },
+      "groundingChunkIndices": [
+        6,
+        5
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1740,
+        "endIndex": 1808,
+        "text": "Long-term funding plans for keeping the service free remain unstated"
+      },
+      "groundingChunkIndices": [
+        7
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2041,
+        "endIndex": 2278,
+        "text": "**Confirmed:** In an interview with *Tencent News* reported by *Tom's Hardware*, SMIC co-founder Xie Zhifeng stated that China's advanced chipmaking capabilities trail TSMC by 5 to 6 years, widening from a 1-year gap at its historic peak"
+      },
+      "groundingChunkIndices": [
+        8,
+        9
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2280,
+        "endIndex": 2438,
+        "text": "He cited US export controls restricting ASML Extreme Ultraviolet (EUV) lithography tools, defect inspection equipment, EDA software, and specialized materials"
+      },
+      "groundingChunkIndices": [
+        8,
+        9
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2442,
+        "endIndex": 2486,
+        "text": "**Important Caveats:** Xie left SMIC in 2011"
+      },
+      "groundingChunkIndices": [
+        9,
+        10
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2843,
+        "endIndex": 3062,
+        "text": "**Confirmed:** The *New York Times* reports that China's export restrictions on rare earth minerals have driven sharp price divergences internationally, creating supply chain friction for hardware supporting the AI boom"
+      },
+      "groundingChunkIndices": [
+        11,
+        12,
+        13
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3066,
+        "endIndex": 3355,
+        "text": "**Important Caveats:** While specialty spot transactions (such as yttrium oxide) hit multiples over 100x overseas, standard market data indicates heavy rare earth oxides like dysprosium and terbium trade closer to 4x–10x Chinese domestic prices, while light rare earths show smaller gaps"
+      },
+      "groundingChunkIndices": [
+        11
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3610,
+        "endIndex": 3738,
+        "text": "**Confirmed:** *Quanta Magazine* published a synthesis detailing recent computer-assisted and AI discoveries in pure mathematics"
+      },
+      "groundingChunkIndices": [
+        14
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3740,
+        "endIndex": 3984,
+        "text": "Highlights include Anthropic publishing a paper and formal Lean proof constructing a counterexample to the invariant subspace problem, and an anonymous contribution delivering 4.5 million lines of Lean code tackling resolutions of singularities"
+      },
+      "groundingChunkIndices": [
+        14,
+        15
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3988,
+        "endIndex": 4184,
+        "text": "**Important Caveats:** While formal Lean proofs allow automated verification of logical consistency, mathematical comprehension and peer review of accompanying informal explanations remain ongoing"
+      },
+      "groundingChunkIndices": [
+        15
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4405,
+        "endIndex": 4638,
+        "text": "**Confirmed:** A *Wall Street Journal* report highlights startups like Squint deploying video, audio, and sensor-based AI tools to capture and digitize undocumented operational know-how (\"tribal knowledge\") from aging factory workers"
+      },
+      "groundingChunkIndices": [
+        16,
+        17
+      ]
+    }
+  ],
+  "webSearchQueries": [
+    "Squint \"tribal knowledge\" WSJ Wall Street Journal",
+    "South Korea free homegrown AI service Reuters SK Telecom KT Kakao",
+    "FT H3C credit guarantee Nvidia chips",
+    "SMIC Xie Zhifeng China chipmakers five six years behind TSMC",
+    "\"invariant subspace problem\" Anthropic \"Quanta Magazine\"",
+    "China rare earth export restrictions NYT Keith Bradsher 100x"
+  ]
+}

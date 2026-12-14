@@ -1,0 +1,126 @@
+name: Restore the 14 December podcast enclosure
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sapiver-suite-podcast-20261214
+  cancel-in-progress: false
+jobs:
+  repair:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SITE_ID: 47bda30e-4698-4cf5-bcd4-d59785e1f399
+      PREVIOUS: 6b1fd1e1a3d92372367efc87
+      SLUG: 2026-12-14-daily-intelligence
+      NEWS_INTELLIGENCE_DATE: '2026-12-14'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/verify-companion-live-baseline.mjs
+            /scripts/verify-daily-brief-web-20261210.mjs
+            /news-intelligence/2026-12-14/netlify-release.json
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 55759a7584aff534f04d67d254ccb19e7099d653
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 2c08345fd0c29ad4d53cf0bc78182d72b57a73c9
+          path: previous-release
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lib/activity-house/
+            /lib/companion-book-route.mjs
+            /netlify/functions/companion-book.mjs
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 70b703bbccada44ca001160e4b8da69a898ecfa8
+          path: media
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/podcast/feed.xml
+            /public/podcast/episodes/2026-12-14-daily-intelligence.*
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Reconcile production and stage only the four exact episode files
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          jq -e '.deploy_id==env.PREVIOUS and .scope=="website_only" and .newsletter_sent==false' news-intelligence/2026-12-14/netlify-release.json >/dev/null
+          sed "s/6afc2d79bbca04e34524f8bc/$PREVIOUS/" scripts/verify-companion-live-baseline.mjs > scripts/podcast-baseline.tmp.mjs
+          node scripts/podcast-baseline.tmp.mjs baseline/public --reconcile
+          mkdir -p baseline/lib/activity-house baseline/netlify/functions
+          cp previous-release/lib/activity-house/*.mjs baseline/lib/activity-house/
+          cp previous-release/lib/companion-book-route.mjs baseline/lib/
+          cp previous-release/netlify/functions/companion-book.mjs baseline/netlify/functions/
+          curl -fsS --retry 3 https://suite.sapiverpress.co.uk/podcast/feed.xml -o "$RUNNER_TEMP/production-feed.xml"
+          python - <<'PY'
+          import hashlib, os, pathlib, xml.etree.ElementTree as ET
+          p=pathlib.Path('media/public/podcast')
+          slug=os.environ['SLUG']
+          def entry(feed):
+            matches=[e for e in ET.parse(feed).findall('./channel/item') if e.find('enclosure') is not None and e.find('enclosure').get('url','').endswith('/'+slug+'.mp3')]
+            assert len(matches)==1
+            e=matches[0]
+            return e.findtext('guid'),e.findtext('title'),e.findtext('pubDate'),e.find('enclosure').attrib
+          a=entry(p/'feed.xml')
+          assert a==entry(pathlib.Path(os.environ['RUNNER_TEMP'])/'production-feed.xml')
+          assert a[3]==dict(url=f'https://suite.sapiverpress.co.uk/podcast/episodes/{slug}.mp3',length='1829032',type='audio/mpeg')
+          src=p/'episodes'/f'{slug}.mp3'
+          assert src.stat().st_size==1829032
+          print('Verified exact existing RSS item, GUID and enclosure size')
+          PY
+          ffprobe -v error -show_entries stream=codec_name -of default=nw=1 "media/public/podcast/episodes/$SLUG.mp3" | grep -qx codec_name=mp3
+          mkdir -p baseline/public/podcast/episodes
+          for ext in mp3 mp4 html txt; do
+            p="public/podcast/episodes/$SLUG.$ext"
+            test -s "media/$p"
+            if test -f "baseline/$p"; then cmp "baseline/$p" "media/$p"; else cp "media/$p" "baseline/$p"; fi
+          done
+          cd baseline
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify the draft before publishing, then test public audio end to end
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          cd baseline
+          deploy() {
+            npx --yes netlify-cli@27.5.2 deploy "$@" --no-build --dir=public --site="$SITE_ID" --auth="$NETLIFY_AUTH_TOKEN" --json --message="Restore exact 14 December podcast enclosure"
+          }
+          verify_audio() {
+            local base="$1" uri status
+            uri="$base/podcast/episodes/$SLUG.mp3"
+            curl -fsSI --retry 3 "$uri" | tr -d '\r' > "$RUNNER_TEMP/head"
+            grep -Eiq '^content-type: audio/mpeg([; ]|$)' "$RUNNER_TEMP/head"
+            grep -Eiq '^content-length: 1829032$' "$RUNNER_TEMP/head"
+            status=$(curl -fsS --retry 3 -w '%{http_code}' -H 'Range: bytes=0-1023' -D "$RUNNER_TEMP/range" -o "$RUNNER_TEMP/first" "$uri")
+            test "$status" = 206
+            tr -d '\r' < "$RUNNER_TEMP/range" | grep -Eiq '^content-range: bytes 0-1023/1829032$'
+            test "$(wc -c < "$RUNNER_TEMP/first")" = 1024
+            curl -fsS --retry 3 "$uri" -o "$RUNNER_TEMP/media.mp3"
+            cmp "public/podcast/episodes/$SLUG.mp3" "$RUNNER_TEMP/media.mp3"
+            for ext in html txt mp4; do curl -fsSI --retry 3 "$base/podcast/episodes/$SLUG.$ext" >/dev/null; done
+          }
+          deploy > "$RUNNER_TEMP/draft.json"
+          export CANDIDATE=$(jq -er '.deploy_id | select(test("^[a-f0-9]{24}$"))' "$RUNNER_TEMP/draft.json")
+          verify_audio "https://$CANDIDATE--sapiverpress-puzzle-suite.netlify.app"
+          node ../scripts/verify-daily-brief-web-20261210.mjs
+          deploy --prod > "$RUNNER_TEMP/production.json"
+          export CANDIDATE=$(jq -er '.deploy_id | select(test("^[a-f0-9]{24}$"))' "$RUNNER_TEMP/production.json")
+          verify_audio https://suite.sapiverpress.co.uk
+          curl -fsS --retry 3 https://suite.sapiverpress.co.uk/podcast/feed.xml -o "$RUNNER_TEMP/post-feed.xml"
+          cmp "$RUNNER_TEMP/production-feed.xml" "$RUNNER_TEMP/post-feed.xml"
+          DAILY_WEB_VERIFY_LIVE=1 node ../scripts/verify-daily-brief-web-20261210.mjs
+          echo "Verified deploy $CANDIDATE; original RSS unchanged and full public audio matches 1829032 checked bytes."

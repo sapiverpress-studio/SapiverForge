@@ -38,14 +38,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Install exact audited copy and verify the existing unsent Brevo draft
+      - name: Install exact audited copy (email held for audience verification)
         env:
-          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
           PACKED_EDITION: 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
           DRAFT_PREHEADER: "A chipmaking estimate, Korea’s free AI trial, formal maths and an Nvidia purchasing update."
         run: |
           set -euo pipefail
-          test "$(git diff --diff-filter=A --name-only HEAD^ HEAD -- .github/workflows/publish-audited-daily-brief-20261214.yml)" = ".github/workflows/publish-audited-daily-brief-20261214.yml"
+          test "$(git diff --diff-filter=M --name-only HEAD^ HEAD -- .github/workflows/publish-audited-daily-brief-20261214.yml)" = ".github/workflows/publish-audited-daily-brief-20261214.yml"
           test "$(TZ=Europe/London date +%F)" = "$NEWS_INTELLIGENCE_DATE"
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
@@ -75,35 +74,10 @@ jobs:
           assert.equal(Object.keys(media.file_hashes).length,5);
           for(const [n,v] of Object.entries(media.file_hashes)) assert.equal(hash(files[q+n]),v);
           assert.equal(hash(JSON.stringify({metadata:JSON.parse(files[q+'episode-metadata.json']),hashes:media.file_hashes})),media.candidate_id);
-          const KEY=process.env.BREVO_API_KEY;
-          assert(KEY);
-          async function brevo(path,method='GET',body) {
-            const response=await fetch('https://api.brevo.com/v3'+path,{method,headers:{'api-key':KEY,'Content-Type':'application/json',Accept:'application/json'},body:body===undefined?undefined:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(24000)});
-            assert(response.ok,'Brevo '+method+' HTTP '+response.status);
-            return method==='GET'?response.json():null;
-          }
-          const resource='/emailCampaigns/147';
-          const [before,list]=await Promise.all([brevo(resource),brevo('/contacts/lists/2')]);
-          assert.equal(list.name,'Sapiver Forge Daily Brief');
-          const qualify=d=>{
-            assert(d.status==='draft' && !d.scheduledAt && !d.sentDate);
-            assert.equal(d.name,'Sapiver Forge Daily Brief 2026-12-14');
-            assert.equal(d.subject,original.subject);
-            assert.deepEqual(d.recipients?.lists?.map(Number),[2]);
-          };
-          qualify(before);
-          await brevo(resource,'PUT',{htmlContent:files[p+'newsletter.html'],previewText:process.env.DRAFT_PREHEADER});
-          const after=await brevo(resource);
-          qualify(after);
-          assert.deepEqual(after.sender,before.sender);
-          assert.deepEqual(after.recipients,before.recipients);
-          assert.equal(after.previewText,process.env.DRAFT_PREHEADER);
-          const norm=x=>String(x).replace(/\r\n/g,'\n').trim();
-          assert.equal(norm(after.htmlContent),norm(files[p+'newsletter.html']));
           const updated=new Date().toISOString();
-          files[p+'newsletter-metadata.json']=JSON.stringify({...original,candidate_id,preview_text:after.previewText,campaign_updated_at:updated},null,2)+'\n';
+          files[p+'newsletter-metadata.json']=JSON.stringify({...original,candidate_id,preview_text:process.env.DRAFT_PREHEADER,brevo_campaign_id:null,recipient_list_id:null,campaign_updated_at:null,status:'blocked',email_blocked_reason:'The legacy draft audience does not match the documented Daily Brief audience.'},null,2)+'\n';
           for(const [path,data] of Object.entries(files))fs.writeFileSync(path,data);
-          fs.writeFileSync(p+'brevo-draft-verification.json',JSON.stringify({date:core.date,candidate_id,subject:after.subject,preview_text:after.previewText,recipient_list_name:list.name,recipient_list_id:2,sender_name:after.sender?.name??null,brevo_campaign_id:147,status:'draft',newsletter_sha256:hash(files[p+'newsletter.html']),verified_at:updated,approved:false,sent_at:null},null,2)+'\n');
+          fs.writeFileSync(p+'email-audience-review.json',JSON.stringify({date:core.date,candidate_id,subject:original.subject,preview_text:process.env.DRAFT_PREHEADER,intended_list_name:'Sapiver Forge Daily Brief',observed_unreviewed_campaign_id:147,status:'blocked_audience_unverified',newsletter_sha256:hash(files[p+'newsletter.html']),verified_at:updated,approved:false,sent_at:null},null,2)+'\n';
           const bridge='bridge/news-intelligence/latest/';
           const prev=JSON.parse(fs.readFileSync(bridge+'manifest.json','utf8'));
           if(prev.date===core.date && prev.candidate_id===guard.candidate_id) {
@@ -111,12 +85,33 @@ jobs:
             for(const n of ns)fs.copyFileSync(p+n,bridge+n);
             fs.writeFileSync(bridge+'file-hashes.json',JSON.stringify(Object.fromEntries(ns.map(n=>[n,hash(fs.readFileSync(bridge+n))])),null,2)+'\n');
           }
-          console.log('Exact revised HTML and preheader verified in the existing unsent Brevo draft #147; no send or schedule call.');
+          console.log('Sealed corrected editorial copy and marked email audience unverified; no campaign mutation.');
+          NODE
+      - name: Check exact consent-list availability (read only)
+        continue-on-error: true
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+        run: |
+          node --input-type=module <<'NODE'
+          const key=process.env.BREVO_API_KEY;
+          if(!key)throw Error('Brevo key unavailable');
+          const matches=[];
+          for(let offset=0;offset<1000;offset+=50){
+            const response=await fetch('https://api.brevo.com/v3/contacts/lists?limit=50&offset='+offset,{headers:{'api-key':key,accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(15000)});
+            if(!response.ok)throw Error('Brevo list diagnostic HTTP '+response.status);
+            const result=await response.json();
+            if(!Array.isArray(result.lists))throw Error('Unexpected list response');
+            matches.push(...result.lists.filter(x=>x?.name==='Sapiver Forge Daily Brief'));
+            if(result.lists.length<50)break;
+          }
+          const match=matches.length===1?matches[0]:null;
+          if(!match){console.log('No unambiguous exact-name Daily Brief list found.');process.exit(0);}
+          console.log('Exact Daily Brief list ID '+Number(match.id)+'; active opt-in contacts present: '+(Number(match.uniqueSubscribers??match.totalSubscribers)>0?'yes':Number(match.uniqueSubscribers??match.totalSubscribers)===0?'no':'not returned'));
           NODE
       - name: Verify the exact reviewed candidate, without email or social calls
         run: |
           set -euo pipefail
-          test "$(git diff --diff-filter=A --name-only HEAD^ HEAD -- .github/workflows/publish-audited-daily-brief-20261214.yml)" = ".github/workflows/publish-audited-daily-brief-20261214.yml"
+          test "$(git diff --diff-filter=M --name-only HEAD^ HEAD -- .github/workflows/publish-audited-daily-brief-20261214.yml)" = ".github/workflows/publish-audited-daily-brief-20261214.yml"
           test "$(TZ=Europe/London date +%F)" = "$NEWS_INTELLIGENCE_DATE"
           d="news-intelligence/$NEWS_INTELLIGENCE_DATE"
           test ! -e "$d/netlify-release.json"

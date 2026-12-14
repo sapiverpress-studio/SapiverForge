@@ -77,7 +77,7 @@ jobs:
           const updated=new Date().toISOString();
           files[p+'newsletter-metadata.json']=JSON.stringify({...original,candidate_id,preview_text:process.env.DRAFT_PREHEADER,brevo_campaign_id:null,recipient_list_id:null,campaign_updated_at:null,status:'blocked',email_blocked_reason:'The legacy draft audience does not match the documented Daily Brief audience.'},null,2)+'\n';
           for(const [path,data] of Object.entries(files))fs.writeFileSync(path,data);
-          fs.writeFileSync(p+'email-audience-review.json',JSON.stringify({date:core.date,candidate_id,subject:original.subject,preview_text:process.env.DRAFT_PREHEADER,intended_list_name:'Sapiver Forge Daily Brief',observed_unreviewed_campaign_id:147,status:'blocked_audience_unverified',newsletter_sha256:hash(files[p+'newsletter.html']),verified_at:updated,approved:false,sent_at:null},null,2)+'\n';
+          fs.writeFileSync(p+'email-audience-review.json',JSON.stringify({date:core.date,candidate_id,subject:original.subject,preview_text:process.env.DRAFT_PREHEADER,intended_list_name:'Sapiver Forge Daily Brief',observed_unreviewed_campaign_id:147,status:'blocked_audience_unverified',newsletter_sha256:hash(files[p+'newsletter.html']),verified_at:updated,approved:false,sent_at:null},null,2)+'\n');
           const bridge='bridge/news-intelligence/latest/';
           const prev=JSON.parse(fs.readFileSync(bridge+'manifest.json','utf8'));
           if(prev.date===core.date && prev.candidate_id===guard.candidate_id) {

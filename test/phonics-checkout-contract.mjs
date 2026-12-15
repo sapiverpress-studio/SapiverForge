@@ -39,6 +39,8 @@ assert.equal((await run(new Request('https://sapiverpress.example/api/phonics-ch
 assert.match(await (await run(request('?action=access'))).text(), /Continue to Stripe test checkout/);
 assert.equal((await run(start({body:'action=start'}))).status,403);
 assert.equal((await run(start({body:'action=start&test_code='+'3'.repeat(24)}))).status,403);
+assert.equal((await run(request('?action=access'))).headers.get('referrer-policy'),'same-origin');
+assert.equal((await run(start({origin:'null'}))).status,403);
 const created=await run(start());
 assert.equal(created.status,303);
 assert.equal(created.headers.get('location'),'https://checkout.stripe.com/c/pay/valid');

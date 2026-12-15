@@ -1,8 +1,8 @@
-name: Assemble First Sounds checkout draft
+name: Assemble First Sounds checkout draft with paused webhook verification
 on:
   push:
     branches: [hen-bea-first-sounds-production]
-    paths: ['.github/workflows/verify-first-sounds-live-draft.yml']
+    paths: ['.github/workflows/verify-first-sounds-live-draft.yml', 'lib/phonics-live/**', 'test/phonics-live/**']
 permissions:
   contents: read
 concurrency:

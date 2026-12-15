@@ -28,6 +28,12 @@ const fetcher=async (url,opts)=>{
   assert.deepEqual(m.to,[{email:buyer}]);
   assert.match(m.subject,/First Sounds/);
   assert.match(m.text,/25-page A4 PDF/);
+  const plainLink=m.text.split('Download your 25-page A4 PDF: ')[1].split('\n')[0];
+  const cta=m.html.match(/<a href="([^"]+)"[^>]*>Download First Sounds \(PDF\)<\/a>/);
+  assert.equal(cta?.[1],plainLink);
+  assert.match(cta[1],/^https:\/\/preview\.example\/api\/phonics-checkout\?action=recover#cs_test_/);
+  assert.match(m.html,/seven days from checkout/);
+  assert.doesNotMatch(m.html,/newsletter|subscribe|<img|<script/i);
   assert.equal(opts.headers.Authorization,'Bearer unit-test-only');
   assert.deepEqual(m.settings,{track_clicks:false,track_opens:false,track_content:false});
   assert.doesNotMatch(m.text,/newsletter|subscribe/i);

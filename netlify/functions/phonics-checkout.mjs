@@ -79,6 +79,17 @@ function mailLink(settings,s,key){
 function emailBody(link){
  return 'Thanks for trying Hen & Bea: First Sounds. This was a test order and no money was taken.\n\nDownload your 25-page A4 PDF: '+link+'\n\nThis private link works for seven days from checkout.\n\nSapiver Press';
 }
+function emailHtml(link){
+ const href=link.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+ return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body style="margin:0;padding:24px;background:#fff;color:#252124;font-family:Arial,sans-serif;font-size:16px;line-height:1.55">
+ <div style="max-width:520px;margin:0 auto">
+ <p>Thanks for trying Hen &amp; Bea: First Sounds. This was a test order and no money was taken.</p>
+ <p>Your 25-page A4 PDF is ready.</p>
+ <p style="margin:24px 0"><a href="${href}" style="display:inline-block;background:#315749;color:#fff;padding:13px 20px;border-radius:8px;font-weight:bold;text-decoration:underline">Download First Sounds (PDF)</a></p>
+ <p>This private link works for seven days from checkout.</p>
+ <p>Sapiver Press</p>
+ </div></body></html>`;
+}
 function recoveryToken(token,settings,key,now){
  if(!usable(key,/^[a-f0-9]{64}$/)||typeof token!=='string')return null;
  const [id,exp,tag,...rest]=token.split('.');
@@ -146,7 +157,7 @@ async function orderWebhook({req,url,settings,env,fetcher,claimNotice,now}){
  const response=await fetcher('https://api.mailersend.com/v1/email',{method:'POST',redirect:'error',signal:AbortSignal.timeout(8000),
   headers:{Authorization:'Bearer '+api,'Content-Type':'application/json',Accept:'application/json'},
   body:JSON.stringify({from:{name:'Sapiver Press',email:sender},to:[{email:address}],subject:SUBJECT,
-   text:emailBody(link),settings:{track_clicks:false,track_opens:false,track_content:false}})});
+   text:emailBody(link),html:emailHtml(link),settings:{track_clicks:false,track_opens:false,track_content:false}})});
  if(response.status!==202||!response.headers.get('x-message-id')||response.headers.get('x-send-paused')==='true'
    ||(await response.text()).trim())return json({error:'Provider did not acknowledge delivery'},502);
  return json({received:true,providerAccepted:true,sandbox:false});

@@ -9,7 +9,7 @@ const baseHeaders = {'Cache-Control':'private, no-store', 'Referrer-Policy':'no-
 const hash = v => createHash('sha256').update(v).digest('hex');
 const eq = (a,b) => typeof a==='string' && typeof b==='string' && a.length===b.length && timingSafeEqual(Buffer.from(a),Buffer.from(b));
 const json = (value, status=200) => new Response(JSON.stringify(value),{status,headers:{...baseHeaders,'Content-Type':'application/json; charset=UTF-8'}});
-const page = (title, body, status=200) => new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Sapiver Press</title><main><h1>${title}</h1>${body}<p><a href="/shop/phonics/">Back to First Sounds</a></p></main></html>`,{status,headers:{...baseHeaders,'Referrer-Policy':'same-origin','Content-Type':'text/html; charset=UTF-8','Content-Security-Policy':"default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"}});
+const page = (title, body, status=200, extra={}) => new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Sapiver Press</title><main><h1>${title}</h1>${body}<p><a href="/shop/phonics/">Back to First Sounds</a></p></main></html>`,{status,headers:{...baseHeaders,'Referrer-Policy':'same-origin',...extra,'Content-Type':'text/html; charset=UTF-8','Content-Security-Policy':"default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"}});
 const cookie = req => (req.headers.get('cookie')||'').split(/;\s*/).find(v=>v.startsWith(COOKIE+'='))?.slice(COOKIE.length+1);
 const usable = (v,rx) => typeof v==='string' && rx.test(v);
 const sameOrigin = (req,url) => req.headers.get('origin')===url.origin;
@@ -27,7 +27,12 @@ async function stripe(fetcher,key,path,params,idempotencyKey){
  if(params) headers['Content-Type']='application/x-www-form-urlencoded';
  if(idempotencyKey) headers['Idempotency-Key']=idempotencyKey;
  const res=await fetcher('https://api.stripe.com/v1/'+path,{method:params?'POST':'GET',headers,body:params,redirect:'error',signal:AbortSignal.timeout(7000)});
- if(!res.ok) throw Error('Payment service unavailable');
+ if(!res.ok){
+  const detail=(await res.json().catch(()=>null))?.error;
+  const safe=v=>typeof v==='string'&&/^[a-zA-Z0-9_\[\]]{1,50}$/.test(v)?v:'other';
+  const action=path.startsWith('prices/')?'price':path==='checkout/sessions'?'start':path.startsWith('payment_intents/')?'payment':'session';
+  throw Object.assign(Error('Payment service unavailable'),{stage:'stripe-'+action+'-'+res.status+'-'+safe(detail?.code)+'-'+safe(detail?.param)});
+ }
  return res.json();
 }
 export function checkoutHandler({env,fetcher=fetch,openFile,now=()=>Date.now(),nonce=()=>randomBytes(32).toString('hex')}){
@@ -38,7 +43,7 @@ export function checkoutHandler({env,fetcher=fetch,openFile,now=()=>Date.now(),n
   if(req.method==='GET' && url.searchParams.get('action')==='status') return json({ready:!!ready,mode:'test'});
   if(!ready) return page('Checkout is not open','<p>No payment was taken.</p>',503);
   if(req.method==='GET' && url.searchParams.get('action')==='access') return page('Test checkout for First Sounds', `<p>£2.24 in Stripe test mode. No real payment will be taken.</p><form method="post" action="${ROUTE}"><input type="hidden" name="action" value="start"><p><label for="test-code">Test access code</label><br><input id="test-code" name="test_code" type="password" required maxlength="40" spellcheck="false" autocapitalize="none" autocomplete="off"></p><button>Continue to Stripe test checkout</button></form>`);
-  const err=()=>page('Checkout unavailable','<p>We could not complete this test. Please try again from the shop.</p>',502);
+  const err=(stage='not-available')=>page('Checkout unavailable','<p>We could not complete this test. Please try again from the shop.</p>',502,{'X-Sapiver-Sandbox-Stage':stage});
   try{
    if(req.method==='POST' && !sameOrigin(req,url)) return page('Request not allowed','',403);
    let form;
@@ -55,14 +60,15 @@ export function checkoutHandler({env,fetcher=fetch,openFile,now=()=>Date.now(),n
     const asset=await openFile(settings.file,{metadataOnly:true});
     if(!asset) return page('The test download is not ready','<p>No payment was taken.</p>',503);
     const price=await stripe(fetcher,settings.key,'prices/'+settings.price);
-    if(price?.livemode!==false || price.active!==true || price.currency!=='gbp' || price.unit_amount!==224 || price.type!=='one_time') return err();
+    if(price?.livemode!==false || price.active!==true || price.currency!=='gbp' || price.unit_amount!==224 || price.type!=='one_time') return err('wrong-test-price');
     const secret=nonce();
     const session=await stripe(fetcher,settings.key,'checkout/sessions',new URLSearchParams({
      mode:'payment','line_items[0][price]':settings.price,'line_items[0][quantity]':'1','payment_method_types[0]':'card','metadata[product]':PRODUCT,'metadata[browser]':hash(secret),'metadata[asset]':settings.file,
      success_url:settings.origin+ROUTE+'?session_id={CHECKOUT_SESSION_ID}',cancel_url:settings.origin+'/shop/phonics/',expires_at:String(Math.floor(now()/1000)+MAX_AGE-30)
     }),'first-sounds-'+secret);
+    if(typeof session?.url!=='string')return err('missing-test-url');
     const next=new URL(session.url);
-    if(session.livemode!==false || next.origin!=='https://checkout.stripe.com' || !next.pathname.startsWith('/c/pay/')) return err();
+    if(session.livemode!==false || next.origin!=='https://checkout.stripe.com' || !next.pathname.startsWith('/c/pay/')) return err('unexpected-test-checkout-url');
     return new Response(null,{status:303,headers:{...baseHeaders,Location:next.href,'Set-Cookie':COOKIE+'='+secret+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+MAX_AGE}});
    }
    if(!(req.method==='GET'&&sessionID) && form?.get('action')!=='download') return json({error:'Unknown action'},400);
@@ -81,7 +87,7 @@ export function checkoutHandler({env,fetcher=fetch,openFile,now=()=>Date.now(),n
    const file=await openFile(settings.file,{metadataOnly:false});
    if(!file?.data) return err();
    return new Response(file.data,{headers:{...baseHeaders,'Content-Type':'application/pdf','Content-Disposition':'attachment; filename="Hen-and-Bea-First-Sounds-A4.pdf"'}});
-  } catch { return err(); }
+  } catch (error) { return err(error?.stage||'runtime'); }
  };
 }
 const runtime = checkoutHandler({

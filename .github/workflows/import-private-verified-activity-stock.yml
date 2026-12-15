@@ -1,0 +1,116 @@
+name: Verify and import exact private activity pack stock
+on:
+  push:
+    branches: [hen-bea-first-sounds-production]
+    paths: ['.github/workflows/import-private-verified-activity-stock.yml']
+permissions:
+  contents: read
+concurrency:
+  group: private-activity-stock-import
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 19
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Read the exact published uploader revisions and stage only customer PDFs privately
+        working-directory: ${{ runner.temp }}
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p exact-activity-stock && cd exact-activity-stock
+          npm install --ignore-scripts --no-audit --no-fund --no-save @netlify/blobs@10.7.13
+          cat > extract.py <<'PY'
+          import json,re,sys,hashlib,zipfile
+          z=zipfile.ZipFile('source.zip')
+          expected=json.loads(sys.argv[1])
+          pattern=re.compile(r'^Etsy/(?:Activity_Book_A4|Activity_Book_Part_[0-9]+_PDF_Pages_[0-9]+-[0-9]+)\.pdf$')
+          found=[i for i in z.infolist() if pattern.fullmatch(i.filename)]
+          assert found and len(found)<=40 and len({i.filename for i in found})==len(found)
+          if expected is not None:
+           assert {p['name'] for p in expected}=={i.filename for i in found}
+          out=[]
+          for n,i in enumerate(sorted(found,key=lambda i:[int(x) for x in re.findall(r'\d+',i.filename)])):
+           assert 0<i.file_size<=50000000
+           data=z.read(i); assert data.startswith(b'%PDF-')
+           sha=hashlib.sha256(data).hexdigest()
+           if expected is not None:assert any(p['name']==i.filename and p['sha256']==sha for p in expected)
+           open(f'part-{n}.pdf','wb').write(data)
+           out.append({'file':f'part-{n}.pdf','sourceName':i.filename,'sha':sha,'size':len(data)})
+          print(json.dumps(out))
+          PY
+          cat > stage.mjs <<'JS'
+          import { getStore } from '@netlify/blobs';
+          import { createHash } from 'node:crypto';
+          import { execFileSync } from 'node:child_process';
+          import { writeFileSync, readFileSync, rmSync } from 'node:fs';
+          import assert from 'node:assert/strict';
+          const ID=/^[A-Za-z0-9_-]{32}$/, HASH=/^[a-f0-9]{64}$/, BUNDLE='activity-book-bundle';
+          const sourceSite='d1753fca-2098-4b96-a684-75921df7c3da', targetSite='47bda30e-4698-4cf5-bcd4-d59785e1f399';
+          const token=process.env.NETLIFY_AUTH_TOKEN;
+          assert.ok(token);
+          const source=getStore({name:'sapiver-poster-uploads',siteID:sourceSite,token,consistency:'strong'});
+          const dest=getStore({name:'private-phonics-downloads',siteID:targetSite,token,consistency:'strong'});
+          const J={type:'json',consistency:'strong'}, B={type:'arrayBuffer',consistency:'strong'};
+          const sha=b=>createHash('sha256').update(b).digest('hex');
+          const listings=new Map([
+           [4639960105,'post-a-letter'],[4638433843,'kitchen-band'],[4637668198,'pond-dipping-adventure'],[4636765832,'catch-the-bus'],[4635059255,'allotment-day'],[4634203548,'railway-station-adventure'],[4633521043,'robot-building'],[4632986610,'make-it-again'],[4632121550,'winter-library-visit'],[4630635389,'winter-star-hunt'],[4629646903,'winter-canal-walk'],[4629591258,'winter-music-parade'],[4627729057,'woodland-adventure'],[4626688605,'christmas-adventure']
+          ]);
+          const all=[];
+          for await(const page of source.list({prefix:'products/',paginate:true}))for(const blob of page.blobs)if(/^products\/[A-Za-z0-9_-]{32}\/record$/.test(blob.key))all.push(blob.key);
+          const selected=new Map();
+          for(let i=0;i<all.length;i+=10) await Promise.all(all.slice(i,i+10).map(async key=>{
+           const data=await source.get(key,J);
+           if(!listings.has(Number(data?.etsyListingId))||!ID.test(data?.currentRevision??'')||data.pendingRevision)return;
+           const id=Number(data.etsyListingId);
+           if(selected.has(id)){selected.set(id,null);return;}
+           selected.set(id,{productId:key.split('/')[1],revision:data.currentRevision});
+          }));
+          const bytes=async key=>{const x=await source.get(key,B);if(x===null)throw Error('missing-source');return Buffer.from(x);};
+          function extract(raw,expected){
+           writeFileSync('source.zip',raw,{mode:0o600});
+           const info=JSON.parse(execFileSync('python3',['extract.py',JSON.stringify(expected)],{encoding:'utf8',timeout:60000}));
+           const files=info.map(p=>({...p,data:readFileSync(p.file)}));
+           for(const p of info)rmSync(p.file,{force:true});
+           rmSync('source.zip',{force:true});
+           return files;
+          }
+          for(const [id,slug] of listings){
+           let stage='lookup';
+           try{
+            const chosen=selected.get(id);if(!chosen)throw Error('no-unique-published-revision');
+            const {productId,revision}=chosen;
+            const [state,revisionRecord]=await Promise.all([source.get('uploads/'+revision+'/state',J),source.get('products/'+productId+'/revisions/'+revision,J)]);
+            assert.ok(state?.phase==='published'&&Number(state.listingId)===id&&['activity-book',BUNDLE].includes(state.sourceKind)&&Number(revisionRecord?.listingId)===id&&revisionRecord.phase==='published'&&state.archiveKey==='uploads/'+revision+'/original.zip'&&HASH.test(state.sourceHash??'')&&state.plan?.sourceHash===state.sourceHash&&HASH.test(state.approvalHash??'')&&sha(JSON.stringify(state.plan))===state.approvalHash);
+            stage='source-integrity';
+            const raw=await bytes(state.archiveKey);
+            assert.equal(sha(raw),state.sourceHash);
+            const ed=[];
+            if(state.sourceKind===BUNDLE){
+             const members=state.plan.bundleCompanions;
+             assert.ok(Array.isArray(members)&&members.length===3&&new Set(members.map(x=>x.age)).size===3);
+             for(const m of members){
+              assert.ok(/^[4567]-[5678]$/.test(m.age)&&ID.test(m.storageRevision??'')&&HASH.test(m.sha256??'')&&Number.isSafeInteger(m.bytes)&&m.bytes>100&&m.bytes<=100000000&&Array.isArray(m.printable));
+              const fs=Buffer.alloc(m.bytes);
+              for(let offset=0;offset<m.bytes;offset+=2000000){const part=await bytes('uploads/'+m.storageRevision+'/bundle-companions/'+m.age+'/'+offset/2000000);assert.equal(part.length,Math.min(2000000,m.bytes-offset));part.copy(fs,offset);}
+              assert.equal(sha(fs),m.sha256);
+              ed.push({age:m.age,parts:extract(fs,m.printable)});
+             }
+            }else ed.push({age:'5-6',parts:extract(raw,null)});
+            stage='private-readback';
+            const available=[];
+            for(const e of ed)for(let i=0;i<e.parts.length;i++){
+             const p=e.parts[i], k=slug+'-'+e.age+'-'+p.sha+'.pdf';
+             const old=await dest.get(k,B);if(old===null)await dest.set(k,p.data,{onlyIfNew:true});else assert.equal(sha(Buffer.from(old)),p.sha);
+             const stored=await dest.get(k,B);assert.ok(stored&&stored.byteLength===p.size&&sha(Buffer.from(stored))===p.sha);
+             available.push({age:e.age,part:i+1,parts:e.parts.length,size:p.size,sha:p.sha,key:k});
+            }
+            console.log('ACTIVITY_STOCK '+JSON.stringify({id,slug,bundle:state.sourceKind===BUNDLE,available}));
+           }catch(e){console.log('ACTIVITY_HOLD '+id+' '+slug+' '+stage+' '+(e.message==='no-unique-published-revision'?'no-unique-published-revision':'not-verified'));}
+          }
+          JS
+          node stage.mjs

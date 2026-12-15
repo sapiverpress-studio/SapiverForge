@@ -45,7 +45,7 @@ jobs:
           const opts={token:process.env.NETLIFY_AUTH_TOKEN,consistency:'strong'};
           const direct=getStore({...opts,name:'private-phonics-downloads',siteID:'47bda30e-4698-4cf5-bcd4-d59785e1f399'});
           const etsy=getStore({...opts,name:'sapiver-poster-uploads',siteID:'d1753fca-2098-4b96-a684-75921df7c3da'});
-          const prefix='uploads/8aac1f43bbf1048702de8469f76ff9b35/delivery/';
+          const prefix='uploads/8aac1f43bbf1048702de8469f76ff9b3/delivery/';
           assert.match(prefix,/^uploads\/[A-Za-z0-9_-]{32}\/delivery\/$/);
           const sha='8aac1f43bbf1048702de8469f76ff9b353242a0e3fa8593a4486466b9a50eb2c';
           const verify=b=>b.length===16879367&&createHash('sha256').update(b).digest('hex')===sha;

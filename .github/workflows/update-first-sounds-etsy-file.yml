@@ -1,0 +1,134 @@
+name: Replace the existing First Sounds Etsy PDF
+on:
+  push:
+    branches: [hen-bea-first-sounds-production]
+    paths: ['.github/workflows/update-first-sounds-etsy-file.yml']
+permissions:
+  contents: read
+concurrency:
+  group: first-sounds-etsy-file-correction
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+    steps:
+      - name: Replace one buyer file and verify the existing Etsy listing
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          npm install --ignore-scripts --no-audit --no-fund --no-save @netlify/blobs@10.7.13
+          cat > update.mjs <<'JS'
+          
+          import {getStore} from '@netlify/blobs';
+          import assert from 'node:assert/strict';
+          import {createHash,createHmac,createCipheriv,createDecipheriv,randomBytes} from 'node:crypto';
+          const token=process.env.NETLIFY_AUTH_TOKEN;
+          const studio='d1753fca-2098-4b96-a684-75921df7c3da', direct='47bda30e-4698-4cf5-bcd4-d59785e1f399';
+          const team='68fe379a6eae166922e06395', listingId=4636854573, oldId=1542245393813;
+          const hash='a4e2804792cde1153749a96c04b924c5194269c53451fdd3718e4a7741e14519', size=8135309;
+          const oldName='01_First_Sounds_A4.pdf', newName='01_First_Sounds_Updated_A4.pdf';
+          const etsyStore=getStore({name:'sapiver-etsy-private',siteID:studio,token,consistency:'strong'});
+          const stock=getStore({name:'private-phonics-downloads',siteID:direct,token,consistency:'strong'});
+          const safeScope='shops_r shops_w listings_r listings_w'.split(' ');
+          const sha=x=>createHash('sha256').update(x).digest('hex');
+          let stage='new-pdf-readback';
+          try{
+           let asset;
+           for(let n=0;n<21;n++){
+            asset=await stock.get('first-sounds-'+hash+'.pdf',{type:'arrayBuffer'});
+            if(asset)break;
+            await new Promise(r=>setTimeout(r,7000));
+           }
+           assert.ok(asset&&asset.byteLength===size&&sha(Buffer.from(asset))===hash);
+           stage='existing-seller-connection';
+           async function config(name){
+            const r=await fetch('https://api.netlify.com/api/v1/accounts/'+team+'/env/'+name+'?site_id='+studio,{headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(12000)});
+            if(!r.ok)throw Error('env-http-'+r.status);
+            const obj=await r.json(), values=obj.values??[];
+            const found=values.find(v=>v.context==='production')??values.find(v=>v.context==='all');
+            assert.ok(typeof found?.value==='string'&&found.value.length>=12&&!found.value.includes('*')&&!found.value.startsWith('[redacted'));
+            return found.value;
+           }
+           const [appKey,shared,crypt]=await Promise.all(['ETSY_PRINTS_KEYSTRING','ETSY_PRINTS_SHARED_SECRET','CANVA_CLIENT_SECRET'].map(config));
+           const encKey=createHmac('sha256',crypt).update('sapiver-poster-gen-v1:etsy-stored-tokens').digest();
+           const snap=await etsyStore.getWithMetadata('primary',{type:'text'});
+           assert.ok(snap?.etag&&typeof snap.data==='string');
+           const [ver,iv,tag,data,extra]=snap.data.split('.');
+           assert.ok(ver==='v1'&&iv&&tag&&data&&!extra);
+           const de=createDecipheriv('aes-256-gcm',encKey,Buffer.from(iv,'base64url'));de.setAuthTag(Buffer.from(tag,'base64url'));
+           let seller=JSON.parse(Buffer.concat([de.update(Buffer.from(data,'base64url')),de.final()]));
+           const scopeOk=s=>safeScope.every(v=>s?.split(/\s+/).includes(v));
+           assert.ok(seller?.shop_name==='SapiverPrints'&&Number.isSafeInteger(seller.shop_id)&&seller.shop_id>0&&scopeOk(seller.scope)&&/^\d+\./.test(seller.access_token??''));
+           if(seller.expires_at<Date.now()+120000){
+            stage='refresh-authorized-seller-connection';
+            const lock='refresh/'+seller.connected_at+'/'+seller.expires_at;
+            const held=await etsyStore.setJSON(lock,{phase:'exchanging',at:Date.now()},{onlyIfNew:true});
+            assert.ok(held.modified,'Etsy refresh already claimed; resolve seller connection');
+            try{
+             const rr=await fetch('https://api.etsy.com/v3/public/oauth/token',{method:'POST',redirect:'error',signal:AbortSignal.timeout(15000),headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'refresh_token',client_id:appKey,refresh_token:seller.refresh_token})});
+             if(!rr.ok)throw Error('etsy-http-'+rr.status);
+             const t=await rr.json();
+             assert.ok(String(t.access_token??'').startsWith(seller.user_id+'.')&&String(t.refresh_token??'').startsWith(seller.user_id+'.')&&t.token_type?.toLowerCase()==='bearer'&&Number.isFinite(t.expires_in)&&t.expires_in>0&&scopeOk(t.scope));
+             seller={...seller,access_token:t.access_token,refresh_token:t.refresh_token,scope:t.scope,expires_at:Date.now()+t.expires_in*1000,refreshed_at:Date.now()};
+             const nonce=randomBytes(12), cipher=createCipheriv('aes-256-gcm',encKey,nonce);
+             const d=Buffer.concat([cipher.update(JSON.stringify(seller),'utf8'),cipher.final()]);
+             const dest=['v1',nonce.toString('base64url'),cipher.getAuthTag().toString('base64url'),d.toString('base64url')].join('.');
+             assert.ok((await etsyStore.set('primary',dest,{onlyIfMatch:snap.etag})).modified);
+             await etsyStore.setJSON(lock,{phase:'complete',at:Date.now()});
+            }catch(e){await etsyStore.setJSON(lock,{phase:'uncertain',at:Date.now()});throw e;}
+           }
+           const call=async(path,method='GET',body)=>{
+            const r=await fetch('https://openapi.etsy.com/v3/application'+path,{method,body,headers:{'x-api-key':appKey+':'+shared,'Authorization':'Bearer '+seller.access_token,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(35000)});
+            if(!r.ok)throw Error('etsy-http-'+r.status);
+            return r.status===204?null:r.json();
+           };
+           stage='read-existing-listing-and-single-file';
+           const route='/shops/'+seller.shop_id+'/listings/'+listingId+'/files';
+           const details=()=>call('/listings/'+listingId);
+           const files=async()=>{
+            const x=await call(route);assert.ok(Array.isArray(x?.results)&&x.count===x.results.length);return x.results;
+           };
+           const before=await details();
+           assert.ok(before.listing_id===listingId&&before.shop_id===seller.shop_id&&before.state==='active'&&(before.listing_type??before.type)==='download'&&/First Sounds/i.test(before.title));
+           const actual=await files();
+           const isNew=f=>f.filename===newName&&f.size_bytes===size&&f.listing_id===listingId&&Number.isSafeInteger(f.listing_file_id)&&f.listing_file_id!==oldId;
+           const isOld=f=>f.filename===oldName&&f.size_bytes===12693496&&f.listing_id===listingId&&f.listing_file_id===oldId;
+           assert.ok(actual.length>=1&&actual.length<=2&&actual.every(x=>isOld(x)||isNew(x))&&actual.filter(isNew).length<=1);
+           let replacement=actual.find(isNew);
+           if(!replacement){
+            assert.ok(actual.length===1&&actual.every(isOld));
+            stage='attach-corrected-pdf-before-removing-old';
+            const form=new FormData();
+            form.set('file',new Blob([asset],{type:'application/pdf'}),newName);
+            form.set('name',newName);form.set('rank','1');
+            const item=await call(route,'POST',form);
+            assert.ok(isNew(item));
+            const next=await files();
+            assert.ok(next.length===2&&next.some(isOld)&&next.some(f=>isNew(f)&&f.listing_file_id===item.listing_file_id));
+            replacement=item;
+           }
+           stage='remove-only-superseded-file';
+           const attached=await files();
+           assert.ok(attached.some(f=>isNew(f)&&f.listing_file_id===replacement.listing_file_id));
+           if(attached.some(isOld)){
+            assert.ok(attached.length===2&&attached.every(x=>isOld(x)||isNew(x)));
+            await call(route+'/'+oldId,'DELETE');
+           }
+           stage='verify-active-listing-and-corrected-pdf';
+           const after=await details(), delivery=await files();
+           assert.ok(delivery.length===1&&delivery.every(isNew));
+           for(const k of ['title','description','shop_section_id','state','listing_id','shop_id','listing_type'])assert.deepEqual(after[k],before[k]);
+           assert.deepEqual(after.price,before.price);
+           console.log('ETSY_FIRST_SOUNDS_UPDATED '+listingId+' '+delivery[0].listing_file_id+' '+delivery[0].size_bytes);
+          }catch(e){
+           const hint=/^(?:env|etsy)-http-\d{3}$/.test(e?.message??'')?e.message:'verification-stopped';
+           console.error('ETSY_FIRST_SOUNDS_HOLD '+stage+' '+hint);
+           process.exitCode=1;
+          }
+          
+          JS
+          node update.mjs

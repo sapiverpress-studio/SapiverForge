@@ -22,6 +22,7 @@ assert.equal((await run(request('review'))).status,503);
 mock.PHONICS_LIVE_CHECKOUT='enabled';
 const review=await run(request('review'));
 assert.equal(review.status,200);
+assert.equal(review.headers.get('referrer-policy'),'same-origin');
 const cookie=review.headers.get('set-cookie').split(';')[0], html=await review.text();
 assert.match(html,/Test premises/);
 assert.match(html,/required/);
@@ -37,6 +38,7 @@ assert.equal(order.status,exact?303:503);
 assert.equal(calls.length,exact?2:1);
 if(exact){
  assert.equal(order.headers.get('location'),'https://checkout.stripe.com/test-fixture');
+ assert.equal(order.headers.get('referrer-policy'),'no-referrer');
  const [,o]=calls[1];
  assert.equal(o.body.get('line_items[0][price]'),PRICE_ID);
  assert.equal(o.body.get('payment_intent_data[capture_method]'),'manual');

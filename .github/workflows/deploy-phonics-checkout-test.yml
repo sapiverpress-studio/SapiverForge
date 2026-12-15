@@ -1,0 +1,43 @@
+name: Deploy First Sounds test checkout
+on:
+  workflow_dispatch:
+  push:
+    branches: [hen-bea-direct-shop]
+    paths:
+      - '.github/workflows/deploy-phonics-checkout-test.yml'
+permissions:
+  contents: read
+concurrency:
+  group: first-sounds-sandbox-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/hen-bea-direct-shop'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check checkout and assemble sandbox-only files
+        run: |
+          node test/phonics-checkout-contract.mjs
+          stage="$RUNNER_TEMP/first-sounds-sandbox"
+          mkdir -p "$stage/public/shop/phonics" "$stage/netlify/functions"
+          cp public/shop/phonics/index.html "$stage/public/shop/phonics/"
+          cp netlify/functions/phonics-checkout.mjs "$stage/netlify/functions/"
+          cd "$stage"
+          npm init -y >/dev/null
+          npm install --ignore-scripts --save-exact @netlify/blobs@10.7.13
+          printf '%s\n' '[build]' '  publish = "public"' '  functions = "netlify/functions"' '[functions]' '  node_bundler = "esbuild"' > netlify.toml
+          printf 'User-agent: *\nDisallow: /\n' > public/robots.txt
+      - name: Deploy to sandbox project only
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: 843b2730-3526-4932-9c59-b7f5f9df961d
+        run: |
+          test -n "$NETLIFY_AUTH_TOKEN"
+          cd "$RUNNER_TEMP/first-sounds-sandbox"
+          npx --yes netlify-cli deploy --prod --site "$NETLIFY_SITE_ID" --dir public --functions netlify/functions --message "First Sounds sandbox only"

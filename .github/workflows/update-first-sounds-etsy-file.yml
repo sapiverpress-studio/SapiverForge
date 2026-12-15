@@ -14,6 +14,8 @@ jobs:
     timeout-minutes: 8
     env:
       NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      ETSY_PRINTS_KEYSTRING: ${{ secrets.ETSY_PRINTS_KEYSTRING }}
+      ETSY_PRINTS_SHARED_SECRET: ${{ secrets.ETSY_PRINTS_SHARED_SECRET }}
     steps:
       - name: Replace one buyer file and verify the existing Etsy listing
         shell: bash
@@ -45,13 +47,27 @@ jobs:
            }
            assert.ok(asset&&asset.byteLength===size&&sha(Buffer.from(asset))===hash);
            stage='existing-seller-connection';
-           async function config(name){
-            const r=await fetch('https://api.netlify.com/api/v1/accounts/'+team+'/env/'+name+'?site_id='+studio,{headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(12000)});
-            if(!r.ok)throw Error('env-http-'+r.status);
-            const obj=await r.json(), values=obj.values??[];
-            const found=values.find(v=>v.context==='production')??values.find(v=>v.context==='all');
-            assert.ok(typeof found?.value==='string'&&found.value.length>=12&&!found.value.includes('*')&&!found.value.startsWith('[redacted'));
-            return found.value;
+           async function config(name) {
+            const injected=process.env[name];
+            if(typeof injected==='string'&&injected.length>=12)return injected;
+            const nh={Authorization:'Bearer '+token},api='https://api.netlify.com/api/v1';
+            const site=await fetch(api+'/sites/'+studio,{headers:nh,redirect:'error',signal:AbortSignal.timeout(12000)});
+            if(!site.ok)throw Error('env-http-'+site.status);
+            const sj=await site.json();
+            assert.equal(sj.id,studio);
+            const accounts=[...new Set([sj.account_id,team,sj.account_slug].filter(x=>typeof x==='string'&&/^[A-Za-z0-9_-]+$/.test(x)))];
+            for(const account of accounts) {
+             for(const params of ['?site_id='+studio,'']){
+              const x=await fetch(api+'/accounts/'+account+'/env/'+name+params,{headers:nh,redirect:'error',signal:AbortSignal.timeout(12000)});
+              if(x.status===404)continue;
+              if(!x.ok)throw Error('env-http-'+x.status);
+              const r=await x.json(), vs=r.values??[];
+              const v=vs.find(a=>a.context==='production')??vs.find(a=>a.context==='all');
+              if(typeof v?.value==='string'&&v.value.length>=12&&!v.value.includes('*')&&!v.value.startsWith('[redacted'))return v.value;
+              throw Error('env-not-available-'+name);
+             }
+            }
+            throw Error('env-not-found-'+name);
            }
            const [appKey,shared,crypt]=await Promise.all(['ETSY_PRINTS_KEYSTRING','ETSY_PRINTS_SHARED_SECRET','CANVA_CLIENT_SECRET'].map(config));
            const encKey=createHmac('sha256',crypt).update('sapiver-poster-gen-v1:etsy-stored-tokens').digest();
@@ -125,7 +141,7 @@ jobs:
            assert.deepEqual(after.price,before.price);
            console.log('ETSY_FIRST_SOUNDS_UPDATED '+listingId+' '+delivery[0].listing_file_id+' '+delivery[0].size_bytes);
           }catch(e){
-           const hint=/^(?:env|etsy)-http-\d{3}$/.test(e?.message??'')?e.message:'verification-stopped';
+           const hint=/^(?:(?:env|etsy)-http-\d{3}|env-(?:not-found|not-available)-(?:CANVA_CLIENT_SECRET|ETSY_PRINTS_KEYSTRING|ETSY_PRINTS_SHARED_SECRET))$/.test(e?.message??'')?e.message:'verification-stopped';
            console.error('ETSY_FIRST_SOUNDS_HOLD '+stage+' '+hint);
            process.exitCode=1;
           }

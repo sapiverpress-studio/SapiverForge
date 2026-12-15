@@ -25,3 +25,38 @@ jobs:
         with:
           node-version: '24'
       - run: node --check netlify/functions/phonics-live.mjs && node --test test/phonics-live/*.test.mjs
+
+  stage_one_verified_etsy_pdf:
+    if: github.event_name == 'pull_request' && github.head_ref == 'hen-bea-first-sounds-production' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.number == 160
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Prepare the exact approved artwork PDF in the standard private upload slot
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          npm install --ignore-scripts --no-audit --no-fund --no-save @netlify/blobs@10.7.13
+          cat > stage.mjs <<'JS'
+          import {getStore} from '@netlify/blobs';
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          const opts={token:process.env.NETLIFY_AUTH_TOKEN,consistency:'strong'};
+          const direct=getStore({...opts,name:'private-phonics-downloads',siteID:'47bda30e-4698-4cf5-bcd4-d59785e1f399'});
+          const etsy=getStore({...opts,name:'sapiver-poster-uploads',siteID:'d1753fca-2098-4b96-a684-75921df7c3da'});
+          const prefix='uploads/8aac1f43bbf1048702de8469f76ff9b35/delivery/';
+          assert.match(prefix,/^uploads\/[A-Za-z0-9_-]{32}\/delivery\/$/);
+          const sha='8aac1f43bbf1048702de8469f76ff9b353242a0e3fa8593a4486466b9a50eb2c';
+          const verify=b=>b.length===16879367&&createHash('sha256').update(b).digest('hex')===sha;
+          const pdf=Buffer.from(await direct.get('first-sounds-'+sha+'.pdf',{type:'arrayBuffer'}));
+          assert.ok(verify(pdf));
+          const bytes=4500000;
+          const list=await Promise.all([0,1,2,3].map(async i=>{
+            await etsy.set(prefix+i,pdf.subarray(i*bytes,(i+1)*bytes),{onlyIfNew:true});
+            return Buffer.from(await etsy.get(prefix+i,{type:'arrayBuffer'}));
+          }));
+          assert.ok(verify(Buffer.concat(list)));
+          console.log('FIRST_SOUNDS_ETSY_ARTWORK_RESTAGED '+sha);
+          JS
+          node stage.mjs

@@ -36,7 +36,7 @@ function makeStore(){
  };
 }
 const environment=name=>globalThis.Netlify?.env?.get(name)??process.env[name];
-const env=name=>name==='PHONICS_MULTI_PACK_CHECKOUT'?DIRECT_PACKS.length===18&&environment(name)!=='disabled'?'enabled':'disabled':environment(name);
+const env=name=>name==='PHONICS_MULTI_PACK_CHECKOUT'?DIRECT_PACKS.length===19&&environment(name)!=='disabled'?'enabled':'disabled':environment(name);
 const legacy=DIRECT_PACKS[0];
 export default async req=>{
  const u=new URL(req.url);

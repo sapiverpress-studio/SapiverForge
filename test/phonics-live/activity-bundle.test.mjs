@@ -13,7 +13,7 @@ const a={key:'test-zip',sha:hash(zip),name:'Part-1.zip',kind:'zip',size:zip.leng
 const b={key:'test-guide',sha:hash(doc),name:'Start-Here.pdf',kind:'pdf',size:doc.length};
 const parts=[a,b];
 const side={slug:'sample-bundle',name:'Sample Bundle',sku:'test-activity-bundle-sku',size:zip.length+doc.length,sha:hash(JSON.stringify(parts)),files:parts,bundle:true,version:'sample-bundle-test-v1',productId:'prod_UnitFixture',pence:359};
-assert.equal(DIRECT_PACKS.length,18);
+assert.equal(DIRECT_PACKS.length,19);
 assert.equal(findPack('toString'),undefined);
 assert.equal(findSku(letter.sku),letter);
 const now=()=>1797333200000;

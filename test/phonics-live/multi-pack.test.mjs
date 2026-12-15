@@ -7,7 +7,7 @@ import {captureDecision,recoveryLink,recoverId,orderPayload} from '../../lib/pho
 import {liveHandler} from '../../lib/phonics-live/phonics-live.mjs';
 
 const [first,side,letter,words]=DIRECT_PACKS;
-assert.equal(DIRECT_PACKS.length,18);
+assert.equal(DIRECT_PACKS.length,19);
 assert.equal(findPack('toString'),undefined);
 assert.equal(findSku(letter.sku),letter);
 const now=()=>1797333200000;

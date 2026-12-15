@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {checkoutReady,consentMetadata,sellerDetails,reviewMarkup,PRICE_ID,PRODUCT_ID,ORIGIN,PDF_SHA256,PDF_SIZE,packFiles,FIRST_PRODUCT,validPackHash,PREVIOUS_COVER_PDF_SHA256,TERMS_VERSION} from '../../lib/phonics-live/seller-policy.mjs';
+import {checkoutReady,consentMetadata,sellerDetails,reviewMarkup,PRICE_ID,PRODUCT_ID,ORIGIN,PDF_SHA256,PDF_SIZE,packFiles,FIRST_PRODUCT,validPackHash,PREVIOUS_COVER_PDF_SHA256,PREVIOUS_LISTENING_PDF_SHA256,TERMS_VERSION} from '../../lib/phonics-live/seller-policy.mjs';
 const values={PHONICS_SELLER_LEGAL_NAME:'Test Trader',PHONICS_SELLER_PUBLIC_ADDRESS:'Test premises, HX1 1AA <not markup>',PHONICS_LIVE_CHECKOUT:'enabled'};
 const env=k=>values[k];
 const normal={env,origin:ORIGIN,price:{id:PRICE_ID,product:PRODUCT_ID,livemode:true,active:true,unit_amount:224,currency:'gbp',type:'one_time'},asset:{sha256:PDF_SHA256,size:PDF_SIZE},deliveryReady:true};
@@ -17,4 +17,5 @@ assert.equal(reviewMarkup(null),null);
 console.log('Live launch policy checks passed.');
 
 assert.equal(validPackHash(FIRST_PRODUCT,PREVIOUS_COVER_PDF_SHA256),true);
+assert.equal(validPackHash(FIRST_PRODUCT,PREVIOUS_LISTENING_PDF_SHA256),true);
 assert.equal(packFiles(FIRST_PRODUCT,PREVIOUS_COVER_PDF_SHA256)[0].sha,PDF_SHA256);

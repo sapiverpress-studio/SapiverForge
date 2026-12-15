@@ -1,12 +1,10 @@
-name: Read First Sounds Etsy settings before file replacement
-on:
-  push:
-    branches: [hen-bea-first-sounds-production]
-    paths: ['.github/workflows/check-first-sounds-etsy-live-settings.yml']
+name: Stage approved First Sounds artwork
+on: [push]
 permissions:
   contents: read
 jobs:
   settings:
+    if: github.ref == 'refs/heads/hen-bea-first-sounds-production' && github.event.head_commit.message == 'Issue one-time artwork transfer key'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:

@@ -14,7 +14,7 @@ const store={saveTerms:async(k,v)=>terms.set(k,v),loadTerms:async k=>terms.get(k
 const run=liveHandler({env:k=>mock[k],makeStore:()=>store,rand:()=>'a'.repeat(64),now:()=>1797333200000,fetcher:async(url,o)=>{
  calls.push([url,o]);
  if(url.endsWith(PRICE_ID))return Response.json({id:PRICE_ID,product:PRODUCT_ID,livemode:true,active:true,currency:'gbp',unit_amount:224,type:'one_time'});
- return Response.json({id:'cs_live_MockCheckout012345',url:'https://checkout.stripe.com/test-fixture',livemode:true});
+ return Response.json({id:'cs_live_MockCheckout012345',url:'https://checkout.stripe.com/test-fixture',livemode:true,payment_method_types:['card']});
 }});
 const request=(action,init)=>new Request(ORIGIN+'/api/phonics-live?action='+action,init);
 mock.PHONICS_LIVE_CHECKOUT='off';
@@ -31,7 +31,9 @@ const headers={origin:ORIGIN,cookie,'content-type':'application/x-www-form-urlen
 const start=(opts={})=>request('start',{method:'POST',headers:{...headers,...opts.headers},body:new URLSearchParams({csrf,terms_version:TERMS_VERSION,...opts.form})});
 assert.equal((await run(start())).status,400);
 assert.equal((await run(start({headers:{origin:'https://wrong.example'},form:{instant_download:'yes'}}))).status,403);
-assert.equal((await run(start({form:{csrf:'forged',instant_download:'yes'}}))).status,403);
+const expired=await run(start({form:{csrf:'forged',instant_download:'yes'}}));
+assert.equal(expired.status,403);
+assert.match(await expired.text(),/No payment was taken on this attempt.*Try checkout again/);
 assert.equal(calls.length,0);
 const order=await run(start({form:{instant_download:'yes'}}));
 assert.equal(order.status,exact?303:503);
@@ -43,6 +45,9 @@ if(exact){
  assert.equal(o.body.get('line_items[0][price]'),PRICE_ID);
  assert.equal(o.body.get('payment_intent_data[capture_method]'),'manual');
  assert.equal(o.body.get('metadata[instant_download]'),'yes');
+ assert.equal(o.body.get('allowed_payment_method_types[0]'),'card');
+ assert.equal(o.body.has('payment_method_types[0]'),false);
+ assert.equal(o.headers['Stripe-Version'],'2026-11-18.endive');
  assert.equal(terms.size,1);
  assert.equal(consents.size,1);
 }

@@ -11,7 +11,7 @@ const key='first-sounds-'+asset+'.pdf';
 const stage='upload-stage/first-sounds-'+asset+'/';
 const lookup='hen_bea_first_sounds_gbp_224_sandbox_v1';
 const reply=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow'}});
-export const config={path};
+export const config={path:'/api/provision-first-sounds'};
 export default async request=>{
  const u=new URL(request.url);
  if(request.method!=='POST'||u.origin!==root||u.pathname!==path||u.search||Date.now()>expires) return reply({ok:false},404);

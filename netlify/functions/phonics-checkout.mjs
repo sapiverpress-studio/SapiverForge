@@ -18,8 +18,9 @@ const getSettings = env => {
  const price=env('STRIPE_PHONICS_TEST_PRICE');
  const origin=env('PHONICS_TEST_ORIGIN');
  const file=env('PHONICS_TEST_BLOB_KEY');
- if(env('PHONICS_TEST_CHECKOUT')!=='true' || !usable(key,/^(?:sk|rk)_test_[a-zA-Z0-9]+$/) || !usable(price,/^price_[a-zA-Z0-9]+$/) || !usable(file,/^first-sounds-[a-f0-9]{64}\.pdf$/) || !usable(origin,/^https:\/\/[a-z0-9.-]+(?::[0-9]+)?$/)) return null;
- return {key,price,origin,file};
+ const access=env('PHONICS_TEST_ACCESS_HASH');
+ if(env('PHONICS_TEST_GATED_CHECKOUT')!=='true' || !usable(access,/^[a-f0-9]{64}$/) || !usable(key,/^(?:sk|rk)_test_[a-zA-Z0-9]+$/) || !usable(price,/^price_[a-zA-Z0-9]+$/) || !usable(file,/^first-sounds-[a-f0-9]{64}\.pdf$/) || !usable(origin,/^https:\/\/[a-z0-9.-]+(?::[0-9]+)?$/)) return null;
+ return {key,price,origin,file,access};
 };
 async function stripe(fetcher,key,path,params,idempotencyKey){
  const headers = {Authorization:'Bearer '+key,Accept:'application/json'};
@@ -36,6 +37,7 @@ export function checkoutHandler({env,fetcher=fetch,openFile,now=()=>Date.now(),n
   const ready=settings?.origin===url.origin;
   if(req.method==='GET' && url.searchParams.get('action')==='status') return json({ready:!!ready,mode:'test'});
   if(!ready) return page('Checkout is not open','<p>No payment was taken.</p>',503);
+  if(req.method==='GET' && url.searchParams.get('action')==='access') return page('Test checkout for First Sounds', `<p>£2.24 in Stripe test mode. No real payment will be taken.</p><form method="post" action="${ROUTE}"><input type="hidden" name="action" value="start"><p><label for="test-code">Test access code</label><br><input id="test-code" name="test_code" type="password" required maxlength="40" spellcheck="false" autocapitalize="none" autocomplete="off"></p><button>Continue to Stripe test checkout</button></form>`);
   const err=()=>page('Checkout unavailable','<p>We could not complete this test. Please try again from the shop.</p>',502);
   try{
    if(req.method==='POST' && !sameOrigin(req,url)) return page('Request not allowed','',403);
@@ -48,6 +50,8 @@ export function checkoutHandler({env,fetcher=fetch,openFile,now=()=>Date.now(),n
     form=new URLSearchParams(input);
    }
    if(form?.get('action')==='start'){
+    const accessCode=(form.get('test_code')||'').replace(/[\s-]/g,'').toLowerCase();
+    if(!usable(accessCode,/^[a-f0-9]{24}$/) || !eq(settings.access,hash(accessCode))) return page('Test access required','<p>Check the access code and try again.</p><p><a href="?action=access">Enter test access code</a></p>',403);
     const asset=await openFile(settings.file,{metadataOnly:true});
     if(!asset) return page('The test download is not ready','<p>No payment was taken.</p>',503);
     const price=await stripe(fetcher,settings.key,'prices/'+settings.price);

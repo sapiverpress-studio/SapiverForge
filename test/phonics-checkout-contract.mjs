@@ -3,7 +3,8 @@ import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {checkoutHandler} from '../netlify/functions/phonics-checkout.mjs';
 
-const cfg={STRIPE_PHONICS_TEST_KEY:'sk_test_unit',STRIPE_PHONICS_TEST_PRICE:'price_Unit',PHONICS_TEST_CHECKOUT:'true',PHONICS_TEST_ORIGIN:'https://preview.example',PHONICS_TEST_BLOB_KEY:'first-sounds-'+'b'.repeat(64)+'.pdf'};
+const accessCode='1'.repeat(24);
+const cfg={PHONICS_TEST_ACCESS_HASH:createHash('sha256').update(accessCode).digest('hex'),STRIPE_PHONICS_TEST_KEY:'sk_test_unit',STRIPE_PHONICS_TEST_PRICE:'price_Unit',PHONICS_TEST_GATED_CHECKOUT:'true',PHONICS_TEST_ORIGIN:'https://preview.example',PHONICS_TEST_BLOB_KEY:'first-sounds-'+'b'.repeat(64)+'.pdf'};
 const secret='a'.repeat(64), id='cs_test_ValidID1234567', product='hen-bea-first-sounds-a4-v1';
 const meta={product,asset:cfg.PHONICS_TEST_BLOB_KEY,browser:createHash('sha256').update(secret).digest('hex')};
 let paid=true, refund=0, disputed=false, hasAsset=true, wrongPrice=false, sessionLive=false, failed=false, downloads=0;
@@ -31,10 +32,13 @@ const run=checkoutHandler({env:n=>cfg[n],fetcher,openFile,nonce:()=>secret});
 const request=(path='',{method='GET',body,cookie=true,origin=cfg.PHONICS_TEST_ORIGIN}={})=>new Request(cfg.PHONICS_TEST_ORIGIN+'/api/phonics-checkout'+path,{
  method,body,headers:{...(body?{'content-type':'application/x-www-form-urlencoded',origin}:{}),...(cookie?{cookie:'__Host-sapiver_phonics_test='+secret}:{})}
 });
-const start=o=>request('',{method:'POST',body:'action=start',...o});
+const start=o=>request('',{method:'POST',body:'action=start&test_code='+accessCode,...o});
 const download=o=>request('',{method:'POST',body:'action=download&session_id='+id,...o});
 assert.deepEqual(await (await run(request('?action=status'))).json(),{ready:true,mode:'test'});
 assert.equal((await run(new Request('https://sapiverpress.example/api/phonics-checkout?action=status')).then(r=>r.json())).ready,false);
+assert.match(await (await run(request('?action=access'))).text(), /Continue to Stripe test checkout/);
+assert.equal((await run(start({body:'action=start'}))).status,403);
+assert.equal((await run(start({body:'action=start&test_code='+'3'.repeat(24)}))).status,403);
 const created=await run(start());
 assert.equal(created.status,303);
 assert.equal(created.headers.get('location'),'https://checkout.stripe.com/c/pay/valid');
@@ -66,4 +70,4 @@ assert.match(html,/noindex/);
 assert.match(html,/id="test-checkout" hidden/);
 assert.match(html,/free activities/);
 assert.doesNotMatch(html, /drive\.google|stripe\.com\/c\/pay/);
-console.log('15 checkout boundaries and product-page checks passed.');
+console.log('Checkout security boundaries and product-page checks passed.');

@@ -1,0 +1,72 @@
+name: Publish corrected First Sounds and SATPIN bundle
+on:
+  push:
+    branches: [hen-bea-first-sounds-production]
+    paths: ['.github/workflows/publish-first-sounds-listening-fix.yml']
+permissions:
+  contents: read
+concurrency:
+  group: first-sounds-production-receiver
+  cancel-in-progress: false
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/hen-bea-first-sounds-production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SITE: 47bda30e-4698-4cf5-bcd4-d59785e1f399
+      BASELINE: 6b215220753eea69450e134d
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 55759a7584aff534f04d67d254ccb19e7099d653
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 2c08345fd0c29ad4d53cf0bc78182d72b57a73c9
+          path: previous-release
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lib/activity-house/
+            /lib/companion-book-route.mjs
+            /netlify/functions/companion-book.mjs
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Reconcile production bytes without modifying production
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -eu
+          sed "s/6afc2d79bbca04e34524f8bc/$BASELINE/" scripts/verify-companion-live-baseline.mjs > "$RUNNER_TEMP/baseline.mjs"
+          node "$RUNNER_TEMP/baseline.mjs" baseline/public --reconcile
+          mkdir -p baseline/lib/activity-house baseline/lib/phonics-live
+          cp previous-release/lib/activity-house/*.mjs baseline/lib/activity-house/
+          cp previous-release/lib/companion-book-route.mjs baseline/lib/
+          cp previous-release/netlify/functions/companion-book.mjs baseline/netlify/functions/
+          cp lib/phonics-live/*.mjs baseline/lib/phonics-live/
+          cp netlify/functions/phonics-live.mjs netlify/functions/first-sounds-operations.mjs baseline/netlify/functions/
+          rm -f baseline/netlify/functions/phonics-stock-import.mjs
+          node --test test/phonics-live/*.test.mjs
+          cp public/shop/index.html baseline/public/shop/index.html
+          cp -r public/shop/activity public/shop/images baseline/public/shop/
+          for slug in first-sounds sounds-side-by-side one-more-letter satpin-word-explorers complete-satpin-bundle; do
+            cp -r "public/shop/phonics/$slug" baseline/public/shop/phonics/
+          done
+          mkdir -p baseline/scripts
+          cp scripts/verify-shop-release.mjs baseline/scripts/
+          cd baseline
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify private packs, publish once, and check every hosted checkout
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          cd baseline
+          node ../scripts/rebuild-private-corrected-pack.mjs ../release-input/first-sounds-listening-v2
+          node scripts/verify-shop-release.mjs

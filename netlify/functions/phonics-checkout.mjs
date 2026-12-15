@@ -70,7 +70,6 @@ export function checkoutHandler({env,fetcher=fetch,openFile,now=()=>Date.now(),n
     const next=new URL(session.url);
     if(session.livemode!==false) return err('not-test-checkout-session');
     if(next.origin!=='https://checkout.stripe.com'||next.username||next.password) return err('unexpected-checkout-host-'+(next.hostname.match(/^[a-zA-Z0-9.\-]{1,60}$/)?.[0]||'other'));
-    if(!/^\/(?:c\/)?pay\//.test(next.pathname)) return err('unexpected-checkout-route-'+(next.pathname.split('/')[1]?.match(/^[a-zA-Z0-9_-]{1,16}$/)?.[0]||'other'));
     return new Response(null,{status:303,headers:{...baseHeaders,Location:next.href,'Set-Cookie':COOKIE+'='+secret+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+MAX_AGE}});
    }
    if(!(req.method==='GET'&&sessionID) && form?.get('action')!=='download') return json({error:'Unknown action'},400);

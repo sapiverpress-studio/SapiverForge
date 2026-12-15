@@ -7,7 +7,6 @@ on:
       - '.github/workflows/deploy-phonics-checkout-test.yml'
       - 'public/shop/phonics/**'
       - 'netlify/functions/phonics-checkout.mjs'
-      - 'netlify/sandbox/provision-first-sounds.mjs'
       - 'test/phonics-checkout-contract.mjs'
 permissions:
   contents: read
@@ -22,6 +21,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          sparse-checkout: |
+            public/shop/phonics
+            netlify/functions
+            test
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -32,9 +35,6 @@ jobs:
           mkdir -p "$stage/public/shop/phonics" "$stage/netlify/functions"
           cp public/shop/phonics/index.html "$stage/public/shop/phonics/"
           cp netlify/functions/phonics-checkout.mjs "$stage/netlify/functions/"
-          if [ -f netlify/sandbox/provision-first-sounds.mjs ]; then
-            cp netlify/sandbox/provision-first-sounds.mjs "$stage/netlify/functions/"
-          fi
           cd "$stage"
           npm init -y >/dev/null
           npm install --ignore-scripts --save-exact @netlify/blobs@10.7.13

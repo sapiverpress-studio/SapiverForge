@@ -26,7 +26,7 @@ jobs:
           node-version: '24'
       - run: node --check netlify/functions/phonics-live.mjs && node --test test/phonics-live/*.test.mjs
   artwork_transfer:
-    if: github.ref == 'refs/heads/hen-bea-first-sounds-production' && github.event.head_commit.message == 'Issue scoped private artwork transfer'
+    if: github.event_name == 'pull_request' && github.head_ref == 'hen-bea-first-sounds-production' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.number == 159
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:

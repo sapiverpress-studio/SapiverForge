@@ -42,6 +42,8 @@ jobs:
           const alias='uploads/Nj6AopJP21SVn0NgldWQL4NzRH77sxv0/delivery/0';
           await dest.set(alias,Buffer.from(body),{onlyIfNew:true});
           assert.equal(digest(await dest.get(alias,{type:'arrayBuffer'})),hash);
-          console.log('FIRST_SOUNDS_ETSY_FILE_STAGED '+hash);
+          const receipt=await dest.get('uploads/Nj6AopJP21SVn0NgldWQL4NzRH77sxv0/state',{type:'json'});
+          assert.ok(receipt?.phase==='complete'&&receipt.listingId===4636854573&&receipt.sha===hash&&Number.isSafeInteger(receipt.file)&&receipt.file!==1542245393813);
+          console.log('FIRST_SOUNDS_ETSY_RECEIPT_VERIFIED '+receipt.listingId+' '+receipt.file+' '+receipt.sha);
           JS
           node staged.mjs

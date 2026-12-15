@@ -42,7 +42,7 @@ export function saveableTerms(seller){
   'Product: one printable 25-page A4 PDF. It is a digital download; no item will be posted. You need a PDF reader and, if you want a paper copy, an A4 printer.',
   'Total: £2.24 for one pack, including any applicable tax. There is no delivery charge and no subscription. Card payment is handled by Stripe.',
   'Check your product and email address before paying. After the payment is confirmed, you can download the pack from the confirmation page. We also email your order confirmation and a private link that works for seven days.',
-  'You usually have 14 days to cancel. If you explicitly agree to immediate delivery and acknowledge losing that right when the download starts, you cannot cancel for change of mind once the download begins. Your statutory rights are unaffected. If the PDF does not arrive or is faulty, please email us.',
+  'No change-of-mind refunds once your download has begun, if you agreed to immediate delivery and acknowledged that you would lose your 14-day right to cancel. If your download does not arrive, is faulty or is not as described, email support@sapiverpress.co.uk so we can help. This does not affect your statutory rights.',
   'We use the order email address and payment reference to fulfil and support your order. Buying this pack does not subscribe you to release emails.',
   `Terms version: ${TERMS_VERSION}`
  ].join('\n');

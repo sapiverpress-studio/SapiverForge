@@ -25,3 +25,40 @@ jobs:
         with:
           node-version: '24'
       - run: node --check netlify/functions/phonics-live.mjs && node --test test/phonics-live/*.test.mjs
+
+  audit_live_print_files:
+    if: github.event_name == 'pull_request' && github.head_ref == 'hen-bea-first-sounds-production' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.number == 160
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        slug: ["post-a-letter","kitchen-band","pond-dipping-adventure","catch-the-bus","railway-station-adventure","robot-building","make-it-again","winter-library-visit","winter-star-hunt","winter-canal-walk","winter-music-parade","woodland-adventure","allotment-day","christmas-adventure"]
+    env:
+      AUDIT_SLUG: ${{ matrix.slug }}
+      AUDIT_PUB: 'MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA2uJxZkh45D1hKnOcN1xi/ynapWEwTOzAD4HCWByAs1JENyenec1pLZNhcYnUDm+j912E8OvP5fmLMPcX9Y9/RWYcJlms3UBmBBDMTuzPJ8AyOxNHbdbT4JOCTU/vWHT3VRYvbqVPzAzuTZFazP4FFxWDvDC2Qz3zabgJVvgcQKfLPrprtxaPVqIHDmo84KaRT3EK81qlPIjEn8B42XHNUTl0fMqMrsRqGJ/xPEpryCo5x5Nd1YDwmGTwA9y9PoVdu/pTvfdAbT+g5BOmsr5RQUuQSbPeZ0/1F68PRM5R7WcfJAiPV+8Go41ZAFf6cuZjGi1wpuubOODIOtEFgXPa0/dgI3hcfiU7JX9pQJV/w5eK+qXxfrvq7z+FEv3BUTjSSBFGkIBTMBXeK7Hk82BpvW/xmo/e4149Ff8wL1q44A4Vb5OyclwQzhHVSJbAkNttezZRYqI3/hZ17CHuBZuv15d/INaO/fvxGicl6IgThi9mdqjZ70BCJLCsINyR5ujfAgMBAAE='
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            lib/phonics-live
+            scripts
+      - name: Read only the verified private pack files and encrypt them for the audit
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          cp scripts/export-print-audit.mjs "$RUNNER_TEMP/"
+          mkdir -p "$RUNNER_TEMP/phonics-audit"
+          cd "$RUNNER_TEMP"
+          npm install --ignore-scripts --no-audit --no-fund --no-save @netlify/blobs@10.7.13
+          REPO_ROOT="$GITHUB_WORKSPACE" node export-print-audit.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: print-audit-${{ matrix.slug }}-encrypted
+          path: ${{ runner.temp }}/phonics-audit/
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error

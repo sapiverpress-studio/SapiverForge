@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {liveHandler} from '../../lib/phonics-live/phonics-live.mjs';
 import {ORIGIN,PRICE_ID,PRODUCT_ID,TERMS_VERSION,PDF_SHA256} from '../../lib/phonics-live/seller-policy.mjs';
-import {createHash} from 'node:crypto';
+import {createHash,createHmac} from 'node:crypto';
 
 const mock={PHONICS_SELLER_LEGAL_NAME:'Example Trader',PHONICS_SELLER_PUBLIC_ADDRESS:'Test premises, HX1 1AA',PHONICS_LIVE_CHECKOUT:'enabled',PHONICS_LIVE_TAX_READY:'GB',PHONICS_LIVE_FULFILLMENT_READY:'true',
  PHONICS_LIVE_MAILERSEND_API_KEY:'only-unit-fixture',STRIPE_PHONICS_LIVE_KEY:'sk_live_unitfixture_notreal'.replace('_notreal','notreal'),
@@ -46,3 +46,21 @@ if(exact){
 }
 assert.equal((await run(request('download&session_id=cs_live_MockCheckout012345'))).status,403);
 console.log('Live checkout route guards passed'+(exact?' with the original PDF.':'.'));
+
+mock.PHONICS_LIVE_FULFILLMENT_READY='false';
+const before= calls.length;
+const staged=await run(request('status'));
+assert.deepEqual(await staged.json(),{ready:false});
+assert.equal((await run(request('review'))).status,503);
+const sendStaged=async(evt,sign=true)=>{
+ const raw=JSON.stringify(evt), t='1797333200';
+ const sig=createHmac('sha256',mock.STRIPE_PHONICS_LIVE_WEBHOOK_SECRET).update(t+'.'+raw).digest('hex');
+ return run(request('webhook',{method:'POST',headers:sign?{'stripe-signature':'t='+t+',v1='+sig}:{},body:raw}));
+};
+const unrelated={type:'checkout.session.completed',livemode:true,data:{object:{livemode:true,id:'cs_live_UnrelatedOrder123',metadata:{sku:'unrelated'}}}};
+assert.equal((await sendStaged(unrelated,false)).status,400);
+assert.equal((await sendStaged(unrelated)).status,200);
+unrelated.data.object.metadata.sku='hen-bea-first-sounds-a4-v1';
+assert.equal((await sendStaged(unrelated)).status,503);
+assert.equal(calls.length,before,'staged webhook made no payment or email calls');
+console.log('Staged endpoint can verify Stripe signatures with all fulfillment disabled.');

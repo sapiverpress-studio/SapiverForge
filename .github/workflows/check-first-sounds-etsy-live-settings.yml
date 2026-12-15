@@ -1,0 +1,44 @@
+name: Read First Sounds Etsy settings before file replacement
+on:
+  push:
+    branches: [hen-bea-first-sounds-production]
+    paths: ['.github/workflows/check-first-sounds-etsy-live-settings.yml']
+permissions:
+  contents: read
+jobs:
+  settings:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ETSY_PRINTS_KEYSTRING: ${{ secrets.ETSY_PRINTS_KEYSTRING }}
+      ETSY_PRINTS_SHARED_SECRET: ${{ secrets.ETSY_PRINTS_SHARED_SECRET }}
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+    steps:
+      - name: Verify listing settings and put exact corrected PDF in the uploader's private store
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          npm install --ignore-scripts --no-audit --no-fund --no-save @netlify/blobs@10.7.13
+          cat > staged.mjs <<'JS'
+          import { createHash } from 'node:crypto';
+          import { getStore } from '@netlify/blobs';
+          import assert from 'node:assert/strict';
+          const r=await fetch('https://api.etsy.com/v3/application/listings/4636854573',{headers:{'x-api-key':process.env.ETSY_PRINTS_KEYSTRING+':'+process.env.ETSY_PRINTS_SHARED_SECRET,Accept:'application/json'},redirect:'error'});
+          assert.ok(r.ok);
+          const l=await r.json();
+          assert.ok(l.listing_id===4636854573&&l.state==='active');
+          console.log('FIRST_SOUNDS_SETTINGS '+JSON.stringify(Object.fromEntries(['listing_id','shop_id','state','listing_type','type','shipping_profile_id','readiness_state_id','has_variations','is_personalizable','price','shop_section_id','taxonomy_id'].map(k=>[k,l[k]??null]))));
+          const token=process.env.NETLIFY_AUTH_TOKEN;
+          const from=getStore({name:'private-phonics-downloads',siteID:'47bda30e-4698-4cf5-bcd4-d59785e1f399',token,consistency:'strong'});
+          const dest=getStore({name:'sapiver-poster-uploads',siteID:'d1753fca-2098-4b96-a684-75921df7c3da',token,consistency:'strong'});
+          const hash='a4e2804792cde1153749a96c04b924c5194269c53451fdd3718e4a7741e14519';
+          const key='corrections/first-sounds/'+hash+'.pdf';
+          const digest=b=>createHash('sha256').update(Buffer.from(b)).digest('hex');
+          const body=await from.get('first-sounds-'+hash+'.pdf',{type:'arrayBuffer'});
+          assert.ok(body&&body.byteLength===8135309&&digest(body)===hash);
+          await dest.set(key,Buffer.from(body),{onlyIfNew:true});
+          const got=await dest.get(key,{type:'arrayBuffer'});
+          assert.ok(got&&digest(got)===hash);
+          console.log('FIRST_SOUNDS_ETSY_FILE_STAGED '+hash);
+          JS
+          node staged.mjs

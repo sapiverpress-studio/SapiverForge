@@ -10,15 +10,15 @@ let paid=true, refund=0, disputed=false, hasAsset=true, wrongPrice=false, sessio
 const fetcher=async (url,opts)=>{
  assert.match(url,/^https:\/\/api\.stripe\.com\//);
  if(failed) throw Error('network down');
- if(url.includes('/prices/')) return Response.json({livemode:false,active:true,currency:'gbp',unit_amount:wrongPrice?1:249,type:'one_time'});
+ if(url.includes('/prices/')) return Response.json({livemode:false,active:true,currency:'gbp',unit_amount:wrongPrice?249:224,type:'one_time'});
  if(url.endsWith('/checkout/sessions')){
   assert.equal(opts.body.get('metadata[asset]'),cfg.PHONICS_TEST_BLOB_KEY);
   assert.equal(opts.body.get('line_items[0][price]'),cfg.STRIPE_PHONICS_TEST_PRICE);
   assert.equal(opts.body.get('success_url'),'https://preview.example/api/phonics-checkout?session_id={CHECKOUT_SESSION_ID}');
   return Response.json({livemode:false,url:'https://checkout.stripe.com/c/pay/valid'});
  }
- if(url.includes('payment_intents')) return Response.json({livemode:false,status:'succeeded',currency:'gbp',amount_received:249,latest_charge:{paid:true,amount_refunded:refund,disputed}});
- return Response.json({id,livemode:sessionLive,mode:'payment',status:'complete',payment_status:paid?'paid':'unpaid',currency:'gbp',amount_total:249,metadata:meta,payment_intent:'pi_Unit'});
+ if(url.includes('payment_intents')) return Response.json({livemode:false,status:'succeeded',currency:'gbp',amount_received:224,latest_charge:{paid:true,amount_refunded:refund,disputed}});
+ return Response.json({id,livemode:sessionLive,mode:'payment',status:'complete',payment_status:paid?'paid':'unpaid',currency:'gbp',amount_total:224,metadata:meta,payment_intent:'pi_Unit'});
 };
 const openFile=async (key,{metadataOnly})=>{
  assert.equal(key,cfg.PHONICS_TEST_BLOB_KEY);
@@ -42,7 +42,7 @@ assert.match(created.headers.get('set-cookie'),/Secure; HttpOnly; SameSite=Lax/)
 assert.equal((await run(start({origin:'https://elsewhere.example'}))).status,403);
 assert.equal((await run(download({cookie:false}))).status,403);
 paid=false; assert.equal((await run(download())).status,403); paid=true;
-refund=249; assert.equal((await run(download())).status,403); refund=0;
+refund=224; assert.equal((await run(download())).status,403); refund=0;
 disputed=true; assert.equal((await run(download())).status,403); disputed=false;
 sessionLive=true; assert.equal((await run(download())).status,403); sessionLive=false;
 meta.browser='e'.repeat(64); assert.equal((await run(download())).status,403); meta.browser=createHash('sha256').update(secret).digest('hex');

@@ -51,7 +51,7 @@ export function checkoutHandler({env,fetcher=fetch,openFile,now=()=>Date.now(),n
     const asset=await openFile(settings.file,{metadataOnly:true});
     if(!asset) return page('The test download is not ready','<p>No payment was taken.</p>',503);
     const price=await stripe(fetcher,settings.key,'prices/'+settings.price);
-    if(price?.livemode!==false || price.active!==true || price.currency!=='gbp' || price.unit_amount!==249 || price.type!=='one_time') return err();
+    if(price?.livemode!==false || price.active!==true || price.currency!=='gbp' || price.unit_amount!==224 || price.type!=='one_time') return err();
     const secret=nonce();
     const session=await stripe(fetcher,settings.key,'checkout/sessions',new URLSearchParams({
      mode:'payment','line_items[0][price]':settings.price,'line_items[0][quantity]':'1','payment_method_types[0]':'card','metadata[product]':PRODUCT,'metadata[browser]':hash(secret),'metadata[asset]':settings.file,
@@ -67,11 +67,11 @@ export function checkoutHandler({env,fetcher=fetch,openFile,now=()=>Date.now(),n
    if(!usable(id,/^cs_test_[a-zA-Z0-9_]{10,200}$/) || !usable(proof,/^[a-f0-9]{64}$/)) return page('Download not available','<p>Open the confirmation in the browser used for checkout.</p>',403);
    const s=await stripe(fetcher,settings.key,'checkout/sessions/'+id);
    if(s.id!==id || s.livemode!==false || s.status!=='complete' || s.mode!=='payment' || s.payment_status!=='paid' ||
-    s.currency!=='gbp' || s.amount_total!==249 || s.metadata?.product!==PRODUCT || s.metadata?.asset!==settings.file ||
+    s.currency!=='gbp' || s.amount_total!==224 || s.metadata?.product!==PRODUCT || s.metadata?.asset!==settings.file ||
     !usable(s.metadata?.browser,/^[a-f0-9]{64}$/) || !eq(s.metadata.browser,hash(proof)) ||
     !usable(s.payment_intent,/^pi_[a-zA-Z0-9]+$/)) return page('Download not available','<p>This test order isn’t confirmed for this browser.</p>',403);
    const p=await stripe(fetcher,settings.key,'payment_intents/'+s.payment_intent+'?expand%5B%5D=latest_charge');
-   if(p.livemode!==false || p.status!=='succeeded' || p.currency!=='gbp' || p.amount_received!==249 ||
+   if(p.livemode!==false || p.status!=='succeeded' || p.currency!=='gbp' || p.amount_received!==224 ||
     p.latest_charge?.paid!==true || p.latest_charge?.amount_refunded!==0 || p.latest_charge?.disputed!==false) return page('Download not available','<p>This test payment could not be verified.</p>',403);
    if(req.method==='GET') return page('Test payment confirmed',`<p>No real payment was taken.</p><form method="post" action="${ROUTE}"><input type="hidden" name="action" value="download"><input type="hidden" name="session_id" value="${id}"><button>Download First Sounds (PDF)</button></form>`);
    const file=await openFile(settings.file,{metadataOnly:false});

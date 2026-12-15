@@ -1,0 +1,32 @@
+name: Prepare private First Sounds correction transfer
+on:
+  push:
+    branches: [hen-bea-first-sounds-production]
+    paths: ['.github/workflows/prepare-private-phonics-correction.yml']
+permissions:
+  contents: read
+jobs:
+  key:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+    steps:
+      - name: Prepare a one-time encryption public key
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          npm install --ignore-scripts --no-audit --no-fund --no-save @netlify/blobs@10.7.13
+          cat > session.mjs <<'JS'
+          import {generateKeyPairSync} from 'node:crypto';
+          import {getStore} from '@netlify/blobs';
+          import assert from 'node:assert/strict';
+          const store=getStore({name:'phonics-listen-correction-staging',siteID:'47bda30e-4698-4cf5-bcd4-d59785e1f399',token:process.env.NETLIFY_AUTH_TOKEN,consistency:'strong'});
+          const {privateKey,publicKey}=generateKeyPairSync('rsa',{modulusLength:3072,publicKeyEncoding:{type:'spki',format:'der'},privateKeyEncoding:{type:'pkcs8',format:'pem'}});
+          const id='first-sounds-listening-v2';
+          const wrote=await store.setJSON(id,{privateKey,expires:Date.now()+3600000},{onlyIfNew:true});
+          assert.ok(wrote.modified,'One-time key already exists; do not replace it');
+          console.log('CORRECTION_PUBLIC_KEY '+publicKey.toString('base64'));
+          JS
+          node session.mjs

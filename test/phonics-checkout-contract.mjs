@@ -12,25 +12,27 @@ const cfg={PHONICS_TEST_ACCESS_HASH:createHash('sha256').update(accessCode).dige
 const now=1797325200000;
 cfg.PHONICS_TEST_RECOVERY_KEY='d'.repeat(64);
 cfg.PHONICS_TEST_STRIPE_WEBHOOK_SECRET='whsec_unitTestNoRealSecret123';
-cfg.PHONICS_TEST_BREVO_KEY='unit-test-only';
+cfg.MAILERSEND_API_KEY='unit-test-only';
 cfg.PHONICS_TEST_EMAIL_TO='buyer@example.test';
 cfg.PHONICS_TEST_EMAIL_FROM='orders@example.test';
-cfg.PHONICS_TEST_EMAIL_MODE='provider-sandbox';
-let buyer='buyer@example.test', sent=0, providerMode='drop';
+cfg.PHONICS_TEST_EMAIL_MODE='approved-owner-test';
+let buyer='buyer@example.test', sent=0, providerResponse='accepted';
 let seen=new Set();
 const secret='a'.repeat(64), id='cs_test_ValidID1234567', product='hen-bea-first-sounds-a4-v1';
 const meta={product,asset:cfg.PHONICS_TEST_BLOB_KEY,browser:createHash('sha256').update(secret).digest('hex')};
 let paid=true, refund=0, disputed=false, hasAsset=true, wrongPrice=false, sessionLive=false, failed=false, downloads=0;
 const fetcher=async (url,opts)=>{
- if(url==='https://api.brevo.com/v3/smtp/email'){
+ if(url==='https://api.mailersend.com/v1/email'){
   sent++;
   const m=JSON.parse(opts.body);
   assert.deepEqual(m.to,[{email:buyer}]);
   assert.match(m.subject,/First Sounds/);
-  assert.match(m.textContent,/25-page A4 PDF/);
-  assert.equal(m.headers['X-Sib-Sandbox'],providerMode);
-  assert.doesNotMatch(m.textContent,/newsletter|subscribe/i);
-  return Response.json({messageId:'test-only'});
+  assert.match(m.text,/25-page A4 PDF/);
+  assert.equal(opts.headers.Authorization,'Bearer unit-test-only');
+  assert.deepEqual(m.settings,{track_clicks:false,track_opens:false,track_content:false});
+  assert.doesNotMatch(m.text,/newsletter|subscribe/i);
+  if(providerResponse==='paused')return new Response(null,{status:202,headers:{'x-message-id':'test-only','x-send-paused':'true'}});
+  return new Response(null,{status:202,headers:{'x-message-id':'test-only'}});
  }
  assert.match(url,/^https:\/\/api\.stripe\.com\//);
  if(failed) throw Error('network down');
@@ -139,16 +141,17 @@ assert.equal((await (await run(makeHook())).json()).ignored,true);
 buyer='buyer@example.test';
 paid=false;assert.equal((await (await run(makeHook())).json()).ignored,true);paid=true;
 cfg.PHONICS_TEST_EMAIL_MODE='off';assert.equal((await run(makeHook())).status,503);
-cfg.PHONICS_TEST_EMAIL_MODE='provider-sandbox';
+cfg.PHONICS_TEST_EMAIL_MODE='approved-owner-test';
 assert.equal(sent,0);
 const notices=await Promise.all([run(makeHook()),run(makeHook())]);
 const jsonNotices=await Promise.all(notices.map(r=>r.json()));
-assert.equal(jsonNotices.filter(n=>n.providerAccepted&&n.sandbox).length,1);
+assert.equal(jsonNotices.filter(n=>n.providerAccepted&&!n.sandbox).length,1);
 assert.equal(jsonNotices.filter(n=>n.duplicate).length,1);
 assert.equal(sent,1);
 cfg.PHONICS_TEST_EMAIL_MODE='approved-owner-test';
-providerMode=undefined;
-assert.equal((await (await run(makeHook())).json()).sandbox,false);
+providerResponse='paused';
+seen.clear();
+assert.equal((await run(makeHook())).status,502);
 assert.equal(sent,2);
 cfg.STRIPE_PHONICS_TEST_KEY='sk_live_donotuse';
 assert.equal((await run(start())).status,503);
@@ -161,3 +164,4 @@ assert.match(html,/id="test-checkout" hidden/);
 assert.match(html,/free activities/);
 assert.doesNotMatch(html, /drive\.google|stripe\.com\/c\/pay/);
 console.log('Checkout security boundaries and product-page checks passed.');
+

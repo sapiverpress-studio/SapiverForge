@@ -134,21 +134,22 @@ async function orderWebhook({req,url,settings,env,fetcher,claimNotice,now}){
  const address=s.customer_details?.email;
  const allow=env('PHONICS_TEST_EMAIL_TO');
  const sender=env('PHONICS_TEST_EMAIL_FROM');
- const api=env('PHONICS_TEST_BREVO_KEY');
+ const api=env('MAILERSEND_API_KEY');
  const mode=env('PHONICS_TEST_EMAIL_MODE');
  const link=mailLink(settings,s,env('PHONICS_TEST_RECOVERY_KEY'));
  if(!usable(address,EMAIL)||!usable(allow,EMAIL)||address.toLowerCase()!==allow.toLowerCase())return json({received:true,ignored:true});
- if(!link||s.created+RECOVERY_AGE<=Math.floor(now()/1000)||!usable(sender,EMAIL)||!api||!['provider-sandbox','approved-owner-test'].includes(mode))return json({error:'Email delivery is disabled'},503);
+ if(!link||s.created+RECOVERY_AGE<=Math.floor(now()/1000)||!usable(sender,EMAIL)||!api||mode!=='approved-owner-test')return json({error:'Email delivery is disabled'},503);
  // One immutable, address-free duplicate-suppression marker per order per mode.
  // An ambiguous provider failure must be investigated; do not blindly resend.
  const claimed=await claimNotice(hash(mode+'\n'+s.id));
  if(!claimed)return json({received:true,duplicate:true});
- const response=await fetcher('https://api.brevo.com/v3/smtp/email',{method:'POST',redirect:'error',signal:AbortSignal.timeout(8000),
-  headers:{'api-key':api,'Content-Type':'application/json',Accept:'application/json'},
-  body:JSON.stringify({sender:{name:'Sapiver Press',email:sender},to:[{email:address}],subject:SUBJECT,
-   textContent:emailBody(link),headers:mode==='provider-sandbox'?{'X-Sib-Sandbox':'drop'}:{}})});
- if(!response.ok||!((await response.json())?.messageId))return json({error:'Provider did not acknowledge delivery'},502);
- return json({received:true,providerAccepted:true,sandbox:mode==='provider-sandbox'});
+ const response=await fetcher('https://api.mailersend.com/v1/email',{method:'POST',redirect:'error',signal:AbortSignal.timeout(8000),
+  headers:{Authorization:'Bearer '+api,'Content-Type':'application/json',Accept:'application/json'},
+  body:JSON.stringify({from:{name:'Sapiver Press',email:sender},to:[{email:address}],subject:SUBJECT,
+   text:emailBody(link),settings:{track_clicks:false,track_opens:false,track_content:false}})});
+ if(response.status!==202||!response.headers.get('x-message-id')||response.headers.get('x-send-paused')==='true'
+   ||(await response.text()).trim())return json({error:'Provider did not acknowledge delivery'},502);
+ return json({received:true,providerAccepted:true,sandbox:false});
 }
 
 export function checkoutHandler({env,fetcher=fetch,openFile,claimNotice=async()=>false,now=()=>Date.now(),nonce=()=>randomBytes(32).toString('hex')}){
@@ -234,3 +235,4 @@ const runtime = checkoutHandler({
  }
 });
 export default runtime;
+

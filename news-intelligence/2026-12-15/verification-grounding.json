@@ -1,0 +1,574 @@
+{
+  "searchEntryPoint": {
+    "renderedContent": "<style>\n.container {\n  align-items: center;\n  border-radius: 8px;\n  display: flex;\n  font-family: Google Sans, Roboto, sans-serif;\n  font-size: 14px;\n  line-height: 20px;\n  padding: 8px 12px;\n}\n.chip {\n  display: inline-block;\n  border: solid 1px;\n  border-radius: 16px;\n  min-width: 14px;\n  padding: 5px 16px;\n  text-align: center;\n  user-select: none;\n  margin: 0 8px;\n  -webkit-tap-highlight-color: transparent;\n}\n.carousel {\n  overflow: auto;\n  scrollbar-width: none;\n  white-space: nowrap;\n  margin-right: -12px;\n}\n.headline {\n  display: flex;\n  margin-right: 4px;\n}\n.gradient-container {\n  position: relative;\n}\n.gradient {\n  position: absolute;\n  transform: translate(3px, -9px);\n  height: 36px;\n  width: 9px;\n}\n@media (prefers-color-scheme: light) {\n  .container {\n    background-color: #fafafa;\n    box-shadow: 0 0 0 1px #0000000f;\n  }\n  .headline-label {\n    color: #1f1f1f;\n  }\n  .chip {\n    background-color: #ffffff;\n    border-color: #d2d2d2;\n    color: #5e5e5e;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #f2f2f2;\n  }\n  .chip:focus {\n    background-color: #f2f2f2;\n  }\n  .chip:active {\n    background-color: #d8d8d8;\n    border-color: #b6b6b6;\n  }\n  .logo-dark {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #fafafa 15%, #fafafa00 100%);\n  }\n}\n@media (prefers-color-scheme: dark) {\n  .container {\n    background-color: #1f1f1f;\n    box-shadow: 0 0 0 1px #ffffff26;\n  }\n  .headline-label {\n    color: #fff;\n  }\n  .chip {\n    background-color: #2c2c2c;\n    border-color: #3c4043;\n    color: #fff;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #353536;\n  }\n  .chip:focus {\n    background-color: #353536;\n  }\n  .chip:active {\n    background-color: #464849;\n    border-color: #53575b;\n  }\n  .logo-light {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #1f1f1f 15%, #1f1f1f00 100%);\n  }\n}\n</style>\n<div class=\"container\">\n  <div class=\"headline\">\n    <svg class=\"logo-light\" width=\"18\" height=\"18\" viewBox=\"9 9 35 35\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M42.8622 27.0064C42.8622 25.7839 42.7525 24.6084 42.5487 23.4799H26.3109V30.1568H35.5897C35.1821 32.3041 33.9596 34.1222 32.1258 35.3448V39.6864H37.7213C40.9814 36.677 42.8622 32.2571 42.8622 27.0064V27.0064Z\" fill=\"#4285F4\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 43.8555C30.9659 43.8555 34.8687 42.3195 37.7213 39.6863L32.1258 35.3447C30.5898 36.3792 28.6306 37.0061 26.3109 37.0061C21.8282 37.0061 18.0195 33.9811 16.6559 29.906H10.9194V34.3573C13.7563 39.9841 19.5712 43.8555 26.3109 43.8555V43.8555Z\" fill=\"#34A853\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M16.6559 29.8904C16.3111 28.8559 16.1074 27.7588 16.1074 26.6146C16.1074 25.4704 16.3111 24.3733 16.6559 23.3388V18.8875H10.9194C9.74388 21.2072 9.06992 23.8247 9.06992 26.6146C9.06992 29.4045 9.74388 32.022 10.9194 34.3417L15.3864 30.8621L16.6559 29.8904V29.8904Z\" fill=\"#FBBC05\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 16.2386C28.85 16.2386 31.107 17.1164 32.9095 18.8091L37.8466 13.8719C34.853 11.082 30.9659 9.3736 26.3109 9.3736C19.5712 9.3736 13.7563 13.245 10.9194 18.8875L16.6559 23.3388C18.0195 19.2636 21.8282 16.2386 26.3109 16.2386V16.2386Z\" fill=\"#EA4335\"/>\n    </svg>\n    <svg class=\"logo-dark\" width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" xmlns=\"http://www.w3.org/2000/svg\">\n      <circle cx=\"24\" cy=\"23\" fill=\"#FFF\" r=\"22\"/>\n      <path d=\"M33.76 34.26c2.75-2.56 4.49-6.37 4.49-11.26 0-.89-.08-1.84-.29-3H24.01v5.99h8.03c-.4 2.02-1.5 3.56-3.07 4.56v.75l3.91 2.97h.88z\" fill=\"#4285F4\"/>\n      <path d=\"M15.58 25.77A8.845 8.845 0 0 0 24 31.86c1.92 0 3.62-.46 4.97-1.31l4.79 3.71C31.14 36.7 27.65 38 24 38c-5.93 0-11.01-3.4-13.45-8.36l.17-1.01 4.06-2.85h.8z\" fill=\"#34A853\"/>\n      <path d=\"M15.59 20.21a8.864 8.864 0 0 0 0 5.58l-5.03 3.86c-.98-2-1.53-4.25-1.53-6.64 0-2.39.55-4.64 1.53-6.64l1-.22 3.81 2.98.22 1.08z\" fill=\"#FBBC05\"/>\n      <path d=\"M24 14.14c2.11 0 4.02.75 5.52 1.98l4.36-4.36C31.22 9.43 27.81 8 24 8c-5.93 0-11.01 3.4-13.45 8.36l5.03 3.85A8.86 8.86 0 0 1 24 14.14z\" fill=\"#EA4335\"/>\n    </svg>\n    <div class=\"gradient-container\"><div class=\"gradient\"></div></div>\n  </div>\n  <div class=\"carousel\">\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22OpenAI%22+%22Skydive%22+OR+site:openai.com/index/meet-skydive&client=app-vertex-grounding&safesearch=active\">&quot;OpenAI&quot; &quot;Skydive&quot; OR site:openai.com/index/meet-skydive</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Gemini+Agent%22+site:gemini.google+OR+%22Google%22+%22Gemini+Agent%22+agent&client=app-vertex-grounding&safesearch=active\">&quot;Gemini Agent&quot; site:gemini.google OR &quot;Google&quot; &quot;Gemini Agent&quot; agent</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Florida+AG%22+OR+%22Uthmeier%22+Meta+Muse+investigation&client=app-vertex-grounding&safesearch=active\">&quot;Florida AG&quot; OR &quot;Uthmeier&quot; Meta Muse investigation</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22TeraWulf%22+%22Anthropic%22+junk+bond+OR+%228.6%25%22+OR+%22%245.25+billion%22&client=app-vertex-grounding&safesearch=active\">&quot;TeraWulf&quot; &quot;Anthropic&quot; junk bond OR &quot;8.6%&quot; OR &quot;$5.25 billion&quot;</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Jensen+Huang%22+%22Jay+Clayton%22+NYT+OR+%22New+York+Times%22+%22national+security%22&client=app-vertex-grounding&safesearch=active\">&quot;Jensen Huang&quot; &quot;Jay Clayton&quot; NYT OR &quot;New York Times&quot; &quot;national security&quot;</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22DeepSeek-v4.1-Flash%22+OR+%22DeepSeek-v4.1%22+OR+%22DeepSeek%22+1214+updates&client=app-vertex-grounding&safesearch=active\">&quot;DeepSeek-v4.1-Flash&quot; OR &quot;DeepSeek-v4.1&quot; OR &quot;DeepSeek&quot; 1214 updates</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Nscale%22+%22Ionic+Digital%22+merger+Reuters+2026&client=app-vertex-grounding&safesearch=active\">&quot;Nscale&quot; &quot;Ionic Digital&quot; merger Reuters 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Jensen+Huang%22+%22Trump%22+G20+dinner+%22Washington+Examiner%22+OR+Mar-a-Lago&client=app-vertex-grounding&safesearch=active\">&quot;Jensen Huang&quot; &quot;Trump&quot; G20 dinner &quot;Washington Examiner&quot; OR Mar-a-Lago</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=Cloudflare+8.6+billion+AI+lab+deal+computing+infrastructure&client=app-vertex-grounding&safesearch=active\">Cloudflare 8.6 billion AI lab deal computing infrastructure</a>\n  </div>\n</div>"
+  },
+  "groundingChunks": [
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGVIc3nHHd6uGtRxtWyCpw35zNV3_eB0XiP9qidQ_27XkESxvlOcWXqc--q4ewfsvH_mUdLTQBezMQcMSa9-pH3TDfAmkU7aCuOeQ7rmOlkrG5c0-4vT_a-KSET",
+        "title": "openai.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEDQ3xq0jemmh1XWXk2MAZi6oz2T4F_35je4kDP-R9jimv-Ae1vkU4AyOZTLe0fPj9OHlVc2YEa7g_ZSHyrGNUwZDeI1Mki81KpMSyJA5swoO_wS8hAI3YqB_Up1GC5sGgdI7DtbjiQc0sEb9Bo6DM2GG7lmBeDvKeDT49gtkR59w6xbbUCTIQwTXq5IQzIEEeFZg==",
+        "title": "openai.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEpq4XYs6JjUVazICOfoZSH02mzTrRU4w4hoesZFaMo3bJOHl81zKI3Nld6ssRKoRK3SSN6Ck8UwJ-QBb1CRoKZO9c7PuwrV90ESHuc-7BSmvrs7zv_x7H60MZBA8P5SYqmlwsEUl_0kO36oq5LqrtUpkzc6Y7WM5fs",
+        "title": "fastcompany.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFb-Ae3IS6_8w3tKrTqqLyD1QF3IFyBU8zlHGGzDtDpLq_NN6qpFRIn5AIimyhHwCrzvoZ-rDzo4_de9DiNFSXpNHXSag3R9hq0anxDFSjXmLeiaOxddtcRDCq2tPo-YiRtW-gwVe2qNzAUQ7E9ajbJY2dNQXwKM86OQf3E8RQue09m68XwmhDvtVNkjXyB5Y83VQWtqGsP",
+        "title": "techcrunch.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHrtLPmU-otBnFZtCWo0bEjhxzbXKJIiJ1KLvA7c4H-jpGp8F3rYz0UDsyQO5EJ2f-1AYYbt0c1FN7VIH7I2UuvVO1yxoUR-VBM2ToHAeww4drIYZfzeq0uqGWFScH4Zi2I_qk=",
+        "title": "deepseek.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEFlwkLUPtielzRX35RcEdxpy9DRw31hA0P4vdZho4iuyexOkFgTpUDVPfdXuzeSo38-jiKJbEBke5OSCJHRycpGIy5x8ZkCF8BEX_dWLBT6QffMQn8vVvpDsCt",
+        "title": "deepseek.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEhsAFd7jLtFxy9SqXjoG9gc8bYSPtSd9FDrz7mb5MuoUAfpgmoe-vGBNPMKlxysKxJylsphWTCtwof4gSdgp_ZcQXCwB5BKedgO6q1KH864equThwKm2w37ql6XjUJJ08=",
+        "title": "youtube.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFzGNI_bAj51frWDwPv2U90JWMvAeqlSTm6SIL5dEqfHTaG74f7fPRrd222EKVhypET5vtJpIfM5B5GbeuaBU83fM2vKNfs5P5TtYAMeLL2drAl7OIG67bb9sCAVzI5ILATmmMk7LfGAerviNOv5R5KXq3P53RBdrmhLjhpWfwdzjyfoato9uwTUdHb0FN0gmXdvH5vCvcSZvBbtYB9uawNZxJ_ZCkrOlu4f_13gz0_VMIR0fAnNy9y_b1v",
+        "title": "venturebeat.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHW3XVVSeMnsRHKHRaNFoJd7yHSJCCv1-Dp3h9QOV1fTOypl5cAS27KcbBtnmwAQbRnsiYTDCq3OShbfXVSJjVDnr193VFjtM4aD_JCk63yhpBP_PMxVmxi1i32JI9NooYazprp5TC4oFDLDNQnYVuLwrE5KiJKO_-IqEUbaMuQEA1UJQ==",
+        "title": "marktechpost.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF4moDHPN_Th76zsb92krtJx1e5YHR7ZvkOyS2ExHuFWeZCm1R0ggjvwGJcuxMnVNNABvmh8RBqpG1Hu4YZX0c8IgIP5UUUvtNkL-gzj2Qc9ht5_FjRCzal2jKtEEiQ9NpXRVitcKPcL9q1NeGmw-IYFuGMfBoQhAD_9BLxB3raNFOdhseoYA==",
+        "title": "google.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFn0LnpMnyr00sakSINZxfr_LWt7wSURLbBZIj0e20HnT5IGCjrhfjVKRDVkYJFBrD9AxXQ1H6I6nb1DI8mNaZNfXwO5R4RbeWL5zpp5ZH4_Mf75pnr0h_60N_tJWyi4XqBLpj-38Vy91BvUpGeBya0tGDiA6E5TggRrg6bcxdVoDsfrzgED_7xHUnMqBcObyXCWEmF8jrDxJAUfuI_xpo2j_TQ_jHYWg==",
+        "title": "google.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHFes7qMOmbDP5ubVdHTDXBh2SsJrppoqvipzY_PObynkq0Cu-0SSssX1eBFvH9pbUXP-_WZZt9UzGRZMRFzOO630t-MlFruwBmOZ3AMRFiWBIpxDarVw4wpbjcKVEE8lM=",
+        "title": "youtube.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFL2Bo1q7XiRFp6_00UeHMzOsof7RRE5ZuVW9dYmU7YIxvWdshuArkE20pfH0171wviE7LlQaUxj4rGNXLils_Isk-C3_BUpHDb80kB0I_E8PP9wQ3763BPTv-Fjo9-CyZmFZTuFDB9gftXpcz45ZDp2ogB11j4zw1aIlHg0mK3dgYRy8-6-FDye8RU6Syra74rObaxj65vBKxo8v21V9G58Unraijyznh_bR3a5IvViw==",
+        "title": "tipranks.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHM2bJwzDS0I3gDUSc9HDHLG7t5MFslSq8hfwYGBI_XUfZDR8FrUIoFbz_Vnv0K__Gtv3x8vyhV0daJ9BuG5X-R2jwZT6LdyBrfjgFrNOzK8nB7U-A4b-MotA==",
+        "title": "techmeme.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHfuevd5WUrP7MrEeZXgEchV-jREmDxvsTS6yDnROrlOGjDJVoMQj5vyQ8pc6VQrxV1uBQE3dDVAmlZmuE6Q1_1eL4kL37V4ISwVPY_j-xBkQOFpFMj5CH05xlVU37jIUaMK8Cm3rkR0yG5YT2OCJ3Jjh2DnWdYZSESF8KdlbDgKoSzkakpd6ti0BmTH2v6O2xSv7w5SB2jCwtOST7p2l2pCK67SNqmUi51uC8VcHHK7Yf-UnfQYrqzLzUP",
+        "title": "straitstimes.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFL9VsrCjYlZ-jEUPZ9_nKivJ3g-BBz_ksIoc1PapgXVRMwBnHs7cFJGO9IaxiL_glC4ENmnh0d4PWKGDA9pWBAOnjtehv6BvYIPpt5m27Otig6mlsOgskFyNjya2BtdFn7Wu8fAeT_7GyKj9yFJoqxlxJr3TvrImF7Z_i4c5OcJoPEZzxV82WNmqR-0uXB",
+        "title": "businessinsider.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHGq6pSSv9NXn_9Ffp6n0pYgJXupkHqxo22w4mg0SATqUfsQciG3icoSLn5REVV7csiJbGviD41xK0HqRX9gLYKv601rDYyQXtJDQw4SJwVc_cXCAHl7jIHae3eRQvPu6lEU1aPZqKAPfa-YmXa4WoHxk5reyd1QSxgAg1pKYrMAT_lW4U0B6K1gKpma_boXGjBDAYhP9Mgvb76S1NAhQ3mQhKvsO-r0O4=",
+        "title": "mlq.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEmdQSCwZwf-jIufb_Ky05deAhcwoMpm3Ok0kXUHfo5Utlk4-s8Zk5u9XzeCko851BpSqR1v4O2muU2xBcLiPntzYlWJD3lxqf_n4uxNAilNC0hCvS_1zgs5Oy_9ycRj3_jklF2CWOr-6EQyGI=",
+        "title": "binance.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG50Oe1IGNoeW8RlzXVyMSkv9FD2PlR-C_Wh-WmrwPSuUoFKFkoFRouUX_YwdlRNXxQczim3QP8RHWBjlVrDSniJ0xgZySMIyaXcGKUYlz7ZHIXMvWAbLeX_kmFUOa3l9beBxMxNHMkFGuU",
+        "title": "stockstracker.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQENJKn2zooYJs_VuBiYgI0HkW5uGdE1As-2aLJOFmZakgmCT9_KMZQ6bPM5Z_wdbJKp6EKGVf3DF9P3CVjAVB2pUsGVZhBmB4bakU9s4mvJTayHcRFdDPGCmA==",
+        "title": "techmeme.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHVFszCDz6T1yijtd1AAtP0DgB5EP_y-gW4Jn0UdolxM1iKSX-RzBJAFZy94A98RTfMNyprFqq_p85AkMfIcwAGvJiiKZR1ryDtR5pv2o9DVi47sWCOr8ahWxy4iztnEALRnwLEY7WzMC81rvMK0Jlw3F_TJKDiABpoi8K7Ak4EmH4E651pQdM4kwUhN8iFAap8T_9PZFI8zr3PYTZ-h_F4_M-Jna9k8MA_oCbU2EwZsAA=",
+        "title": "explainx.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFE91iomw-wnOuOzSDrKs59kgxoPTJPIS2ag-5yiVlU-E_2awEm0FKP2rB0wVrSoqxFzDYUDcQEUhYJ6SZDkvOncXOfp5aCXBnDo61dZBIQDceSjZ-hM-bhBGZ-IiTLw7EThU20GbxSLKOYCCkvTpMqrQiIzFVFmd4RwgEbrBHWJEdLiL10ITShcaYpkY849pg=",
+        "title": "nasdaq.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFFzgBx82uPTAgGrDrGfkd_ZK0sz6Rg8x6bpPQCuqvsQenp2wsWNCra5ACzn1wRBaoSBF0xqzvf-7ScaDqC6qhICHW6RcCLzUR58dfxdp-5cShVJY_XegLrB9qmACG8lgW8bKbA7yxPEJ3NAOX-aJuLUHHIxaRXJwNcaBGmN0Nk_Q5HARVaGUCZjch5iO7ZpdkNJD8brneczDb0PAASmly9crAzs9Clvah2Th_lqMN-PdrA62ajXGDd-FvpMw==",
+        "title": "tradingview.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFKVBpFdnAy1Mcq9xSnioZnaWEdVN3jvy6DnUKLh06uMb5Ow6vWzyUrfQdYhogeGgDWX5FpJI3HTut6lA8c0-AcFC3tlYfyifOWWQMfdjvG42-hlshls8sPmVHuadpLYK_GwOM28FwF1W4kZS5YBlEbC0RnjtRsRzggnDhPi-VDfiZsrwIAdk4j6cQ=",
+        "title": "startupfortune.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGolBBHYtSWLkj-zvEFSf_mJJ9z0TAGKwTFiChytlxDx97yAwElQrhWzrC1nc-qHvK3cvQqXeJNiDdoBZX3ntZEJxlBBbOqOBJwOn_Meg4uiCwE67_gntM6vdXTZQfJh3mvi71vo6_7krw2MQoXbjG3QrTYFDVLS6qvqEZCVL-6aRKBekWhNkxq4t5q_MGcKAjDl1EghJ_Egq7IywnLDXsUlMfzuqghVkiT6n64Hhq39Q==",
+        "title": "euronext.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF_Mn6tzOgrygnLHu23kCSzvL9mDD9-UXMe-KTgBa5s1ot9Ceu5Yqm4ZixZK-du1hVi6ScEGzhkaPfpgGA25xtZLRXDd-AI6wvlkhIPNphKtP_DBjbBJHulW_ePfHvkxMrwrQDp7dtY06-cEGc0FQqnLKZFuAnHprRe",
+        "title": "biggo.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH0sbcOylMBeOOq6x2KG_JHjE7IKGpvs1REfbLr8JlOfmS5-I23njE7GWQ9Q6wWp3LERk_X93rqLMOiYNRHgYetGnwpJn5onC1pC3NKpXQI8rBZ1Wis-_IMYS_WrKLWOLk9gKkMYIFuhmUTNc0OVw8aNXPZ5QhzHO3qMAa43XNcgxcFoZteUFqNl1GQd73g9rFExH6BdZZs",
+        "title": "seekingalpha.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQENW-Q6j3IsGjVzOz9t0pByZv2yNRxaybtgiNkWvlh6Aaw-ZjGK-15YYPYNkR85eTMTah9LU4n2peX31feMoREGI0Le6tmzp_t-njkmJJk-UhCI9GdR_abfHMkaDW0nUUGSYkjHTKILXd4PBQnYAuocjaY37Fp8F69H-LaVX7kiHFuOPes7vP2gznYIGroDhxOmQcZZaQ==",
+        "title": "forbes.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGm2lQG8hhUzJS84g4ZwVt388M3KfYq4NtuKYqqn3qBQKutWh5Uzqz5bE4Yugfyhy_LzV4YkE4powzcbYSS0ogdEA9ywh7h_9Zn-oF4SCwJDx2ZErYo4Fb5ua43wM4fKrRoz2dSy8ml991ZlEINiRnReP2tDbTI-WYm6u4l0btL4FWT7B0CBHMoDBjw7u4M",
+        "title": "mlq.ai"
+      }
+    }
+  ],
+  "groundingSupports": [
+    {
+      "segment": {
+        "startIndex": 159,
+        "endIndex": 304,
+        "text": "**Confirmed:** OpenAI officially announced **Skydive**, a new multimodal computer-use interface integrated into the ChatGPT desktop app for macOS"
+      },
+      "groundingChunkIndices": [
+        0,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 306,
+        "endIndex": 466,
+        "text": "Powered by GPT-6 model family advances, Skydive streams continuous video of the user's screen and audio to execute complex desktop tasks via voice or text input"
+      },
+      "groundingChunkIndices": [
+        0,
+        2
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 468,
+        "endIndex": 577,
+        "text": "OpenAI claims Skydive operates at over 10× to 17× faster speeds than its previous computer-use capabilities"
+      },
+      "groundingChunkIndices": [
+        0,
+        3
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 579,
+        "endIndex": 702,
+        "text": "It is rolling out to ChatGPT Pro users outside the EEA, UK, and Switzerland, and to ChatGPT Business Premium users globally"
+      },
+      "groundingChunkIndices": [
+        0,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 706,
+        "endIndex": 835,
+        "text": "**Caveats:** Pro tier rollout is temporarily delayed in the UK, EEA, and Switzerland, and a Windows client remains in development"
+      },
+      "groundingChunkIndices": [
+        0,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 981,
+        "endIndex": 1107,
+        "text": "**Confirmed:** DeepSeek released the **V4.1-Flash-1214** open-weights model update across web, app, and API (`deepseek-flash`)"
+      },
+      "groundingChunkIndices": [
+        4,
+        5
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1109,
+        "endIndex": 1391,
+        "text": "The 763B parameter MoE model introduces parallel tool calls and an optimized agent harness framework designed for autonomous computer-use and software engineering tasks, cutting execution times roughly in half on benchmarks like Terminal-Bench 4.1 compared to the October checkpoint"
+      },
+      "groundingChunkIndices": [
+        4,
+        6,
+        7,
+        5
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1393,
+        "endIndex": 1436,
+        "text": "Weights are published under the MIT License"
+      },
+      "groundingChunkIndices": [
+        8,
+        7
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1440,
+        "endIndex": 1657,
+        "text": "**Caveats:** Speed improvements and benchmark gains (e.g., SWE-sweep, OSWorld 2.1) are self-reported by DeepSeek using specific harnesses (Claude Code / offline subsets); third-party production verification is ongoing"
+      },
+      "groundingChunkIndices": [
+        6,
+        5
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1809,
+        "endIndex": 1931,
+        "text": "**Confirmed:** Google expanded global deployment of its universal **Gemini Agent** across consumer and enterprise surfaces"
+      },
+      "groundingChunkIndices": [
+        9,
+        10
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1933,
+        "endIndex": 2135,
+        "text": "Operating persistently in the cloud, the agent allows users to delegate complex multi-step workflows across Gmail, Docs, Calendar, Drive, Slack, and mobile platforms without needing step-by-step prompts"
+      },
+      "groundingChunkIndices": [
+        9,
+        10
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2139,
+        "endIndex": 2363,
+        "text": "**Caveats:** Consumer availability is currently focused on the US, Canada, Australia, and South Korea, with broader regional rollouts planned for early 2027; specific features like Gemini Live background tasks vary by market"
+      },
+      "groundingChunkIndices": [
+        11
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2531,
+        "endIndex": 2737,
+        "text": "**Confirmed:** The *New York Times* reported that Director of National Intelligence Jay Clayton connected an attorney for Nvidia’s board to Cliff Sims, national security adviser to Vice President JD Vance"
+      },
+      "groundingChunkIndices": [
+        12,
+        13
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2739,
+        "endIndex": 2919,
+        "text": "Sims informed Nvidia’s counsel that Jensen Huang did not pose a national security threat and was not under DOJ investigation, paving the way for the board to restore Huang as CEO"
+      },
+      "groundingChunkIndices": [
+        12
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2923,
+        "endIndex": 3099,
+        "text": "**Caveats:** The details rely on confidential sources cited by the NYT; official representatives for the White House and Nvidia declined to comment on private legal discussions"
+      },
+      "groundingChunkIndices": [
+        14,
+        15
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3287,
+        "endIndex": 3418,
+        "text": "**Confirmed:** Anthropic agreed to subsidize borrowing costs for data center operator TeraWulf’s $5.25 billion junk bond offering"
+      },
+      "groundingChunkIndices": [
+        16,
+        17
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3420,
+        "endIndex": 3500,
+        "text": "The debt will fund a 20-year leased data center facility in Hawesville, Kentucky"
+      },
+      "groundingChunkIndices": [
+        17
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3502,
+        "endIndex": 3701,
+        "text": "Under the terms, Anthropic will cover any interest expense exceeding an 8.6% yield cap, marking a rare instance of an AI tenant directly subsidizing a landlord’s debt yield to lower financing costs"
+      },
+      "groundingChunkIndices": [
+        16,
+        17
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3705,
+        "endIndex": 3777,
+        "text": "**Caveats:** High-yield bond issuance is being managed by Morgan Stanley"
+      },
+      "groundingChunkIndices": [
+        17
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3779,
+        "endIndex": 3886,
+        "text": "Google separately backstops Anthropic’s lease payments until Anthropic obtains an investment-grade rating"
+      },
+      "groundingChunkIndices": [
+        17,
+        18
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4085,
+        "endIndex": 4221,
+        "text": "**Confirmed:** Florida Attorney General James Uthmeier issued subpoenas launching an official investigation into Meta’s AI agent, Muse"
+      },
+      "groundingChunkIndices": [
+        19
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4223,
+        "endIndex": 4395,
+        "text": "The state investigation focuses on allegations that Muse accessed user data, including private messages, without explicit consent or user intent to share the data with Meta"
+      },
+      "groundingChunkIndices": [
+        20,
+        19
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4689,
+        "endIndex": 4829,
+        "text": "**Confirmed:** Cloudflare announced its largest deal to date: a 7-year agreement worth over $8.6 billion with an unnamed US-based AI company"
+      },
+      "groundingChunkIndices": [
+        21,
+        22
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4831,
+        "endIndex": 5039,
+        "text": "The deal includes $7.9 billion for single-tenant CPU computing infrastructure—specifically designed to run execution environments and tools for AI agents—alongside $750 million+ in software/cloud services"
+      },
+      "groundingChunkIndices": [
+        21,
+        23
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5041,
+        "endIndex": 5189,
+        "text": "Cloudflare raised its Q4 revenue guidance to $875M–$876M and plans $2.3 billion in capital expenditures funded through existing balance sheet cash"
+      },
+      "groundingChunkIndices": [
+        21,
+        22
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5193,
+        "endIndex": 5264,
+        "text": "**Caveats:** The customer's identity remains undisclosed in SEC filings"
+      },
+      "groundingChunkIndices": [
+        23
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5266,
+        "endIndex": 5356,
+        "text": "Infrastructure deployment begins in mid-2027, with revenue recognition starting in Q3 2027"
+      },
+      "groundingChunkIndices": [
+        21
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5513,
+        "endIndex": 5759,
+        "text": "**Confirmed:** Reuters reported that British AI cloud provider Nscale held discussions regarding a reverse merger with Nasdaq-listed data center partner Ionic Digital (IOND) to secure a public listing and access Ionic's $561 million cash reserves"
+      },
+      "groundingChunkIndices": [
+        24,
+        25
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5761,
+        "endIndex": 5802,
+        "text": "Talks ended recently without an agreement"
+      },
+      "groundingChunkIndices": [
+        24,
+        25
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5804,
+        "endIndex": 5922,
+        "text": "Nscale stated that the proposal was introduced by investment bankers and no formal direct discussions or NDAs occurred"
+      },
+      "groundingChunkIndices": [
+        26,
+        24
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5926,
+        "endIndex": 6021,
+        "text": "**Caveats:** The deal collapsed at an early stage; Nscale downplays direct corporate engagement"
+      },
+      "groundingChunkIndices": [
+        26,
+        24
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6023,
+        "endIndex": 6168,
+        "text": "However, the report highlights broader capital constraints as Nscale delays its IPO and pauses construction on its $45B West Virginia data center"
+      },
+      "groundingChunkIndices": [
+        24,
+        25
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6924,
+        "endIndex": 7136,
+        "text": "**Confirmed:** Nvidia CEO Jensen Huang was invited to President Trump’s G20 leaders’ dinner at Mar-a-Lago alongside major tech CEOs (including Elon Musk, Sam Altman, Dario Amodei, Sundar Pichai, and Tim Cook)"
+      },
+      "groundingChunkIndices": [
+        27,
+        15
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 7138,
+        "endIndex": 7249,
+        "text": "Huang pulled out at the last minute and remained at Nvidia’s headquarters in Santa Clara to focus on business"
+      },
+      "groundingChunkIndices": [
+        27,
+        15
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 7253,
+        "endIndex": 7395,
+        "text": "**Caveats:** Initial news reports had conflicting rumors regarding his attendance before multiple outlets confirmed he declined the invitation"
+      },
+      "groundingChunkIndices": [
+        27,
+        28
+      ]
+    }
+  ],
+  "webSearchQueries": [
+    "\"OpenAI\" \"Skydive\" OR site:openai.com/index/meet-skydive",
+    "\"Gemini Agent\" site:gemini.google OR \"Google\" \"Gemini Agent\" agent",
+    "\"Florida AG\" OR \"Uthmeier\" Meta Muse investigation",
+    "\"TeraWulf\" \"Anthropic\" junk bond OR \"8.6%\" OR \"$5.25 billion\"",
+    "\"Jensen Huang\" \"Jay Clayton\" NYT OR \"New York Times\" \"national security\"",
+    "\"DeepSeek-v4.1-Flash\" OR \"DeepSeek-v4.1\" OR \"DeepSeek\" 1214 updates",
+    "\"Nscale\" \"Ionic Digital\" merger Reuters 2026",
+    "\"Jensen Huang\" \"Trump\" G20 dinner \"Washington Examiner\" OR Mar-a-Lago",
+    "Cloudflare 8.6 billion AI lab deal computing infrastructure"
+  ]
+}

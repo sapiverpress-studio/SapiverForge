@@ -1,0 +1,27 @@
+name: Verify live checkout without payments
+on:
+  pull_request:
+    paths:
+      - 'lib/phonics-live/**'
+      - 'netlify/functions/phonics-live.mjs'
+      - 'test/phonics-live/**'
+      - '.github/workflows/test-first-sounds-live.yml'
+  push:
+    branches: [hen-bea-first-sounds-production]
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            lib/phonics-live
+            netlify/functions
+            test/phonics-live
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --check netlify/functions/phonics-live.mjs && node --test test/phonics-live/*.test.mjs

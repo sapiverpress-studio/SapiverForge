@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {liveHandler} from '../../lib/phonics-live/phonics-live.mjs';
+import {ORIGIN,PRICE_ID,PRODUCT_ID,TERMS_VERSION,PDF_SHA256} from '../../lib/phonics-live/seller-policy.mjs';
+import {createHash} from 'node:crypto';
+
+const mock={PHONICS_SELLER_LEGAL_NAME:'Example Trader',PHONICS_SELLER_PUBLIC_ADDRESS:'Test premises, HX1 1AA',PHONICS_LIVE_CHECKOUT:'enabled',PHONICS_LIVE_TAX_READY:'GB',PHONICS_LIVE_FULFILLMENT_READY:'true',
+ PHONICS_LIVE_MAILERSEND_API_KEY:'only-unit-fixture',STRIPE_PHONICS_LIVE_KEY:'sk_live_unitfixture_notreal'.replace('_notreal','notreal'),
+ STRIPE_PHONICS_LIVE_WEBHOOK_SECRET:'whsec_unitFixtureForTestsOnly',PHONICS_LIVE_RECOVERY_KEY:'b'.repeat(64)};
+const calls=[],terms=new Map(),consents=new Map();
+const file=process.env.QA_PAID_PDF?new Uint8Array(await readFile(process.env.QA_PAID_PDF)):new Uint8Array([1,2,3]);
+const exact=createHash('sha256').update(file).digest('hex')===PDF_SHA256;
+const store={saveTerms:async(k,v)=>terms.set(k,v),loadTerms:async k=>terms.get(k),readPdf:async()=>file,recordConsent:async(k,t)=>{if(!consents.has(k))consents.set(k,t);return consents.get(k);}};
+const run=liveHandler({env:k=>mock[k],makeStore:()=>store,rand:()=>'a'.repeat(64),now:()=>1797333200000,fetcher:async(url,o)=>{
+ calls.push([url,o]);
+ if(url.endsWith(PRICE_ID))return Response.json({id:PRICE_ID,product:PRODUCT_ID,livemode:true,active:true,currency:'gbp',unit_amount:224,type:'one_time'});
+ return Response.json({id:'cs_live_MockCheckout012345',url:'https://checkout.stripe.com/test-fixture',livemode:true});
+}});
+const request=(action,init)=>new Request(ORIGIN+'/api/phonics-live?action='+action,init);
+mock.PHONICS_LIVE_CHECKOUT='off';
+assert.equal((await run(request('review'))).status,503);
+mock.PHONICS_LIVE_CHECKOUT='enabled';
+const review=await run(request('review'));
+assert.equal(review.status,200);
+const cookie=review.headers.get('set-cookie').split(';')[0], html=await review.text();
+assert.match(html,/Test premises/);
+assert.match(html,/required/);
+const csrf=html.match(/name="csrf" value="([^"]+)"/)[1];
+const headers={origin:ORIGIN,cookie,'content-type':'application/x-www-form-urlencoded'};
+const start=(opts={})=>request('start',{method:'POST',headers:{...headers,...opts.headers},body:new URLSearchParams({csrf,terms_version:TERMS_VERSION,...opts.form})});
+assert.equal((await run(start())).status,400);
+assert.equal((await run(start({headers:{origin:'https://wrong.example'},form:{instant_download:'yes'}}))).status,403);
+assert.equal((await run(start({form:{csrf:'forged',instant_download:'yes'}}))).status,403);
+assert.equal(calls.length,0);
+const order=await run(start({form:{instant_download:'yes'}}));
+assert.equal(order.status,exact?303:503);
+assert.equal(calls.length,exact?2:1);
+if(exact){
+ assert.equal(order.headers.get('location'),'https://checkout.stripe.com/test-fixture');
+ const [,o]=calls[1];
+ assert.equal(o.body.get('line_items[0][price]'),PRICE_ID);
+ assert.equal(o.body.get('payment_intent_data[capture_method]'),'manual');
+ assert.equal(o.body.get('metadata[instant_download]'),'yes');
+ assert.equal(terms.size,1);
+ assert.equal(consents.size,1);
+}
+assert.equal((await run(request('download&session_id=cs_live_MockCheckout012345'))).status,403);
+console.log('Live checkout route guards passed'+(exact?' with the original PDF.':'.'));

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {createHash} from 'node:crypto';
+import {createHash,createHmac} from 'node:crypto';
 import {checkoutHandler} from '../netlify/functions/phonics-checkout.mjs';
 
 const accessCode='1'.repeat(24);
@@ -9,10 +9,29 @@ pdfBytes.set(new TextEncoder().encode('%PDF-test-only'));
 for(let i=14;i<pdfBytes.length;i++)pdfBytes[i]=i%251;
 const digest=createHash('sha256').update(pdfBytes).digest('hex');
 const cfg={PHONICS_TEST_ACCESS_HASH:createHash('sha256').update(accessCode).digest('hex'),STRIPE_PHONICS_TEST_KEY:'sk_test_unit',STRIPE_PHONICS_TEST_PRICE:'price_Unit',PHONICS_TEST_GATED_CHECKOUT:'true',PHONICS_TEST_ORIGIN:'https://preview.example',PHONICS_TEST_BLOB_KEY:'first-sounds-'+digest+'.pdf'};
+const now=1797325200000;
+cfg.PHONICS_TEST_RECOVERY_KEY='d'.repeat(64);
+cfg.PHONICS_TEST_STRIPE_WEBHOOK_SECRET='whsec_unitTestNoRealSecret123';
+cfg.PHONICS_TEST_BREVO_KEY='unit-test-only';
+cfg.PHONICS_TEST_EMAIL_TO='buyer@example.test';
+cfg.PHONICS_TEST_EMAIL_FROM='orders@example.test';
+cfg.PHONICS_TEST_EMAIL_MODE='provider-sandbox';
+let buyer='buyer@example.test', sent=0, providerMode='drop';
+let seen=new Set();
 const secret='a'.repeat(64), id='cs_test_ValidID1234567', product='hen-bea-first-sounds-a4-v1';
 const meta={product,asset:cfg.PHONICS_TEST_BLOB_KEY,browser:createHash('sha256').update(secret).digest('hex')};
 let paid=true, refund=0, disputed=false, hasAsset=true, wrongPrice=false, sessionLive=false, failed=false, downloads=0;
 const fetcher=async (url,opts)=>{
+ if(url==='https://api.brevo.com/v3/smtp/email'){
+  sent++;
+  const m=JSON.parse(opts.body);
+  assert.deepEqual(m.to,[{email:buyer}]);
+  assert.match(m.subject,/First Sounds/);
+  assert.match(m.textContent,/25-page A4 PDF/);
+  assert.equal(m.headers['X-Sib-Sandbox'],providerMode);
+  assert.doesNotMatch(m.textContent,/newsletter|subscribe/i);
+  return Response.json({messageId:'test-only'});
+ }
  assert.match(url,/^https:\/\/api\.stripe\.com\//);
  if(failed) throw Error('network down');
  if(url.includes('/prices/')) return Response.json({livemode:false,active:true,currency:'gbp',unit_amount:wrongPrice?249:224,type:'one_time'});
@@ -23,7 +42,7 @@ const fetcher=async (url,opts)=>{
   return Response.json({livemode:false,url:'https://checkout.stripe.com/c/pay/valid'});
  }
  if(url.includes('payment_intents')) return Response.json({livemode:false,status:'succeeded',currency:'gbp',amount_received:224,latest_charge:{paid:true,amount_refunded:refund,disputed}});
- return Response.json({id,livemode:sessionLive,mode:'payment',status:'complete',payment_status:paid?'paid':'unpaid',currency:'gbp',amount_total:224,metadata:meta,payment_intent:'pi_Unit'});
+ return Response.json({id,created:Math.floor(now/1000)-10,customer_details:{email:buyer},livemode:sessionLive,mode:'payment',status:'complete',payment_status:paid?'paid':'unpaid',currency:'gbp',amount_total:224,metadata:meta,payment_intent:'pi_Unit'});
 };
 const openFile=async (key,{metadataOnly})=>{
  assert.equal(key,cfg.PHONICS_TEST_BLOB_KEY);
@@ -32,7 +51,7 @@ const openFile=async (key,{metadataOnly})=>{
  downloads++;
  return {data:pdfBytes.buffer};
 };
-const run=checkoutHandler({env:n=>cfg[n],fetcher,openFile,nonce:()=>secret});
+const run=checkoutHandler({env:n=>cfg[n],fetcher,openFile,nonce:()=>secret,now:()=>now,claimNotice:async k=>{if(seen.has(k))return false;seen.add(k);return true;}});
 const request=(path='',{method='GET',body,cookie=true,origin=cfg.PHONICS_TEST_ORIGIN,headers={}}={})=>new Request(cfg.PHONICS_TEST_ORIGIN+'/api/phonics-checkout'+path,{
  method,body,headers:{...headers,...(body?{'content-type':'application/x-www-form-urlencoded',origin}:{}),...(cookie?{cookie:'__Host-sapiver_phonics_test='+secret}:{})}
 });
@@ -86,6 +105,51 @@ paid=false;
 assert.equal((await run(request(link,{headers:{range:'bytes=1-'}}))).status,403);
 paid=true;
 assert.equal((await run(download())).status,200);
+
+const confirmed=await (await run(request('?session_id='+id))).text();
+const restoreUrl=confirmed.match(/href="(https:\/\/preview\.example\/api\/phonics-checkout\?action=recover#[^"]+)"/)?.[1];
+assert.ok(restoreUrl);
+const u=new URL(restoreUrl);
+const token=u.hash.slice(1);
+const landing=await run(request('?action=recover',{cookie:false}));
+assert.match(landing.headers.get('content-security-policy'),/script-src 'nonce-/);
+assert.match(await landing.text(),/Open my order/);
+const restore=(proof=token,origin=cfg.PHONICS_TEST_ORIGIN)=>request('',{method:'POST',body:'action=recover&proof='+proof,origin,cookie:false});
+assert.equal((await run(restore(token,'https://evil.example'))).status,403);
+assert.equal((await run(restore(token.slice(0,-1)+(token.endsWith('0')?'1':'0')))).status,403);
+const recovered=await run(restore());
+assert.equal(recovered.status,303);
+assert.match(recovered.headers.get('set-cookie'),/Secure; HttpOnly; SameSite=Lax/);
+const recoveryCookie=recovered.headers.get('set-cookie').split(';')[0];
+const afterLink=c=>request(link,{cookie:false,headers:{cookie:c}});
+assert.equal((await run(afterLink(recoveryCookie))).status,200);
+refund=224;assert.equal((await run(afterLink(recoveryCookie))).status,403);refund=0;
+meta.asset='different';assert.equal((await run(restore())).status,403);meta.asset=cfg.PHONICS_TEST_BLOB_KEY;
+const makeHook=({type='checkout.session.completed',stamp=Math.floor(now/1000),live=false,signature}={})=>{
+ const b=JSON.stringify({livemode:live,type,data:{object:{id,livemode:false,metadata:meta,payment_status:'paid'}}});
+ const sig=signature??createHmac('sha256',cfg.PHONICS_TEST_STRIPE_WEBHOOK_SECRET).update(stamp+'.'+b).digest('hex');
+ return request('?action=webhook',{method:'POST',body:b,cookie:false,headers:{'content-type':'application/json','stripe-signature':'t='+stamp+',v1='+sig}});
+};
+assert.equal((await run(makeHook({signature:'invalid'}))).status,400);
+assert.equal((await run(makeHook({stamp:Math.floor(now/1000)-600}))).status,400);
+assert.equal((await (await run(makeHook({live:true}))).json()).ignored,true);
+assert.equal((await (await run(makeHook({type:'checkout.session.async_payment_failed'}))).json()).ignored,true);
+buyer='not-the-owner@example.test';
+assert.equal((await (await run(makeHook())).json()).ignored,true);
+buyer='buyer@example.test';
+paid=false;assert.equal((await (await run(makeHook())).json()).ignored,true);paid=true;
+cfg.PHONICS_TEST_EMAIL_MODE='off';assert.equal((await run(makeHook())).status,503);
+cfg.PHONICS_TEST_EMAIL_MODE='provider-sandbox';
+assert.equal(sent,0);
+const notices=await Promise.all([run(makeHook()),run(makeHook())]);
+const jsonNotices=await Promise.all(notices.map(r=>r.json()));
+assert.equal(jsonNotices.filter(n=>n.providerAccepted&&n.sandbox).length,1);
+assert.equal(jsonNotices.filter(n=>n.duplicate).length,1);
+assert.equal(sent,1);
+cfg.PHONICS_TEST_EMAIL_MODE='approved-owner-test';
+providerMode=undefined;
+assert.equal((await (await run(makeHook())).json()).sandbox,false);
+assert.equal(sent,2);
 cfg.STRIPE_PHONICS_TEST_KEY='sk_live_donotuse';
 assert.equal((await run(start())).status,503);
 const html=await readFile(new URL('../public/shop/phonics/index.html',import.meta.url),'utf8');

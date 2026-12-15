@@ -68,5 +68,6 @@ jobs:
         run: |
           set -euo pipefail
           cd baseline
-          node ../scripts/rebuild-private-corrected-pack.mjs ../release-input/first-sounds-listening-v2
+          cp ../scripts/rebuild-private-corrected-pack.mjs scripts/
+          node scripts/rebuild-private-corrected-pack.mjs ../release-input/first-sounds-listening-v2
           node scripts/verify-shop-release.mjs

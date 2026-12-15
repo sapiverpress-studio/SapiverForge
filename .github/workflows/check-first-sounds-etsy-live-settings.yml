@@ -10,40 +10,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      ETSY_PRINTS_KEYSTRING: ${{ secrets.ETSY_PRINTS_KEYSTRING }}
-      ETSY_PRINTS_SHARED_SECRET: ${{ secrets.ETSY_PRINTS_SHARED_SECRET }}
       NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
     steps:
-      - name: Verify listing settings and put exact corrected PDF in the uploader's private store
+      - name: Prepare short-lived encrypted transfer for the approved artwork
         run: |
-          set -euo pipefail
+          set -eu
           cd "$RUNNER_TEMP"
           npm install --ignore-scripts --no-audit --no-fund --no-save @netlify/blobs@10.7.13
-          cat > staged.mjs <<'JS'
-          import { createHash } from 'node:crypto';
+          cat > staging.mjs <<'JS'
+          import { generateKeyPairSync } from 'node:crypto';
           import { getStore } from '@netlify/blobs';
-          import assert from 'node:assert/strict';
-          const r=await fetch('https://api.etsy.com/v3/application/listings/4636854573',{headers:{'x-api-key':process.env.ETSY_PRINTS_KEYSTRING+':'+process.env.ETSY_PRINTS_SHARED_SECRET,Accept:'application/json'},redirect:'error'});
-          assert.ok(r.ok);
-          const l=await r.json();
-          assert.ok(l.listing_id===4636854573&&l.state==='active');
-          console.log('FIRST_SOUNDS_SETTINGS '+JSON.stringify(Object.fromEntries(['listing_id','shop_id','state','listing_type','type','shipping_profile_id','readiness_state_id','has_variations','is_personalizable','price','shop_section_id','taxonomy_id'].map(k=>[k,l[k]??null]))));
-          const token=process.env.NETLIFY_AUTH_TOKEN;
-          const from=getStore({name:'private-phonics-downloads',siteID:'47bda30e-4698-4cf5-bcd4-d59785e1f399',token,consistency:'strong'});
-          const dest=getStore({name:'sapiver-poster-uploads',siteID:'d1753fca-2098-4b96-a684-75921df7c3da',token,consistency:'strong'});
-          const hash='a4e2804792cde1153749a96c04b924c5194269c53451fdd3718e4a7741e14519';
-          const key='corrections/first-sounds/'+hash+'.pdf';
-          const digest=b=>createHash('sha256').update(Buffer.from(b)).digest('hex');
-          const body=await from.get('first-sounds-'+hash+'.pdf',{type:'arrayBuffer'});
-          assert.ok(body&&body.byteLength===8135309&&digest(body)===hash);
-          await dest.set(key,Buffer.from(body),{onlyIfNew:true});
-          const got=await dest.get(key,{type:'arrayBuffer'});
-          assert.ok(got&&digest(got)===hash);
-          const alias='uploads/Nj6AopJP21SVn0NgldWQL4NzRH77sxv0/delivery/0';
-          await dest.set(alias,Buffer.from(body),{onlyIfNew:true});
-          assert.equal(digest(await dest.get(alias,{type:'arrayBuffer'})),hash);
-          const receipt=await dest.get('uploads/Nj6AopJP21SVn0NgldWQL4NzRH77sxv0/state',{type:'json'});
-          assert.ok(receipt?.phase==='complete'&&receipt.listingId===4636854573&&receipt.sha===hash&&Number.isSafeInteger(receipt.file)&&receipt.file!==1542245393813);
-          console.log('FIRST_SOUNDS_ETSY_RECEIPT_VERIFIED '+receipt.listingId+' '+receipt.file+' '+receipt.sha);
+          const store=getStore({name:'phonics-listen-correction-staging',siteID:'47bda30e-4698-4cf5-bcd4-d59785e1f399',token:process.env.NETLIFY_AUTH_TOKEN});
+          const {publicKey,privateKey}=generateKeyPairSync('rsa',{modulusLength:2048,publicKeyEncoding:{type:'spki',format:'der'},privateKeyEncoding:{type:'pkcs8',format:'pem'}});
+          await store.setJSON('first-sounds-artwork-v3',{privateKey,expires:Date.now()+5400000});
+          console.log('ARTWORK_TRANSFER_PUBLIC '+publicKey.toString('base64'));
           JS
-          node staged.mjs
+          node staging.mjs

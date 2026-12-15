@@ -1,0 +1,46 @@
+name: Trace legacy Hen and Bea stock
+on:
+  push:
+    branches: [hen-bea-first-sounds-production]
+    paths: ['.github/workflows/trace-legacy-hen-bea-stock.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+    steps:
+      - name: Find legacy checkout delivery records without changing listings
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p trace-stock && cd trace-stock
+          npm install --ignore-scripts --no-audit --no-fund --no-save @netlify/blobs@10.7.13
+          cat > trace.mjs <<'JS'
+          import { getStore } from '@netlify/blobs';
+          import { createHash } from 'node:crypto';
+          import assert from 'node:assert/strict';
+          const ID=/^[A-Za-z0-9_-]{32}$/, HASH=/^[a-f0-9]{64}$/, BUNDLE='activity-book-bundle';
+          const sourceSite='d1753fca-2098-4b96-a684-75921df7c3da', targetSite='47bda30e-4698-4cf5-bcd4-d59785e1f399';
+          const token=process.env.NETLIFY_AUTH_TOKEN;
+          assert.ok(token);
+          const source=getStore({name:'sapiver-poster-uploads',siteID:sourceSite,token,consistency:'strong'});
+          const dest=getStore({name:'private-phonics-downloads',siteID:targetSite,token,consistency:'strong'});
+          const J={type:'json',consistency:'strong'}, B={type:'arrayBuffer',consistency:'strong'};
+          const sha=b=>createHash('sha256').update(b).digest('hex');
+          
+          const ids=new Set([4635059255,4626688605]); const matches=[];
+          for await(const page of source.list({prefix:'uploads/',paginate:true}))for(const b of page.blobs)if(/^uploads\/[A-Za-z0-9_-]{32}\/state$/.test(b.key))matches.push(b.key);
+          for(let i=0;i<matches.length;i+=14)await Promise.all(matches.slice(i,i+14).map(async key=>{
+           const st=await source.get(key,J);
+           const labels=[st?.title,st?.metadata?.title,st?.source?.title,st?.plan?.title,st?.plan?.listing?.title,st?.etsyListingId,st?.listingId,st?.draftListingId,st?.plan?.listingId].filter(x=>typeof x==='string'||typeof x==='number');
+           if(!labels.some(x=>ids.has(Number(x))||/allotment|christmas.adventure/i.test(String(x))))return;
+           const rev=key.split('/')[1];
+           const p=await source.get('claims/'+rev+'/publish',J);
+           console.log('TRACE_LEGACY '+JSON.stringify({rev,id:st.listingId??st.draftListingId??st.etsyListingId??null,phase:st.phase,sourceKind:st.sourceKind,hasClaim:!!p,approvedPlan:HASH.test(st.approvalHash??'')&&sha(JSON.stringify(st.plan))===st.approvalHash,parts:st.plan?.parts?.map(x=>({name:x.name,bytes:x.bytes}))??[]}));
+          }));
+          
+          JS
+          node trace.mjs

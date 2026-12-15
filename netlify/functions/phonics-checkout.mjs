@@ -35,6 +35,33 @@ async function stripe(fetcher,key,path,params,idempotencyKey){
  }
  return res.json();
 }
+
+// Use an authenticated, retryable GET for browser download managers.
+function pdfResponse(req, bytes, digest){
+ const size=bytes.byteLength;
+ const tag='"'+digest+'"';
+ const headers={...baseHeaders,'Cache-Control':'private, no-store, no-transform','Content-Type':'application/pdf',
+  'Content-Disposition':'attachment; filename="Hen-and-Bea-First-Sounds-A4.pdf"',
+  'Accept-Ranges':'bytes',ETag:tag};
+ const range=req.method==='GET'&&req.headers.get('range');
+ const ifRange=req.headers.get('if-range');
+ const m=range&&(!ifRange||ifRange===tag)?/^bytes=(\d*)-(\d*)$/i.exec(range):null;
+ let start=0,end=size-1,status=200;
+ if(m&&(m[1]||m[2])){
+  const low=Number(m[1]), high=Number(m[2]);
+  start=m[1]?low:Math.max(0,size-high);
+  end=m[1]&&m[2]?Math.min(high,size-1):size-1;
+  if(start>=size||start>end){
+   return new Response(null,{status:416,headers:{...headers,'Content-Range':'bytes */'+size,'Content-Length':'0'}});
+  }
+  status=206;
+  headers['Content-Range']='bytes '+start+'-'+end+'/'+size;
+ }
+ headers['Content-Length']=String(end-start+1);
+ const body=req.method==='HEAD'?null:new Blob([bytes.subarray(start,end+1)]).stream();
+ return new Response(body,{status,headers});
+}
+
 export function checkoutHandler({env,fetcher=fetch,openFile,now=()=>Date.now(),nonce=()=>randomBytes(32).toString('hex')}){
  return async req=>{
   const url=new URL(req.url);
@@ -72,7 +99,9 @@ export function checkoutHandler({env,fetcher=fetch,openFile,now=()=>Date.now(),n
     if(next.origin!=='https://checkout.stripe.com'||next.username||next.password) return err('unexpected-checkout-host-'+(next.hostname.match(/^[a-zA-Z0-9.\-]{1,60}$/)?.[0]||'other'));
     return new Response(null,{status:303,headers:{...baseHeaders,Location:next.href,'Set-Cookie':COOKIE+'='+secret+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+MAX_AGE}});
    }
-   if(!(req.method==='GET'&&sessionID) && form?.get('action')!=='download') return json({error:'Unknown action'},400);
+   const action=url.searchParams.get('action');
+   const download=(['GET','HEAD'].includes(req.method)&&action==='download')||form?.get('action')==='download';
+   if(!(req.method==='GET'&&sessionID) && !download) return json({error:'Unknown action'},400);
    const id=form?.get('session_id')||sessionID;
    const proof=cookie(req);
    if(!usable(id,/^cs_test_[a-zA-Z0-9_]{10,200}$/) || !usable(proof,/^[a-f0-9]{64}$/)) return page('Download not available','<p>Open the confirmation in the browser used for checkout.</p>',403);
@@ -84,10 +113,13 @@ export function checkoutHandler({env,fetcher=fetch,openFile,now=()=>Date.now(),n
    const p=await stripe(fetcher,settings.key,'payment_intents/'+s.payment_intent+'?expand%5B%5D=latest_charge');
    if(p.livemode!==false || p.status!=='succeeded' || p.currency!=='gbp' || p.amount_received!==224 ||
     p.latest_charge?.paid!==true || p.latest_charge?.amount_refunded!==0 || p.latest_charge?.disputed!==false) return page('Download not available','<p>This test payment could not be verified.</p>',403);
-   if(req.method==='GET') return page('Test payment confirmed',`<p>No real payment was taken.</p><form method="post" action="${ROUTE}"><input type="hidden" name="action" value="download"><input type="hidden" name="session_id" value="${id}"><button>Download First Sounds (PDF)</button></form>`);
+   if(!download) return page('Test payment confirmed',`<p>No real payment was taken.</p><p><a href="${ROUTE}?action=download&amp;session_id=${id}" download="Hen-and-Bea-First-Sounds-A4.pdf" referrerpolicy="no-referrer">Download First Sounds (PDF)</a></p><p>If the download was interrupted, try this link again in the same browser. You do not need to check out again.</p>`);
    const file=await openFile(settings.file,{metadataOnly:false});
-   if(!file?.data) return err();
-   return new Response(file.data,{headers:{...baseHeaders,'Content-Type':'application/pdf','Content-Disposition':'attachment; filename="Hen-and-Bea-First-Sounds-A4.pdf"'}});
+   if(!file?.data) return err('missing-pdf');
+   const bytes=new Uint8Array(file.data);
+   const digest=settings.file.slice('first-sounds-'.length,-'.pdf'.length);
+   if(!bytes.length||hash(bytes)!==digest) return err('invalid-pdf');
+   return pdfResponse(req,bytes,digest);
   } catch (error) { return err(error?.stage||'runtime'); }
  };
 }
@@ -97,7 +129,7 @@ const runtime = checkoutHandler({
   const {getStore}=await import('@netlify/blobs');
   const store=getStore({name:'private-phonics-downloads',consistency:'strong'});
   if(options.metadataOnly) return store.getMetadata(key);
-  return store.getWithMetadata(key,{type:'stream'});
+  return store.getWithMetadata(key,{type:'arrayBuffer'});
  }
 });
 export default runtime;

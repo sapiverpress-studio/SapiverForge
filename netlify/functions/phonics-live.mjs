@@ -1,5 +1,8 @@
 import {getStore} from '@netlify/blobs';
 import {liveHandler} from '../../lib/phonics-live/phonics-live.mjs';
+import {checkSignature} from '../../lib/phonics-live/fulfillment.mjs';
+import {findPack,findSku,DIRECT_PACKS} from '../../lib/phonics-live/pack-catalog.mjs';
+import {ORIGIN} from '../../lib/phonics-live/seller-policy.mjs';
 
 export const config={path:'/api/phonics-live'};
 function makeStore(){
@@ -32,4 +35,24 @@ function makeStore(){
   }
  };
 }
-export default liveHandler({makeStore,env:name=>globalThis.Netlify?.env?.get(name)??process.env[name]});
+const environment=name=>globalThis.Netlify?.env?.get(name)??process.env[name];
+const env=name=>name==='PHONICS_MULTI_PACK_CHECKOUT'?DIRECT_PACKS.length===18&&environment(name)!=='disabled'?'enabled':'disabled':environment(name);
+const legacy=DIRECT_PACKS[0];
+export default async req=>{
+ const u=new URL(req.url);
+ if(u.origin!==ORIGIN)return new Response(null,{status:404});
+ let pack=legacy;
+ if(u.searchParams.get('action')==='webhook'&&req.method==='POST'){
+  try{
+   const body=await req.clone().text();
+   if(checkSignature(body,req.headers.get('stripe-signature'),env('STRIPE_PHONICS_LIVE_WEBHOOK_SECRET'))){
+    pack=findSku(JSON.parse(body)?.data?.object?.metadata?.sku)??legacy;
+   }
+  }catch{}
+ }else if(u.searchParams.has('pack')){
+  pack=findPack(u.searchParams.get('pack'));
+  if(!pack||u.searchParams.getAll('pack').length!==1)return new Response(null,{status:404});
+ }
+ return liveHandler({makeStore,env,pack})(req);
+};
+

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {checkoutReady,consentMetadata,sellerDetails,reviewMarkup,PRICE_ID,PRODUCT_ID,ORIGIN,PDF_SHA256,TERMS_VERSION} from '../../lib/phonics-live/seller-policy.mjs';
 const values={PHONICS_SELLER_LEGAL_NAME:'Test Trader',PHONICS_SELLER_PUBLIC_ADDRESS:'Test premises, HX1 1AA <not markup>',PHONICS_LIVE_CHECKOUT:'enabled'};
 const env=k=>values[k];
-const normal={env,origin:ORIGIN,price:{id:PRICE_ID,product:PRODUCT_ID,livemode:true,active:true,unit_amount:224,currency:'gbp',type:'one_time'},asset:{sha256:PDF_SHA256,size:6226826},deliveryReady:true};
+const normal={env,origin:ORIGIN,price:{id:PRICE_ID,product:PRODUCT_ID,livemode:true,active:true,unit_amount:224,currency:'gbp',type:'one_time'},asset:{sha256:PDF_SHA256,size:7491011},deliveryReady:true};
 assert.equal(checkoutReady(normal),true);
 for(const changed of [{origin:'https://example.org'},{price:{...normal.price,livemode:false}},{price:{...normal.price,unit_amount:249}},{asset:{...normal.asset,size:1}},{deliveryReady:false},{env:()=>null}])assert.equal(checkoutReady({...normal,...changed}),false);
 assert.equal(consentMetadata(new URLSearchParams()),null);

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {createHash,createHmac} from 'node:crypto';
-import {PRICE_ID,PRODUCT_ID,PDF_SHA256,TERMS_VERSION} from '../../lib/phonics-live/seller-policy.mjs';
+import {PRICE_ID,PRODUCT_ID,PDF_SHA256,LEGACY_PDF_SHA256,TERMS_VERSION} from '../../lib/phonics-live/seller-policy.mjs';
 import {SKU,checkSignature,captureDecision,recoveryLink,recoverId,orderPayload,processSignedEvent,sendOrder} from '../../lib/phonics-live/fulfillment.mjs';
 const now=()=>1797333200000;
 const id='cs_live_UnitFixture12345', piID='pi_UnitFixture12345', terms='Unit fixture only.';
@@ -13,6 +13,8 @@ const pi={id:piID,livemode:true,currency:'gbp',amount:224,amount_capturable:224,
 const paidPi={...pi,status:'succeeded',amount_received:224,latest_charge:{...pi.latest_charge,captured:true}};
 const paidS={...s,payment_status:'paid'};
 assert.equal(captureDecision(s,pi,terms),'capture');
+assert.equal(captureDecision({...s,metadata:{...s.metadata,asset_sha256:LEGACY_PDF_SHA256}},pi,terms),'capture');
+assert.equal(captureDecision({...s,metadata:{...s.metadata,asset_sha256:'f'.repeat(64)}},pi,terms),'ignore');
 assert.equal(captureDecision(paidS,paidPi,terms),'deliver');
 for(const [a,b] of [[{...s,amount_total:223},pi],[{...s,livemode:false},pi],[{...s,metadata:{...s.metadata,instant_download:'no'}},pi],[s,{...pi,capture_method:'automatic'}]])assert.equal(captureDecision(a,b,terms),'ignore');
 assert.equal(captureDecision(s,{...pi,latest_charge:{...pi.latest_charge,billing_details:{address:{country:'FR'}}}},terms),'cancel-unsupported');

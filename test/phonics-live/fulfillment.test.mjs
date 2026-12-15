@@ -42,6 +42,11 @@ assert.equal((await processSignedEvent({...params,request:hook({...event,livemod
 assert.equal((await processSignedEvent({...params,request:hook(event,Math.floor(now()/1000)-301)})).status,400);
 assert.equal((await processSignedEvent({...params,request:hook(event),getPayment:async()=>({s:{...s,customer_details:{...s.customer_details,address:{country:'FR'}}},pi})})).result,'authorisation-released');
 assert.equal(cancelled,1);
+const pilot={...s,metadata:{...s.metadata,release_mode:'pilot'}};
+const pilotEvent={...event,data:{object:pilot}};
+const isOwner=session=>session.customer_details?.email==='owner@example.test';
+assert.equal((await processSignedEvent({...params,request:hook(pilotEvent),getPayment:async()=>({s:pilot,pi}),validatePilot:isOwner})).result,'not-eligible');
+assert.equal((await processSignedEvent({...params,request:hook(pilotEvent)})).result,'not-eligible');
 assert.equal(captured,0);
 assert.equal(mailed,0);
 assert.equal((await processSignedEvent({...params,request:hook(event)})).status,200);

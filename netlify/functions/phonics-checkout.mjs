@@ -63,7 +63,7 @@ export function checkoutHandler({env,fetcher=fetch,openFile,now=()=>Date.now(),n
     if(price?.livemode!==false || price.active!==true || price.currency!=='gbp' || price.unit_amount!==224 || price.type!=='one_time') return err('wrong-test-price');
     const secret=nonce();
     const session=await stripe(fetcher,settings.key,'checkout/sessions',new URLSearchParams({
-     mode:'payment','line_items[0][price]':settings.price,'line_items[0][quantity]':'1','payment_method_types[0]':'card','metadata[product]':PRODUCT,'metadata[browser]':hash(secret),'metadata[asset]':settings.file,
+     mode:'payment','line_items[0][price]':settings.price,'line_items[0][quantity]':'1','metadata[product]':PRODUCT,'metadata[browser]':hash(secret),'metadata[asset]':settings.file,
      success_url:settings.origin+ROUTE+'?session_id={CHECKOUT_SESSION_ID}',cancel_url:settings.origin+'/shop/phonics/',expires_at:String(Math.floor(now()/1000)+MAX_AGE-30)
     }),'first-sounds-'+secret);
     if(typeof session?.url!=='string')return err('missing-test-url');

@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import {deliverVerifiedOrder,noticeKey} from './order-outbox.mjs';
+const id='cs_live_ValidLiveFixture123', records=new Map();
+let version=0, time=500_000, sends=0;
+const store={read:async key=>records.get(key)??null,cas:async(key,expected,value)=>{
+ if((records.get(key)?.version??null)!==expected)return false;
+ records.set(key,{version:++version,value});return true;
+}};
+const run=(sessionId,send)=>deliverVerifiedOrder({sessionId,store,send,now:()=>time});
+const send=async()=>{sends++;return {kind:'accepted',messageId:'examplemsgid'};};
+const outcomes=await Promise.all([run(id,send),run(id,send),run(id,send)]);
+assert.equal(sends,1);
+assert.ok(outcomes.some(o=>o.result==='accepted'));
+assert.equal((await run(id,send)).result,'already-accepted');
+const ambiguous=id+'B';
+assert.equal((await run(ambiguous,async()=>{throw new Error('ambiguous');})).result,'needs-review');
+assert.equal((await run(ambiguous,send)).result,'needs-review');
+const limited=id+'C';
+assert.equal((await run(limited,async()=>({kind:'explicit-rate-limit'}))).result,'retryable');
+assert.equal((await run(limited,send)).result,'retry-later');
+time+=60_000;
+assert.equal((await run(limited,send)).result,'accepted');
+const stranded=id+'D';
+await store.cas(noticeKey(stranded),null,{state:'sending',until:time-1});
+assert.equal((await run(stranded,send)).result,'needs-review');
+assert.throws(()=>noticeKey('cs_test_InvalidFixture123'));
+assert.equal(sends,2);
+console.log('Live delivery outbox checks passed.');

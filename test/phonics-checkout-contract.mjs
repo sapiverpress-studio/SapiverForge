@@ -4,7 +4,11 @@ import {createHash} from 'node:crypto';
 import {checkoutHandler} from '../netlify/functions/phonics-checkout.mjs';
 
 const accessCode='1'.repeat(24);
-const cfg={PHONICS_TEST_ACCESS_HASH:createHash('sha256').update(accessCode).digest('hex'),STRIPE_PHONICS_TEST_KEY:'sk_test_unit',STRIPE_PHONICS_TEST_PRICE:'price_Unit',PHONICS_TEST_GATED_CHECKOUT:'true',PHONICS_TEST_ORIGIN:'https://preview.example',PHONICS_TEST_BLOB_KEY:'first-sounds-'+'b'.repeat(64)+'.pdf'};
+const pdfBytes=new Uint8Array(6_226_826);
+pdfBytes.set(new TextEncoder().encode('%PDF-test-only'));
+for(let i=14;i<pdfBytes.length;i++)pdfBytes[i]=i%251;
+const digest=createHash('sha256').update(pdfBytes).digest('hex');
+const cfg={PHONICS_TEST_ACCESS_HASH:createHash('sha256').update(accessCode).digest('hex'),STRIPE_PHONICS_TEST_KEY:'sk_test_unit',STRIPE_PHONICS_TEST_PRICE:'price_Unit',PHONICS_TEST_GATED_CHECKOUT:'true',PHONICS_TEST_ORIGIN:'https://preview.example',PHONICS_TEST_BLOB_KEY:'first-sounds-'+digest+'.pdf'};
 const secret='a'.repeat(64), id='cs_test_ValidID1234567', product='hen-bea-first-sounds-a4-v1';
 const meta={product,asset:cfg.PHONICS_TEST_BLOB_KEY,browser:createHash('sha256').update(secret).digest('hex')};
 let paid=true, refund=0, disputed=false, hasAsset=true, wrongPrice=false, sessionLive=false, failed=false, downloads=0;
@@ -26,11 +30,11 @@ const openFile=async (key,{metadataOnly})=>{
  if(!hasAsset) return null;
  if(metadataOnly) return {metadata:{}};
  downloads++;
- return {data:new Blob(['%PDF-test-only']).stream()};
+ return {data:pdfBytes.buffer};
 };
 const run=checkoutHandler({env:n=>cfg[n],fetcher,openFile,nonce:()=>secret});
-const request=(path='',{method='GET',body,cookie=true,origin=cfg.PHONICS_TEST_ORIGIN}={})=>new Request(cfg.PHONICS_TEST_ORIGIN+'/api/phonics-checkout'+path,{
- method,body,headers:{...(body?{'content-type':'application/x-www-form-urlencoded',origin}:{}),...(cookie?{cookie:'__Host-sapiver_phonics_test='+secret}:{})}
+const request=(path='',{method='GET',body,cookie=true,origin=cfg.PHONICS_TEST_ORIGIN,headers={}}={})=>new Request(cfg.PHONICS_TEST_ORIGIN+'/api/phonics-checkout'+path,{
+ method,body,headers:{...headers,...(body?{'content-type':'application/x-www-form-urlencoded',origin}:{}),...(cookie?{cookie:'__Host-sapiver_phonics_test='+secret}:{})}
 });
 const start=o=>request('',{method:'POST',body:'action=start&test_code='+accessCode,...o});
 const download=o=>request('',{method:'POST',body:'action=download&session_id='+id,...o});
@@ -57,11 +61,31 @@ wrongPrice=true; assert.equal((await run(start())).status,502); wrongPrice=false
 failed=true; assert.equal((await run(start())).status,502); failed=false;
 assert.equal(downloads,0);
 assert.match(await (await run(request('?session_id='+id))).text(),/Test payment confirmed/);
-const result=await run(download());
+const link='?action=download&session_id='+id;
+const original=await run(request('?session_id='+id));
+assert.match(await original.text(), /href="\/api\/phonics-checkout\?action=download&amp;session_id=/);
+const result=await run(request(link));
 assert.equal(result.headers.get('content-type'),'application/pdf');
-assert.equal(result.headers.get('cache-control'),'private, no-store');
-assert.equal(await result.text(),'%PDF-test-only');
+assert.equal(result.headers.get('cache-control'),'private, no-store, no-transform');
+assert.equal(result.headers.get('content-length'),String(pdfBytes.length));
+assert.equal(result.headers.get('accept-ranges'),'bytes');
+assert.equal(createHash('sha256').update(Buffer.from(await result.arrayBuffer())).digest('hex'),digest);
 assert.equal(downloads,1);
+const from=2_470_000;
+const resumed=await run(request(link,{headers:{range:'bytes='+from+'-','if-range':'"'+digest+'"'}}));
+assert.equal(resumed.status,206);
+assert.equal(resumed.headers.get('content-range'),`bytes ${from}-${pdfBytes.length-1}/${pdfBytes.length}`);
+assert.equal(resumed.headers.get('content-length'),String(pdfBytes.length-from));
+assert.deepEqual(new Uint8Array(await resumed.arrayBuffer()),pdfBytes.subarray(from));
+const head=await run(request(link,{method:'HEAD'}));
+assert.equal(head.headers.get('content-length'),String(pdfBytes.length));
+assert.equal(await head.text(),'');
+assert.equal((await run(request(link,{headers:{range:'bytes=99999999-'}}))).status,416);
+assert.equal((await run(request(link,{cookie:false,headers:{range:'bytes=1-'}}))).status,403);
+paid=false;
+assert.equal((await run(request(link,{headers:{range:'bytes=1-'}}))).status,403);
+paid=true;
+assert.equal((await run(download())).status,200);
 cfg.STRIPE_PHONICS_TEST_KEY='sk_live_donotuse';
 assert.equal((await run(start())).status,503);
 const html=await readFile(new URL('../public/shop/phonics/index.html',import.meta.url),'utf8');

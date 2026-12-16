@@ -31,7 +31,7 @@ jobs:
     timeout-minutes: 22
     env:
       SITE: 47bda30e-4698-4cf5-bcd4-d59785e1f399
-      BASELINE: 6b226287d098489b0c316014
+      BASELINE: 6b2264940238410edc16c661
       ORIGIN: https://suite.sapiverpress.co.uk
     steps:
       - uses: actions/checkout@v4
@@ -81,11 +81,12 @@ jobs:
           assert.equal(next.split(link).length,2);
           const oldShelf=readFileSync('baseline/public/shop/for-grown-ups/index.html','utf8');
           const amazonLinks=html=>[...html.matchAll(/href="(https:\/\/www\.amazon\.co\.uk\/dp\/[^"]+)"/g)].map(m=>m[1]).sort();
-          assert.deepEqual(amazonLinks(shelf),amazonLinks(oldShelf),'Affiliate links changed');
-          assert.equal((shelf.match(/class="art"/g)||[]).length,4);
+          const nextLinks=amazonLinks(shelf),oldLinks=amazonLinks(oldShelf);
+           assert.deepEqual(nextLinks.filter(url=>!url.includes('/B0HTFXLW4B/')&&!url.includes('/B0HTSZ4HMS/')),oldLinks,'Existing affiliate links changed');
+          assert.equal((shelf.match(/class="art"/g)||[]).length,6);
           assert.match(shelf,/As an Amazon Associate I earn from qualifying purchases\./);
-          assert.equal((shelf.match(/rel="sponsored nofollow"/g)||[]).length,5);
-          for(const id of ['B0002HYYDU','B008CPJNNU','B0CVNHTH17','B0C3P27LTY'])assert.ok(shelf.includes('/dp/'+id+'/'),'Missing exact selected item '+id);
+          assert.equal((shelf.match(/rel="sponsored nofollow"/g)||[]).length,7);
+          for(const id of ['B0002HYYDU','B008CPJNNU','B0CVNHTH17','B0C3P27LTY','B0HTFXLW4B','B0HTSZ4HMS'])assert.ok(shelf.includes('/dp/'+id+'/'),'Missing exact selected item '+id);
           JS
           mkdir -p baseline/public/shop/for-grown-ups
           cp public/shop/for-grown-ups/index.html baseline/public/shop/for-grown-ups/index.html
@@ -122,7 +123,7 @@ jobs:
           const healthy=await status();
           const funcs=d=>d.available_functions.map(f=>f.n).sort();
           assert.equal((await api('/sites/'+SITE)).published_deploy.id,BASELINE,'Production moved, no deploy attempted');
-          const out=execFileSync('npx',['--yes','netlify-cli@27.5.2','deploy','--prod','--no-build','--dir=public','--site='+SITE,'--json','--message=Give the grown-ups shelf original artwork and price buttons'],{encoding:'utf8',timeout:480000});
+          const out=execFileSync('npx',['--yes','netlify-cli@27.5.2','deploy','--prod','--no-build','--dir=public','--site='+SITE,'--json','--message=Add the two Hen and Bea paperbacks to the grown-ups shelf'],{encoding:'utf8',timeout:480000});
           const next=JSON.parse(out).deploy_id;
           assert.match(next,/^[a-f0-9]{24}$/);
           assert.equal((await api('/sites/'+SITE)).published_deploy.id,next);

@@ -1,0 +1,81 @@
+name: Gelato UK library bag quote-only check
+on:
+  push:
+    branches: [checks/gelato-uk-library-bag-20261216]
+    paths: ['.github/workflows/gelato-library-bag-check.yml']
+permissions: {}
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read catalogue, UK stock, and price quote only
+        env:
+          GELATO_API_KEY: ${{ secrets.HEN_BEA_DIRECT_SHOP }}
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          await (async () => {
+          const key = process.env.GELATO_API_KEY;
+          if (!key) { console.log("PREFLIGHT secret-missing"); process.exitCode=1; return; }
+          const P = "https://product.gelatoapis.com", O = "https://order.gelatoapis.com";
+          const uid = v => typeof v === "string" && /^[a-z0-9][a-z0-9_-]{0,279}$/i.test(v);
+          const fail = (stage, status) => Object.assign(new Error("preflight failed"),{ stage, status });
+          async function request(stage, url, body) {
+            let response;
+            try { response = await fetch(url,{method:body ? "POST" : "GET",headers:{"X-API-KEY":key,"Content-Type":"application/json"},body:body ? JSON.stringify(body):undefined,redirect:"error",signal:AbortSignal.timeout(10000)}); }
+            catch { throw fail(stage,0); }
+            if (!response.ok) throw fail(stage,response.status);
+            try { return await response.json(); } catch { throw fail(stage,0); }
+          }
+          try {
+            const catalogs=await request("catalog",P+"/v3/catalogs");
+            if (!Array.isArray(catalogs)) throw fail("catalog-shape",0);
+            console.log("PREFLIGHT authentication-ok");
+            const bags=catalogs.filter(c=>uid(c.catalogUid)&&/tote|\bbags?\b|apparel|textile/i.test(c.catalogUid+" "+c.title)).slice(0,8);
+            console.log("PREFLIGHT bag-catalogs",JSON.stringify(bags.map(c=>c.catalogUid)));
+            const matches=new Map();
+            let capped=false;
+            for (const c of bags) {
+              const isBag=/tote|\bbags?\b/i.test(c.catalogUid+" "+c.title);
+              for(let offset=0;offset<(isBag?600:100);offset+=100){
+                const result=await request("search",P+"/v3/catalogs/"+encodeURIComponent(c.catalogUid)+"/products:search",{limit:100,offset});
+                if(!Array.isArray(result.products)) throw fail("search-shape",0);
+                for(const p of result.products){
+                  if(!uid(p.productUid)) continue;
+                  const description=p.productUid+" "+JSON.stringify(p.attributes??{});
+                  if(!/(?:^|[^a-z0-9])(?:we?|e)?345(?:[^a-z0-9]|$)|vintage[ _-]*sand/i.test(description)) continue;
+                  if(!isBag&&!/tote|bag/i.test(description)) continue;
+                  if(!/345/.test(description)||!/vintage[ _-]*sand/i.test(description)) continue;
+                  matches.set(p.productUid,{uid:p.productUid,gb:Array.isArray(p.supportedCountries)?p.supportedCountries.includes("GB"):null});
+                }
+                if(result.products.length<100) break;
+                if(offset===(isBag?500:0)) capped=true;
+              }
+            }
+            console.log("PREFLIGHT exact-matches",JSON.stringify({products:[...matches.values()],searchCapped:capped}));
+            const items=[...matches.values()].filter(m=>m.gb!==false).slice(0,8);
+            if(!items.length)return;
+            const stock=await request("stock",P+"/v3/stock/region-availability",{products:items.map(m=>m.uid)});
+            if(!Array.isArray(stock.productsAvailability)) throw fail("stock-shape",0);
+            for(const item of items){
+              const region=stock.productsAvailability.find(p=>p.productUid===item.uid)?.availability?.find(a=>a.stockRegionUid==="UK");
+              const state=["in-stock","out-of-stock","out-of-stock-replenishable","coming-soon","not-stockable","unknown-product"].includes(region?.status)?region.status:"unknown";
+              console.log("PREFLIGHT UK",item.uid,state);
+              if(state!=="in-stock")continue;
+              try{
+                const quote=await request("quote",O+"/v4/orders:quote",{orderReferenceId:"uk-library-bag-quote-only",customerReferenceId:"quote-only",currency:"GBP",allowMultipleQuotes:false,recipient:{country:"GB",firstName:"Test",lastName:"Quote",addressLine1:"Halifax Town Hall, Crossley Street",city:"Halifax",postCode:"HX1 1UJ",email:"quote@example.com",isBusiness:false},products:[{itemReferenceId:"bag",productUid:item.uid,quantity:1}]});
+                for(const q of (quote.quotes??[])){
+                  const product=q.products?.find(p=>p.itemReferenceId==="bag"&&p.quantity===1&&p.currency==="GBP"&&Number.isFinite(p.price));
+                  const shipping=q.shipmentMethods?.filter(s=>s.currency==="GBP"&&s.isPrivate!==false&&Number.isFinite(s.price)).sort((a,b)=>a.price-b.price)[0];
+                  console.log("PREFLIGHT quote",JSON.stringify({uid:item.uid,print:product?.price??null,shipping:shipping?.price??null,total:product&&shipping?Math.round((product.price+shipping.price)*100)/100:null,currency:"GBP"}));
+                }
+                if(!quote.quotes?.length)console.log("PREFLIGHT no-quote",item.uid);
+              } catch(e) {console.log("PREFLIGHT quote-unverified",e.status??0);}
+            }
+          } catch(e) {
+            console.log("PREFLIGHT failure",e.stage??"unexpected",e.status??0);
+            process.exitCode=1;
+          }
+          })();
+          NODE

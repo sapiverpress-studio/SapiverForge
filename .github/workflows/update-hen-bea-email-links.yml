@@ -1,0 +1,187 @@
+name: Update Hen and Bea shop links
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Apply the approved shop links (unchecked = preview only)
+        type: boolean
+        default: false
+
+permissions: {}
+concurrency:
+  group: hen-bea-getresponse-links
+  cancel-in-progress: false
+
+jobs:
+  shop-links:
+    if: github.repository == 'sapiverpress-studio/SapiverForge' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Check or update the four-email sequence
+        env:
+          GETRESPONSE_API_KEY: ${{ secrets.GETRESPONSE_API_KEY }}
+          APPLY: ${{ inputs.apply }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, sys
+          from html import unescape
+          from urllib.error import HTTPError
+          from urllib.parse import urlencode, urlsplit
+          from urllib.request import Request, HTTPRedirectHandler, build_opener
+
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs): return None
+
+          GETRESPONSE = "https://api.getresponse.com/v3"
+          SHOP = "https://suite.sapiverpress.co.uk/shop/"
+          targets = {
+              5: (SHOP + "activity/railway-station-adventure/", "See the Railway Station Adventure pack"),
+              8: (SHOP + "phonics/complete-satpin-bundle/", "See the Complete SATPIN Phonics Bundle"),
+          }
+          pack_by_id = dict(zip(
+              ("4636854573","4636854750","4636853809","4636852344"),
+              ("first-sounds","sounds-side-by-side","one-more-letter","satpin-word-explorers"),
+          ))
+          key = os.environ.get("GETRESPONSE_API_KEY", "").strip()
+          if not key: sys.exit("GETRESPONSE_KEY_MISSING")
+          opener = build_opener(NoRedirect())
+          def check(condition, message):
+              if not condition: raise RuntimeError(message)
+          def api(path, payload=None):
+              check(path.startswith(("/autoresponders", "/campaigns")), "Unsafe API route")
+              headers = {"X-Auth-Token": "api-key " + key, "Accept": "application/json"}
+              if payload is not None: headers["Content-Type"] = "application/json"
+              req = Request(GETRESPONSE + path, json.dumps(payload).encode() if payload is not None else None,
+                            headers, method="POST" if payload is not None else "GET")
+              with opener.open(req, timeout=18) as response:
+                  check(response.headers.get_content_type()=="application/json", "Unexpected response format")
+                  return json.loads(response.read(4_000_000))
+
+          def all_items(path, query=None):
+              for page in range(1,11):
+                  records = api(path + "?" + urlencode({"page":page,"perPage":100,**(query or {})}))
+                  check(isinstance(records,list),"Expected API list")
+                  yield from records
+                  if len(records)<100: return
+              raise RuntimeError("Too many records to verify the sequence")
+
+          def is_etsy(url):
+              domain = (urlsplit(unescape(url)).hostname or "").lower()
+              return domain == "etsy.com" or domain.endswith(".etsy.com") or domain == "etsy.me"
+
+          anchor = re.compile(r"""(<a\b[^>]*?\bhref\s*=\s*)(["'])([^"']+)\2([^>]*>)(.*?)(</a\s*>)""", re.I|re.S)
+          plain_url = re.compile(r"""https?://[^\s<>"']+""", re.I)
+          def edit(day, content):
+              target, label = targets.get(day, (None, None))
+              html, plain = content.get("html"), content.get("plain")
+              check(isinstance(html,str) and bool(html.strip()), "Day %s does not expose editable HTML" % day)
+              check(plain is None or isinstance(plain,str), "Unexpected plain-text format")
+              existing = [m for m in anchor.finditer(html) if is_etsy(m[3])]
+              if target: check(len(existing)<=1, "Day %s has several Etsy buttons; review needed" % day)
+              def replacement(url):
+                  if target: return target
+                  match = re.search(r"/listing/(\d+)(?:/|$)",urlsplit(unescape(url)).path)
+                  slug = pack_by_id.get(match[1]) if match else None
+                  return SHOP + "phonics/" + (slug + "/" if slug else "")
+              def replace_anchor(m):
+                  if not is_etsy(m[3]): return m[0]
+                  inner = label if label else (
+                      "Browse Hen & Bea phonics packs" if re.search(r"etsy|https?://",m[5],re.I) else m[5])
+                  return m[1]+m[2]+replacement(m[3])+m[2]+m[4]+inner+m[6]
+              new_html = anchor.sub(replace_anchor,html)
+              def rplain(m):
+                  url=m[0].rstrip(".,;:!?)")
+                  return replacement(url)+m[0][len(url):] if is_etsy(url) else m[0]
+              new_plain = plain_url.sub(rplain,plain) if plain else plain
+              if target and target not in new_html:
+                  block = '<p><a href="'+target+'">'+label+'</a></p>'
+                  new_html, n = re.subn(r"</body\s*>",lambda m:block+m[0],new_html,count=1,flags=re.I)
+                  if not n: new_html += block
+              if target and new_plain and target not in new_plain:
+                  new_plain += "\n\n" + label + ": " + target
+              visible = re.sub(r"<[^>]+>"," ",new_html) + "\n" + (new_plain or "")
+              check(not re.search(r"\bEtsy\b|\bWEB10\b",unescape(visible),re.I),
+                    "Day %s still refers to Etsy or its coupon; review needed" % day)
+              check(not re.search(r'''https?://(?:[\w-]+\.)*etsy\.(?:com|me)(?:/|\b)''',new_html,re.I),
+                    "Day %s still has an Etsy link; review needed" % day)
+              if target:
+                  check(not re.search(r"£\s*\d|\b(?:discount|coupon)\s+code\b",unescape(visible),re.I),
+                        "Day %s has price or promotion copy; review needed" % day)
+              return {"html":new_html,**({"plain":new_plain} if new_plain is not None else {})}
+
+          def fingerprint(message):
+              return {k:message.get(k) for k in
+                      ("name","subject","status","campaignId","fromField","replyTo",
+                       "sendSettings","triggerSettings","flags","trackOpens")}
+
+          def run():
+              campaigns = [x for x in all_items("/campaigns") if
+                           re.search(r"(?:^|[^a-z])hen[\W_]*(?:and|&)?[\W_]*beas?(?:$|[^a-z])",
+                                     x.get("name",""),re.I)]
+              groups = []
+              clues = {0:r"first\s+sounds|welcome",2:r"\bpan\b|blend",5:r"railway|rainy",8:r"phonics|workbook|satpin"}
+              days = set(clues)
+              for campaign in campaigns:
+                  cid = campaign.get("campaignId","")
+                  check(re.fullmatch(r"[a-zA-Z0-9]+",cid),"Invalid campaign ID")
+                  group = {}
+                  for row in all_items("/autoresponders",{"query[campaignId]":cid}):
+                      rid=row.get("autoresponderId","")
+                      check(re.fullmatch(r"[a-zA-Z0-9]+",rid),"Invalid autoresponder ID")
+                      msg=api("/autoresponders/"+rid)
+                      t=msg.get("triggerSettings") or {}
+                      raw=t.get("dayOfCycle")
+                      day=int(raw) if str(raw).isdigit() else None
+                      if msg.get("campaignId") != cid or t.get("type")!="onday" or day not in days: continue
+                      if not re.search(clues[day],str(msg.get("name",""))+" "+str(msg.get("subject","")),re.I): continue
+                      check(day not in group,"Ambiguous Hen & Bea messages on the same day")
+                      group[day]=(rid,msg)
+                  if set(group)==days: groups.append((cid,group))
+              check(len(groups)==1,"Could not uniquely verify the Hen & Bea sequence")
+              cid, group=groups[0]
+              plan=[]
+              for day,(rid,msg) in sorted(group.items()):
+                  old=msg.get("content") or {}
+                  new=edit(day,old)
+                  changed=any(old.get(k)!=v for k,v in new.items())
+                  print("HEN_BEA_DAY_%d_%s"%(day,"SHOP_LINK_READY" if changed else "NO_CHANGE"))
+                  if changed:
+                      settings=fingerprint(msg)
+                      check(settings["status"] in ("enabled","disabled")
+                            and settings["sendSettings"] and settings["triggerSettings"],
+                            "Status or delivery settings could not be preserved")
+                      check(not settings["sendSettings"].get("externalLexpad"),"Unsupported external email content")
+                      payload={k:v for k,v in settings.items() if v is not None}
+                      for k in ("fromField","replyTo"):
+                          if k in payload: payload[k]={"fromFieldId":payload[k]["fromFieldId"]}
+                      payload["triggerSettings"]={k:v for k,v in settings["triggerSettings"].items()
+                                                   if k in ("type","dayOfCycle","selectedCampaigns") and v is not None}
+                      payload.update(campaignId=cid,content=new)
+                      plan.append((day,rid,msg,new,payload))
+              if os.environ.get("APPLY") != "true":
+                  print("HEN_BEA_PREVIEW_ONLY: %d emails need updating; nothing changed."%len(plan))
+                  return
+              for day,rid,old,new,payload in plan:
+                  path="/autoresponders/"+rid
+                  current=api(path)
+                  check(fingerprint(current)==fingerprint(old) and current.get("content")==old.get("content"),
+                        "GetResponse changed since preflight; stopped before updating this email")
+                  api(path,payload)
+                  current=api(path)
+                  check(fingerprint(current)==fingerprint(old),"Delivery settings differ after saving; stopped for review")
+                  actual=current.get("content") or {}
+                  check(all(actual.get(k)==value for k,value in new.items()),"GetResponse did not return identical saved content")
+                  print("HEN_BEA_DAY_%d_UPDATE_VERIFIED"%day)
+              print("HEN_BEA_SHOP_LINKS_VERIFIED: %d emails updated; no send requested."%len(plan))
+
+          try:
+              run()
+          except HTTPError as e:
+              sys.exit("GetResponse request failed: HTTP %d. No response body logged."%e.code)
+          except RuntimeError as e:
+              sys.exit(str(e))
+          except Exception:
+              sys.exit("Could not safely verify this run. No private response data logged.")
+          PY

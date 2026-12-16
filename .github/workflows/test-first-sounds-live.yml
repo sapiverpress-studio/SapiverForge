@@ -31,7 +31,7 @@ jobs:
     timeout-minutes: 22
     env:
       SITE: 47bda30e-4698-4cf5-bcd4-d59785e1f399
-      BASELINE: 6b2264940238410edc16c661
+      BASELINE: 6b2265bb666f7f626ea52a56
       ORIGIN: https://suite.sapiverpress.co.uk
     steps:
       - uses: actions/checkout@v4
@@ -76,20 +76,25 @@ jobs:
           const base = readFileSync('baseline/public/shop/index.html','utf8');
           const next = readFileSync('public/shop/index.html','utf8');
           const shelf = readFileSync('public/shop/for-grown-ups/index.html','utf8');
-          const link = '<a href="/shop/for-grown-ups/">For grown-ups: You might like these</a>';
-          assert.equal(next,base,'Unexpected changes to the storefront');
-          assert.equal(next.split(link).length,2);
-          const oldShelf=readFileSync('baseline/public/shop/for-grown-ups/index.html','utf8');
-          const amazonLinks=html=>[...html.matchAll(/href="(https:\/\/www\.amazon\.co\.uk\/dp\/[^"]+)"/g)].map(m=>m[1]).sort();
-          const nextLinks=amazonLinks(shelf),oldLinks=amazonLinks(oldShelf);
-           assert.deepEqual(nextLinks.filter(url=>!url.includes('/B0HTFXLW4B/')&&!url.includes('/B0HTSZ4HMS/')),oldLinks,'Existing affiliate links changed');
-          assert.equal((shelf.match(/class="art"/g)||[]).length,6);
-          assert.match(shelf,/As an Amazon Associate I earn from qualifying purchases\./);
-          assert.equal((shelf.match(/rel="sponsored nofollow"/g)||[]).length,7);
-          for(const id of ['B0002HYYDU','B008CPJNNU','B0CVNHTH17','B0C3P27LTY','B0HTFXLW4B','B0HTSZ4HMS'])assert.ok(shelf.includes('/dp/'+id+'/'),'Missing exact selected item '+id);
+          const book = readFileSync('public/shop/books/index.html','utf8');
+          const oldShelf = readFileSync('baseline/public/shop/for-grown-ups/index.html','utf8');
+          const reverted=next.replace('<a href="/shop/books/">Hen &amp; Bea Books</a>','').replace('<a href="/shop/books/">Paperbacks</a><a href="#coming-soon">Music stories coming soon</a>','<a href="#coming-soon">Books coming soon</a>');
+          assert.equal(reverted,base,'Unexpected changes to storefront');
+          const getLinks=html=>[...html.matchAll(/href="(https:\/\/www\.amazon\.co\.uk\/dp\/[^"]+)"/g)].map(x=>x[1]).sort();
+          const original=getLinks(oldShelf),picks=getLinks(shelf),books=getLinks(book);
+          assert.equal(picks.length,5);
+          assert.equal(books.length,2);
+          assert.deepEqual([...picks,...books].sort(),original,'Amazon links changed');
+          const ids=['B0HTFXLW4B','B0HTSZ4HMS'];
+          for(const id of ids){assert.ok(book.includes('/dp/'+id+'/'));assert.ok(!shelf.includes('/dp/'+id+'/'))}
+          for(const page of [shelf,book]){assert.ok(page.indexOf('As an Amazon Associate I earn from qualifying purchases.')>=0);assert.ok(page.indexOf('As an Amazon Associate I earn from qualifying purchases.')<page.indexOf('href="https://www.amazon.co.uk/dp/'))}
+          assert.equal((shelf.match(/class="art"><span class="cat">[^<]+<\/span><img/g)||[]).length,4);
+          assert.equal((book.match(/class="book-cover"/g)||[]).length,2);
           JS
-          mkdir -p baseline/public/shop/for-grown-ups
-          cp public/shop/for-grown-ups/index.html baseline/public/shop/for-grown-ups/index.html
+          mkdir -p baseline/public/shop/for-grown-ups baseline/public/shop/books
+          cp public/shop/index.html baseline/public/shop/index.html
+          cp public/shop/for-grown-ups/index.html public/shop/for-grown-ups/*.webp baseline/public/shop/for-grown-ups/
+          cp public/shop/books/index.html public/shop/books/*.webp baseline/public/shop/books/
           cd baseline
           npm ci --ignore-scripts --no-audit --no-fund
       - name: Deploy once, then verify the page, unchanged routes and checkout status
@@ -109,7 +114,7 @@ jobs:
             assert.ok(res.ok,'Netlify HTTP '+res.status);
             return res.json();
           };
-          const routes=['/','/shop/','/shop/phonics/first-sounds/','/shop/phonics/privacy/','/shop/marketplaces/','/shop/phonics/complete-satpin-bundle/','/puzzles/'];
+          const routes=['/','/shop/phonics/first-sounds/','/shop/phonics/privacy/','/shop/marketplaces/','/shop/phonics/complete-satpin-bundle/','/puzzles/'];
           const body=async p=>{
             const res=await fetch(ORIGIN+p,{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(30000)});
             assert.ok(res.ok,'HTTP '+res.status+' on '+p);
@@ -123,7 +128,7 @@ jobs:
           const healthy=await status();
           const funcs=d=>d.available_functions.map(f=>f.n).sort();
           assert.equal((await api('/sites/'+SITE)).published_deploy.id,BASELINE,'Production moved, no deploy attempted');
-          const out=execFileSync('npx',['--yes','netlify-cli@27.5.2','deploy','--prod','--no-build','--dir=public','--site='+SITE,'--json','--message=Add the two Hen and Bea paperbacks to the grown-ups shelf'],{encoding:'utf8',timeout:480000});
+          const out=execFileSync('npx',['--yes','netlify-cli@27.5.2','deploy','--prod','--no-build','--dir=public','--site='+SITE,'--json','--message=Separate Sapiver paperbacks and replace third-party clip art'],{encoding:'utf8',timeout:480000});
           const next=JSON.parse(out).deploy_id;
           assert.match(next,/^[a-f0-9]{24}$/);
           assert.equal((await api('/sites/'+SITE)).published_deploy.id,next);
@@ -133,5 +138,8 @@ jobs:
           assert.deepEqual(await status(),healthy,'Checkout status changed');
           assert.deepEqual(await body('/shop/'),readFileSync('public/shop/index.html'));
           assert.deepEqual(await body('/shop/for-grown-ups/'),readFileSync('public/shop/for-grown-ups/index.html'));
-          console.log('GROWNUPS_SHELF_LIVE '+next);
+          assert.deepEqual(await body('/shop/books/'),readFileSync('public/shop/books/index.html'));
+          const assets=['/shop/books/winter-canal-walk.webp','/shop/books/winter-music-parade.webp','/shop/for-grown-ups/crayons.webp','/shop/for-grown-ups/felt-tips.webp','/shop/for-grown-ups/colouring.webp','/shop/for-grown-ups/water-play.webp'];
+          for(const file of assets)assert.deepEqual(await body(file),readFileSync('public'+file));
+          console.log('SEPARATE_BOOKS_AND_RECOMMENDATIONS_LIVE '+next);
           JS

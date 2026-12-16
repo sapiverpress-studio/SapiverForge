@@ -73,6 +73,39 @@ jobs:
 
           anchor = re.compile(r"""(<a\b[^>]*?\bhref\s*=\s*)(["'])([^"']+)\2([^>]*>)(.*?)(</a\s*>)""", re.I|re.S)
           plain_url = re.compile(r"""https?://[^\s<>"']+""", re.I)
+          def update_shop_copy(value):
+              value = re.sub(r"\b(?:our|the|my)\s+Etsy\s+(?:shop|store)\b", "the Hen & Bea shop", value, flags=re.I)
+              value = re.sub(r"\b(?:on|via)\s+Etsy\b", "in the Hen & Bea shop", value, flags=re.I)
+              return re.sub(r"\bEtsy\b", "the Hen & Bea shop", value, flags=re.I)
+
+          def coupon_only(value):
+              words = unescape(re.sub(r"<[^>]+>", " ", value))
+              return (bool(re.search(r"\bWEB10\b", words, re.I))
+                      and not re.search(r"\b(?:free|game|activity|printable|exercise|download|unsubscribe)\b", words, re.I)
+                      and (bool(re.search(r"\b(?:code|save|discount|off|voucher|coupon)\b", words, re.I))
+                           or words.strip().upper() == "WEB10"))
+
+          def update_html_copy(value):
+              def remove_coupon(m):
+                  return "" if coupon_only(m[2]) else m[0]
+              value = re.sub(r"(<p\b[^>]*>)(.*?)(</p\s*>)", remove_coupon, value, flags=re.I|re.S)
+              tokens = re.split(r"(<[^>]+>)", value)
+              inside_code = False
+              for i, part in enumerate(tokens):
+                  if i % 2:
+                      if re.match(r"<(?:style|script)\b", part, re.I): inside_code = True
+                      if re.match(r"</(?:style|script)\b", part, re.I): inside_code = False
+                  elif not inside_code:
+                      tokens[i] = update_shop_copy(part)
+              return "".join(tokens)
+
+          def update_plain_copy(value):
+              chunks = re.split(r"(\r?\n)", value)
+              for i in range(0, len(chunks), 2):
+                  if coupon_only(chunks[i]): chunks[i] = ""
+                  else: chunks[i] = update_shop_copy(chunks[i])
+              return "".join(chunks)
+
           def edit(day, content):
               target, label = targets.get(day, (None, None))
               html, plain = content.get("html"), content.get("plain")
@@ -101,6 +134,10 @@ jobs:
                   if not n: new_html += block
               if target and new_plain and target not in new_plain:
                   new_plain += "\n\n" + label + ": " + target
+              if day == 8:
+                  new_html = update_html_copy(new_html)
+                  if new_plain:
+                      new_plain = update_plain_copy(new_plain)
               visible = re.sub(r"<[^>]+>"," ",new_html) + "\n" + (new_plain or "")
               check(not re.search(r"\bEtsy\b|\bWEB10\b",unescape(visible),re.I),
                     "Day %s still refers to Etsy or its coupon; review needed" % day)

@@ -1,0 +1,23 @@
+name: Read the Gelato authentication result
+on:
+  push:
+    branches: [release/gelato-netlify-key-check-20261216]
+    paths: ['.github/workflows/read-gelato-netlify-runtime-log.yml']
+permissions: {}
+jobs:
+  read-log:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Report only the fixed Gelato result marker
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: 47bda30e-4698-4cf5-bcd4-d59785e1f399
+        shell: bash
+        run: |
+          set -euo pipefail
+          if timeout 220 npx --yes netlify-cli@27.5.2 logs --url https://6b22fd88f143457e3adbaca3--sapiverpress-puzzle-suite.netlify.app --source functions --function deploy-succeeded --since 2026-12-16T21:06:00Z --json > "$RUNNER_TEMP/gelato" 2> "$RUNNER_TEMP/gelato-error"; then
+            grep -oE 'GELATO_NETLIFY_KEY_CHECK (accepted|missing|unexpected-response|request-failed|HTTP [0-9]{3})' "$RUNNER_TEMP/gelato" | sort -u || echo 'GELATO_LOG_READ no-marker'
+          else
+            echo 'GELATO_LOG_READ CLI-failed'
+          fi

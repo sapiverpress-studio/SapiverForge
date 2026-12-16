@@ -1,0 +1,129 @@
+name: Verify Gelato from the production shop runtime
+on:
+  push:
+    branches: [release/gelato-netlify-key-check-20261216]
+    paths: ['.github/workflows/check-gelato-netlify-runtime.yml']
+permissions:
+  contents: read
+concurrency:
+  group: release-hen-bea-production-gelato-check
+  cancel-in-progress: false
+jobs:
+  gelato_key_only:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      SITE: 47bda30e-4698-4cf5-bcd4-d59785e1f399
+      BASELINE: 6b227cac01ebbf337da92828
+      ORIGIN: https://suite.sapiverpress.co.uk
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 55759a7584aff534f04d67d254ccb19e7099d653
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 2c08345fd0c29ad4d53cf0bc78182d72b57a73c9
+          path: previous-release
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lib/activity-house/
+            /lib/companion-book-route.mjs
+            /netlify/functions/companion-book.mjs
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Match the live files and run the existing shop checks
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          sed "s/6afc2d79bbca04e34524f8bc/$BASELINE/" scripts/verify-companion-live-baseline.mjs > "$RUNNER_TEMP/baseline.mjs"
+          node "$RUNNER_TEMP/baseline.mjs" baseline/public --reconcile
+          mkdir -p baseline/lib/activity-house baseline/lib/phonics-live
+          cp previous-release/lib/activity-house/*.mjs baseline/lib/activity-house/
+          cp previous-release/lib/companion-book-route.mjs baseline/lib/
+          cp previous-release/netlify/functions/companion-book.mjs baseline/netlify/functions/
+          cp lib/phonics-live/*.mjs baseline/lib/phonics-live/
+          cp netlify/functions/phonics-live.mjs netlify/functions/first-sounds-operations.mjs netlify/functions/shop-sales.mjs netlify/functions/shop-sales-refresh.mjs baseline/netlify/functions/
+          rm -f baseline/netlify/functions/phonics-stock-import.mjs
+          node --test test/phonics-live/*.test.mjs
+          test ! -e baseline/netlify/functions/deploy-succeeded.mjs
+          cat > baseline/netlify/functions/deploy-succeeded.mjs <<'JS'
+          export default async function (request) {
+            if (Date.now() > Date.parse('2026-12-17T01:00:00Z')) return new Response(null,{status:204});
+            try {
+              const {payload} = await request.json();
+              if (!payload || (payload.context && payload.context !== 'production')) return new Response(null,{status:204});
+              const key=process.env.GELATO_API_KEY;
+              if (!key) {
+                console.log('GELATO_NETLIFY_KEY_CHECK missing');
+                return new Response(null,{status:204});
+              }
+              const r=await fetch('https://product.gelatoapis.com/v3/catalogs',{
+                method:'GET',headers:{'X-API-KEY':key},redirect:'error',signal:AbortSignal.timeout(9000)
+              });
+              if (r.status===200) {
+                const body=await r.json();
+                console.log(Array.isArray(body)?'GELATO_NETLIFY_KEY_CHECK accepted':'GELATO_NETLIFY_KEY_CHECK unexpected-response');
+              } else {
+                console.log('GELATO_NETLIFY_KEY_CHECK HTTP '+r.status);
+              }
+            } catch {
+              console.log('GELATO_NETLIFY_KEY_CHECK request-failed');
+            }
+            return new Response(null,{status:204});
+          }
+          JS
+          node --check baseline/netlify/functions/deploy-succeeded.mjs
+          cd baseline
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Publish one guarded release and verify the unchanged shop
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          cd baseline
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          import {execFileSync} from 'node:child_process';
+          const {SITE,BASELINE,ORIGIN,NETLIFY_AUTH_TOKEN}=process.env;
+          const api=async path=>{
+            const r=await fetch('https://api.netlify.com/api/v1'+path,{headers:{Authorization:'Bearer '+NETLIFY_AUTH_TOKEN},redirect:'error',signal:AbortSignal.timeout(15000)});
+            assert.ok(r.ok,'Netlify HTTP '+r.status);
+            return r.json();
+          };
+          const routes=['/','/shop/','/shop/sales-badge.js','/shop/phonics/first-sounds/','/shop/phonics/complete-satpin-bundle/','/shop/phonics/privacy/','/shop/marketplaces/','/shop/books/','/shop/for-grown-ups/','/puzzles/'];
+          const body=async p=>{
+            const r=await fetch(ORIGIN+p,{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(30000)});
+            assert.ok(r.ok,'HTTP '+r.status+' on '+p);
+            return Buffer.from(await r.arrayBuffer());
+          };
+          const snap=()=>Promise.all(routes.map(async p=>createHash('sha256').update(await body(p)).digest('hex')));
+          const status=async()=>JSON.parse((await body('/api/phonics-live?action=status')).toString('utf8'));
+          const funcs=d=>d.available_functions.map(f=>f.n).sort();
+          const old=await api('/deploys/'+BASELINE);
+          assert.ok(!funcs(old).includes('deploy-succeeded'),'Existing event handler would be replaced');
+          const existing=await snap();
+          const health=await status();
+          assert.equal((await api('/sites/'+SITE)).published_deploy.id,BASELINE,'Live deploy moved; no deployment attempted');
+          let out;
+          try {
+            out=execFileSync('npx',['--yes','netlify-cli@27.5.2','deploy','--prod','--no-build','--dir=public','--site='+SITE,'--json','--message=Verify Gelato key only; no checkout changes'],{encoding:'utf8',timeout:480000,stdio:['ignore','pipe','pipe']});
+          } catch(e) {console.error('Netlify deploy command failed, exit code '+(e.status??'unknown'));process.exit(1);}
+          const next=JSON.parse(out).deploy_id;
+          assert.match(next,/^[a-f0-9]{24}$/);
+          console.log('GELATO_DIAGNOSTIC_DEPLOY '+next);
+          assert.equal((await api('/sites/'+SITE)).published_deploy.id,next);
+          assert.deepEqual(funcs(await api('/deploys/'+next)),[...funcs(old),'deploy-succeeded'].sort());
+          assert.deepEqual(await snap(),existing);
+          assert.deepEqual(await status(),health);
+          console.log('GELATO_DIAGNOSTIC_SHOP_UNCHANGED');
+          JS

@@ -81,6 +81,7 @@ jobs:
           assert.equal(next.split(link).length,2);
           assert.match(shelf,/As an Amazon Associate I earn from qualifying purchases\./);
           assert.equal((shelf.match(/rel="sponsored nofollow"/g)||[]).length,5);
+          for(const id of ['B0002HYYDU','B008CPJNNU','B0CVNHTH17','B0C3P27LTY'])assert.ok(shelf.includes('/dp/'+id+'/'),'Missing exact selected item '+id);
           JS
           mkdir -p baseline/public/shop/for-grown-ups
           cp public/shop/index.html baseline/public/shop/index.html

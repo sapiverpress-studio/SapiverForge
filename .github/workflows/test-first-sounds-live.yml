@@ -31,7 +31,7 @@ jobs:
     timeout-minutes: 22
     env:
       SITE: 47bda30e-4698-4cf5-bcd4-d59785e1f399
-      BASELINE: 6b217ca364c28904380b5863
+      BASELINE: 6b225f1237cfd5d67a58a153
       ORIGIN: https://suite.sapiverpress.co.uk
     steps:
       - uses: actions/checkout@v4
@@ -55,7 +55,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - name: Rebuild exact production snapshot and add only the two shop pages
+      - name: Rebuild exact production snapshot and update only the recommendations page
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
         run: |
@@ -77,14 +77,13 @@ jobs:
           const next = readFileSync('public/shop/index.html','utf8');
           const shelf = readFileSync('public/shop/for-grown-ups/index.html','utf8');
           const link = '<a href="/shop/for-grown-ups/">For grown-ups: You might like these</a>';
-          assert.equal(next.replace(link,''),base,'Unexpected changes to the storefront');
+          assert.equal(next,base,'Unexpected changes to the storefront');
           assert.equal(next.split(link).length,2);
           assert.match(shelf,/As an Amazon Associate I earn from qualifying purchases\./);
           assert.equal((shelf.match(/rel="sponsored nofollow"/g)||[]).length,5);
           for(const id of ['B0002HYYDU','B008CPJNNU','B0CVNHTH17','B0C3P27LTY'])assert.ok(shelf.includes('/dp/'+id+'/'),'Missing exact selected item '+id);
           JS
           mkdir -p baseline/public/shop/for-grown-ups
-          cp public/shop/index.html baseline/public/shop/index.html
           cp public/shop/for-grown-ups/index.html baseline/public/shop/for-grown-ups/index.html
           cd baseline
           npm ci --ignore-scripts --no-audit --no-fund
@@ -105,7 +104,7 @@ jobs:
             assert.ok(res.ok,'Netlify HTTP '+res.status);
             return res.json();
           };
-          const routes=['/','/shop/phonics/first-sounds/','/shop/phonics/privacy/','/shop/marketplaces/','/shop/phonics/complete-satpin-bundle/','/puzzles/'];
+          const routes=['/','/shop/','/shop/phonics/first-sounds/','/shop/phonics/privacy/','/shop/marketplaces/','/shop/phonics/complete-satpin-bundle/','/puzzles/'];
           const body=async p=>{
             const res=await fetch(ORIGIN+p,{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(30000)});
             assert.ok(res.ok,'HTTP '+res.status+' on '+p);
@@ -119,7 +118,7 @@ jobs:
           const healthy=await status();
           const funcs=d=>d.available_functions.map(f=>f.n).sort();
           assert.equal((await api('/sites/'+SITE)).published_deploy.id,BASELINE,'Production moved, no deploy attempted');
-          const out=execFileSync('npx',['--yes','netlify-cli@27.5.2','deploy','--prod','--no-build','--dir=public','--site='+SITE,'--json','--message=Add grown-ups recommendations without changing checkout'],{encoding:'utf8',timeout:480000});
+          const out=execFileSync('npx',['--yes','netlify-cli@27.5.2','deploy','--prod','--no-build','--dir=public','--site='+SITE,'--json','--message=Complete all four grown-ups recommendations without changing checkout'],{encoding:'utf8',timeout:480000});
           const next=JSON.parse(out).deploy_id;
           assert.match(next,/^[a-f0-9]{24}$/);
           assert.equal((await api('/sites/'+SITE)).published_deploy.id,next);

@@ -81,7 +81,10 @@ activity=section('activity-packs')+section('single-editions')
 assert len(set(pack_links(phonics)))==5 and len(set(pack_links(activity)))==16
 coming=part(r'<section\b[^>]*>(?:(?!<section\b).)*?<h2\b[^>]*\bid="coming-soon"[^>]*>.*?</section>')
 scene=part(r'<figure class="room-scene">.*?</figure>')
-sales=part(r'<p id="shop-sales">.*?</p>')
+try:
+    sales=section('shop-sales')
+except ValueError:
+    sales='<p id="shop-sales"><span data-shop-sales aria-live="polite"></span></p>'
 helpers=''.join(re.findall(r'<script\b[^>]*>.*?</script>',main,re.S))
 homeintro="""<section class="hb-intro" aria-labelledby="shop-title"><p class="hb-eyebrow">The Music House shop</p><h1 id="shop-title">Hen &amp; Bea Shop</h1><p>What shall we explore today?</p></section>"""
 featured="""<section class="hb-display" aria-label="From the Music House">

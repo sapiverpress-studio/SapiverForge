@@ -130,13 +130,26 @@ jobs:
           import {packRoute} from './lib/phonics-live/seller-policy.mjs';
           const site='47bda30e-4698-4cf5-bcd4-d59785e1f399', baseline='6b238e8ba84d528ccf08572b';
           const origin='https://suite.sapiverpress.co.uk', token=process.env.NETLIFY_AUTH_TOKEN;
+          async function readWithRetry(label,request){
+            for(let round=1;round<=4;round++){
+              try{
+                const response=await request();
+                if(![408,429,502,503,504].includes(response.status)||round===4)return response;
+                await response.body?.cancel();
+              }catch(e){
+                if(round===4)throw Error(label+' connection failed after four attempts',{cause:e});
+              }
+              await new Promise(resolve=>setTimeout(resolve,round*1250));
+            }
+          }
           const api=async(path,method='GET')=>{
-            const r=await fetch('https://api.netlify.com/api/v1'+path,{method,headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(30000)});
+            const request=()=>fetch('https://api.netlify.com/api/v1'+path,{method,headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(30000)});
+            const r=method==='GET'?await readWithRetry('Netlify status',request):await request();
             if(!r.ok)throw Error('Netlify API HTTP '+r.status);
             return r.json();
           };
           const siteState=()=>api('/sites/'+site);
-          const get=path=>fetch(origin+path,{redirect:'error',headers:{'Cache-Control':'no-cache'},signal:AbortSignal.timeout(20000)});
+          const get=path=>readWithRetry(path,()=>fetch(origin+path,{redirect:'error',headers:{'Cache-Control':'no-cache'},signal:AbortSignal.timeout(20000)}));
           const digest=async path=>{
             const r=await get(path);assert.ok(r.ok,'Live resource unavailable: '+path);
             return createHash('sha256').update(Buffer.from(await r.arrayBuffer())).digest('hex');
@@ -145,10 +158,16 @@ jobs:
           const snapshot=()=>Promise.all(paths.map(digest));
           assert.equal((await siteState()).published_deploy.id,baseline,'Production advanced. Stop before deployment.');
           const old=await api('/deploys/'+baseline), before=await snapshot();
-          const stock=async()=>Promise.all(DIRECT_PACKS.map(async p=>{
-            const r=await get(packRoute(p,'status'));
-            return r.status===200&&(await r.json()).ready===true;
-          }));
+          const stock=async()=>{
+            const results=[];
+            for(let i=0;i<DIRECT_PACKS.length;i+=4){
+              results.push(...await Promise.all(DIRECT_PACKS.slice(i,i+4).map(async p=>{
+                const r=await get(packRoute(p,'status'));
+                return r.status===200&&(await r.json()).ready===true;
+              })));
+            }
+            return results;
+          };
           assert.deepEqual(await stock(),Array(21).fill(true),'Current digital checkout must be healthy before deploying');
           assert.equal((await siteState()).published_deploy.id,baseline,'Production moved while checking');
           const args=['--yes','netlify-cli@27.5.2','deploy','--prod','--no-build','--dir=public','--site='+site,'--json','--message=Add verified Hen and Bea Library Bag'];

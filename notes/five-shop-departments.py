@@ -1,6 +1,7 @@
 """Render a five-department entrance from the verified live shop snapshot."""
 from pathlib import Path
 from collections import Counter
+from html.parser import HTMLParser
 import re
 import sys
 
@@ -17,7 +18,31 @@ def part(pattern,data=front):
     if not match: raise ValueError('Missing expected shop content: '+pattern)
     return match[0]
 def section(anchor):
-    return part(r'<section\b(?=[^>]*\bid="'+anchor+r'")[^>]*>.*?</section>')
+    class Fragment(HTMLParser):
+        active=None
+        depth=0
+        result=None
+        void={'area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr'}
+        lines=[0,*[m.end() for m in re.finditer(r'\n',front)]]
+        def offset(self):
+            line,col=self.getpos()
+            return self.lines[line-1]+col
+        def handle_starttag(self,tag,attrs):
+            if tag in self.void or self.result is not None:return
+            if self.active is None:
+                if dict(attrs).get('id')==anchor:
+                    self.active=(tag,self.offset())
+                    self.depth=1
+            elif tag==self.active[0]:self.depth+=1
+        def handle_endtag(self,tag):
+            if self.active is None or self.result is not None or tag!=self.active[0]:return
+            self.depth-=1
+            if not self.depth:
+                self.result=front[self.active[1]:front.index('>',self.offset())+1]
+    parser=Fragment()
+    parser.feed(front)
+    if not parser.result:raise ValueError('Missing shop section '+anchor)
+    return parser.result
 def inside_main(data):
     return part(r'<main\b[^>]*>.*?</main>',data)
 def pack_links(data):

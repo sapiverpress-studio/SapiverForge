@@ -1,0 +1,89 @@
+name: Keep the Music House free of shop navigation
+on:
+  push:
+    branches: [release/library-bag-20261217]
+    paths: [.github/workflows/music-house-remove-suite-navigation.yml]
+permissions:
+  contents: read
+concurrency:
+  group: hen-bea-music-house-production
+  cancel-in-progress: false
+jobs:
+  music:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: notes/shop-navigation
+      - uses: actions/checkout@v4
+        with:
+          repository: sapiverpress-studio/Music-house
+          ref: 9fab9297840328d223a5d1ccad4406baa73f97c0
+          path: music
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Recover exact current website and remove only commerce links
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          cd music
+          bash build.sh
+          cd ..
+          node notes/shop-navigation/music-verify.mjs music/dist --reconcile
+          cp -a music/dist "$RUNNER_TEMP/original"
+          python3 notes/shop-navigation/isolate-navigation.py music music/dist
+          python3 notes/shop-navigation/isolate-navigation.py music music/dist --check
+          python3 music/zoo-src/verify.py music/dist
+          python3 music/verify-story-games.py music/dist
+          cmp "$RUNNER_TEMP/original/keyboard.js" music/dist/keyboard.js
+          cmp "$RUNNER_TEMP/original/app.js" music/dist/app.js
+      - name: Publish one verified update if needed
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {execFileSync} from 'node:child_process';
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import {createHash} from 'node:crypto';
+          const site='d7b046b2-235b-40ca-8dbc-427280eb1c5a', base='6b1feccd01fea4d50abb4c1d', origin='https://henandbeas-musichouse.netlify.app';
+          const api=async(p,method='GET')=>{
+            const response=await fetch('https://api.netlify.com/api/v1'+p,{method,headers:{Authorization:'Bearer '+process.env.NETLIFY_AUTH_TOKEN},redirect:'error',signal:AbortSignal.timeout(30000)});
+            assert.ok(response.ok,'Netlify HTTP '+response.status);
+            return response.json();
+          };
+          const state=async()=>(await api('/sites/'+site)).published_deploy.id;
+          const hash=x=>createHash('sha256').update(x).digest('hex');
+          const root='music/dist', old=process.env.RUNNER_TEMP+'/original';
+          const files=fs.readdirSync(root,{recursive:true}).filter(f=>fs.statSync(path.join(root,f)).isFile());
+          const changed=files.filter(f=>hash(fs.readFileSync(path.join(root,f)))!==hash(fs.readFileSync(path.join(old,f))));
+          assert.ok(changed.every(p=>p.endsWith('.html')));
+          assert.equal(await state(),base);
+          let deploy=base;
+          if(changed.length){
+            const output=execFileSync('npx',['--yes','netlify-cli@27.5.2','deploy','--prod','--no-build','--dir='+root,'--site='+site,'--json','--message=Keep Music House navigation separate from the shop'],{encoding:'utf8',timeout:360000,stdio:['ignore','pipe','pipe']});
+            deploy=JSON.parse(output).deploy_id;
+            assert.match(deploy,/^[a-f0-9]{24}$/);
+          }
+          try{
+            assert.equal(await state(),deploy);
+            for(const file of new Set([...changed,'index.html','keyboard/index.html','keyboard.js','music-stories/index.html','zoo/index.html'])){
+              const route='/'+file.replace(/index\.html$/,'');
+              const r=await fetch(origin+route,{cache:'no-store',signal:AbortSignal.timeout(20000)});
+              assert.ok(r.ok,route+' is not available');
+              assert.equal(hash(Buffer.from(await r.arrayBuffer())),hash(fs.readFileSync(path.join(root,file))),route+' differs from verified site');
+            }
+            console.log('MUSIC_HOUSE_NO_SUITE_OR_SHOP_LINKS_VERIFIED '+deploy+' pages changed '+changed.length);
+          }catch(err){
+            if(deploy!==base&&await state()===deploy) await api('/sites/'+site+'/deploys/'+base+'/restore','POST');
+            throw err;
+          }
+          JS

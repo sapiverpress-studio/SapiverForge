@@ -29,7 +29,9 @@ def navigation(current):
         for name,label,url in kind)+'</nav>'
 def insert_nav(page,current):
     page=once(page,r'</head>',lambda m:css+'</head>')
-    return once(page,r'(<main\b[^>]*>)',lambda m:m[0]+navigation(current))
+    if current=='home' or '<title>Accessories |' in page:
+        return once(page,r'(<main\b[^>]*>)',lambda m:m[0]+navigation(current))
+    return once(page,r'(<main\b[^>]*>)',lambda m:navigation(current)+m[0])
 
 shop=read('shop/index.html')
 bag=re.search(r'<section id="library-bag"[\s\S]*?</section>',shop)

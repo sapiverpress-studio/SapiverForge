@@ -43,7 +43,23 @@ jobs:
             if(skuPattern.test(sku??""))console.log("ALLTHE_NATURAL_SKU "+sku);
             if(!ID.test(base??"")&&ID.test(p.base_product?.id??"")&&skuPattern.test(sku??"")){
               const c=await call("/catalog/products/"+p.base_product.id);
-              base=c.body?.variants?.find(x=>x.sku===sku)?.id;
+              console.log("ALLTHE_CATALOGUE_ROOT_FIELDS "+JSON.stringify(Object.keys(c.body??{})));
+              const root=c.body?.data??c.body?.product??c.body;
+              const choices=root?.variants?.data??root?.variants??[];
+              console.log("ALLTHE_CATALOGUE_VARIANT_FIELDS "+JSON.stringify(Object.keys(choices?.[0]??{})));
+              for(const x of (Array.isArray(choices)?choices:[])){
+                const n=x.colour??x.color??x.colour_name??x.color_name??"";
+                const k=x.sku??x.variant_sku??x.blank_variant_sku??"";
+                if((typeof n==="string"&&n.toLowerCase()==="natural")||(typeof k==="string"&&/natu/i.test(k))){
+                  const info={id:x.id??x.variant_id,sku:k,colour:n};
+                  console.log("ALLTHE_CATALOGUE_NATURAL "+JSON.stringify(info));
+                }
+                if(k===sku)base=x.id??x.variant_id;
+              }
+              if(!base){
+                const candidates=(Array.isArray(choices)?choices:[]).filter(x=>[x.sku,x.variant_sku,x.blank_variant_sku].includes(sku));
+                if(candidates.length===1)base=candidates[0].id??candidates[0].variant_id;
+              }
             }
             assert(ID.test(base??""),"Could not map this bag to a base variant");
             const stk=await call("/stock/"+base);

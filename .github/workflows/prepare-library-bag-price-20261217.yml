@@ -1,0 +1,55 @@
+name: Prepare the Library Bag catalog price without checkout
+on:
+  push:
+    branches: [catalog/library-bag-price-20261217]
+    paths: [.github/workflows/prepare-library-bag-price-20261217.yml]
+permissions: {}
+concurrency:
+  group: hen-bea-library-bag-catalog-price
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      STRIPE_CATALOG_WRITE_KEY: ${{ secrets.STRIPE_CATALOG_WRITE_KEY }}
+    steps:
+      - name: Verify or create the one fixed GBP bag price
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const key=process.env.STRIPE_CATALOG_WRITE_KEY;
+          assert.ok(/^rk_live_[A-Za-z0-9]{16,240}$/.test(key??''),'Restricted live catalog key missing');
+          const lookup='hen_bea_colour_your_own_library_bag_gbp_v1';
+          const prodId='prod_hen_bea_library_bag_natural_v1';
+          const allowed=new Set(['GET products/'+prodId,'POST products','GET prices','POST prices']);
+          const call=async (method,path,parameters={},idempotency)=>{
+            assert.ok(allowed.has(method+' '+path));
+            const url=new URL('https://api.stripe.com/v1/'+path);
+            const data=new URLSearchParams(parameters);
+            if(method==='GET')url.search=data.toString();
+            const headers={Authorization:'Bearer '+key,Accept:'application/json'};
+            if(idempotency)headers['Idempotency-Key']=idempotency;
+            if(method==='POST')headers['Content-Type']='application/x-www-form-urlencoded';
+            const r=await fetch(url,{method,headers,body:method==='POST'?data:undefined,redirect:'error',signal:AbortSignal.timeout(10000)});
+            if(r.status===404&&method==='GET'&&path.startsWith('products/'))return null;
+            if(!r.ok)throw Error('Catalog request failed: '+method+' '+(path.startsWith('products/')?'product':path)+' '+r.status);
+            return r.json();
+          };
+          let product=await call('GET','products/'+prodId);
+          if(!product)product=await call('POST','products',{id:prodId,name:'Hen & Bea Colour Your Own Library Bag',description:'One natural cotton short-handled library bag. Delivery included at eligible mainland postcodes. Colouring pens not included.','metadata[shop_sku]':'hen-bea-library-bag-natural-v1'},'hen-bea-physical-bag-product-v1');
+          assert.ok(product?.livemode===true&&product.active===true&&product.id===prodId&&product.metadata?.shop_sku==='hen-bea-library-bag-natural-v1','Product check failed');
+          const read=()=>call('GET','prices',{'lookup_keys[]':lookup,limit:'5'});
+          let result=await read();
+          assert.ok(result.has_more===false&&result.data.length<=1,'Lookup key not unique');
+          if(result.data.length===0){
+            await call('POST','prices',{product:prodId,lookup_key:lookup,currency:'gbp',unit_amount:'1999'},'hen-bea-physical-bag-price-gbp1999-v1');
+            result=await read();
+          }
+          assert.ok(result.has_more===false&&result.data.length===1,'Readback not unique');
+          const price=result.data[0];
+          assert.ok(/^price_[A-Za-z0-9]{8,160}$/.test(price?.id??'')&&price.livemode===true&&price.active===true&&price.type==='one_time'&&price.currency==='gbp'&&price.unit_amount===1999&&price.product===prodId&&price.lookup_key===lookup,'Live bag price check failed');
+          console.log('LIBRARY_BAG_CATALOG_PRICE_VERIFIED',price.id,'GBP',price.unit_amount);
+          JS

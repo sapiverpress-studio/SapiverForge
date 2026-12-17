@@ -114,3 +114,15 @@ body[data-music-house-shelves] main .stock li:has(>a[href^="/shop/"])::after{con
  body[data-music-house-shop] .hb-departments.hb-doors{grid-template-columns:3fr 2fr;gap:14px}
  body[data-music-house-shop] .hb-wood-shelf{gap:5px}
 }
+
+/* Explicit bounds keep intrinsic cover art above its clickable shelf label. */
+body[data-music-house-shop] .hb-stock-object:not(.hb-craft-drawer){
+ display:flex;justify-content:center;align-items:flex-end;
+ height:clamp(50px,8vh,85px);min-height:0;min-width:0;
+}
+body[data-music-house-shop] .hb-stock-object img{
+ display:block;height:clamp(50px,8vh,85px);max-height:clamp(50px,8vh,85px);
+ width:auto;min-width:0;max-width:100%;object-fit:contain;object-position:center bottom;
+}
+body[data-music-house-shop] .hb-stock-label{position:relative;z-index:1}
+body[data-music-house-shop] #shop-sales{color:#214136}

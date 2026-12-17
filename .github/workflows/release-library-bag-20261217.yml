@@ -1,4 +1,4 @@
-name: Check the Music House shelves with their original covers
+name: Polish the Music House shelf labels before release
 on:
   push:
     branches: [release/library-bag-20261217]
@@ -69,7 +69,7 @@ jobs:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
         run: |
           set -euo pipefail
-          sed s/6afc2d79bbca04e34524f8bc/6b23dcfc5b3f2fbc9b7156c7/ current-source/scripts/verify-companion-live-baseline.mjs > "$RUNNER_TEMP/snapshot.mjs"
+          sed s/6afc2d79bbca04e34524f8bc/6b23e0c5465b3183e13e170e/ current-source/scripts/verify-companion-live-baseline.mjs > "$RUNNER_TEMP/snapshot.mjs"
           node "$RUNNER_TEMP/snapshot.mjs" production/public --reconcile
       - name: Rehearse checkout handoff and preserve all current packs
         run: |
@@ -89,7 +89,6 @@ jobs:
           done
           rm -f production/netlify/functions/phonics-stock-import.mjs
           test ! -e production/netlify/functions/deploy-succeeded.mjs
-          python3 notes/music-house-storefront.py production/public
           cp notes/music-house-storefront.css production/public/shop/music-house-storefront.css
           grep -q 'id="library-bag"' production/public/shop/index.html
           node reviewed-listing/notes/route-library-bag-webhook.mjs production
@@ -148,7 +147,7 @@ jobs:
           import {createHash} from 'node:crypto';
           import {DIRECT_PACKS} from './lib/phonics-live/pack-catalog.mjs';
           import {packRoute} from './lib/phonics-live/seller-policy.mjs';
-          const site='47bda30e-4698-4cf5-bcd4-d59785e1f399', baseline='6b23dcfc5b3f2fbc9b7156c7';
+          const site='47bda30e-4698-4cf5-bcd4-d59785e1f399', baseline='6b23e0c5465b3183e13e170e';
           const origin='https://suite.sapiverpress.co.uk', token=process.env.NETLIFY_AUTH_TOKEN;
           async function readWithRetry(label,request){
             for(let round=1;round<=4;round++){
@@ -190,7 +189,7 @@ jobs:
           };
           assert.deepEqual(await stock(),Array(21).fill(true),'Current digital checkout must be healthy before deploying');
           assert.equal((await siteState()).published_deploy.id,baseline,'Production moved while checking');
-          const args=['--yes','netlify-cli@27.5.2','deploy','--prod','--no-build','--dir=public','--site='+site,'--json','--message=Music House room and real shelves'];
+          const args=['--yes','netlify-cli@27.5.2','deploy','--prod','--no-build','--dir=public','--site='+site,'--json','--message=Fit the cover art onto the Music House shelves'];
           const output=execFileSync('npx',args,{encoding:'utf8',timeout:480000,stdio:['ignore','pipe','pipe']});
           const deployed=JSON.parse(output).deploy_id;
           assert.match(deployed,/^[a-f0-9]{24}$/);

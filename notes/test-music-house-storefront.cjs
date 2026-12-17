@@ -19,6 +19,15 @@ try{
      assert.equal(await nav.locator('.hb-stock-object').count(),5);
      await page.locator('.hb-room-mural img').evaluate(img=>img.decode());
      await Promise.all((await nav.locator('img').all()).map(img=>img.evaluate(async e=>{try{await e.decode();}catch{throw Error('Shelf cover did not load: '+e.getAttribute('src'));}})));
+     for(const tile of await nav.getByRole('link').all()){
+       const art=await tile.locator('.hb-stock-object').boundingBox();
+       const label=await tile.locator('.hb-stock-label').boundingBox();
+       assert.ok(art&&label&&art.y+art.height<=label.y+1&&label.height>=13,'Cover obscures its shelf label at '+width);
+       for(const im of await tile.locator('img').all()){
+         const ib=await im.boundingBox();
+         assert.ok(ib&&ib.y+ib.height<=label.y+1&&ib.height<=86,'Cover hangs over label at '+width);
+       }
+     }
      const bg=await page.locator('.hb-room-mural').boundingBox();
      const view=page.viewportSize();
      assert.ok(bg&&bg.x===0&&bg.width>=view.width&&bg.height>=view.height-1,'Mural must reach all edges and fill the screen');

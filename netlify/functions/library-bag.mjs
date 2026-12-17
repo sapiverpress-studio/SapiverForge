@@ -27,23 +27,15 @@ function makeStripe(){
   return r.json();
  };
 }
-function makeStores(stripe){
+function makeStores(){
  const orders=getStore({name:'physical-library-bag-orders-v1',consistency:'strong'});
  const alerts=getStore({name:'physical-library-bag-notices-v1',consistency:'strong'});
  const get=key=>orders.get('checkout/'+key,{type:'json'});
- const slot='first-sale-slot';
  return {
   get, save:(key,row)=>orders.setJSON('checkout/'+key,row),
-  reserve:async key=>{
-   const old=await orders.getWithMetadata(slot,{type:'json'});
-   if(!old)return (await orders.setJSON(slot,{key},{onlyIfNew:true})).modified;
-   if(old.data.key===key)return false;
-   const held=await get(old.data.key);
-   if(!ID.test(held?.stripeId??''))return false;
-   const prior=await stripe('checkout/sessions/'+held.stripeId);
-   if(prior.id!==held.stripeId||prior.status!=='expired'||prior.payment_status!=='unpaid')return false;
-   return (await orders.setJSON(slot,{key},{onlyIfMatch:old.etag})).modified;
-  },
+  // Claim each browser checkout independently. Concurrent customers can all buy;
+  // a double tap from one browser cannot create two Stripe sessions.
+  reserve:async key=>(await orders.setJSON('reservation/'+key,{at:Date.now()},{onlyIfNew:true})).modified,
   outbox:kind=>({
    read:async key=>{
     const r=await alerts.getWithMetadata(kind+'/'+key,{type:'json'});
@@ -65,7 +57,7 @@ export default async req=>{
  if(!hook&&env('LIBRARY_BAG_CHECKOUT')!=='enabled')
   return new Response('This bag is not available to buy yet.',{status:503,headers:{'Cache-Control':'no-store'}});
  try {
-  const stripe=makeStripe(),store=makeStores(stripe);
+  const stripe=makeStripe(),store=makeStores();
   const emailKey=env('PHONICS_LIVE_MAILERSEND_API_KEY'), owner=env('LIBRARY_BAG_OPERATOR_EMAIL');
   const priceId=env('STRIPE_LIBRARY_BAG_PRICE_ID');
   const costCapPence=Number(env('LIBRARY_BAG_MAX_COST_PENCE'));

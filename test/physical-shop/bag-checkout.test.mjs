@@ -54,7 +54,7 @@ test('wrong origin, nonce, postcode and unavailable carrier do not create a sess
  assert.equal((await post(handler,f)).status,503);
  assert.deepEqual(calls.map(c=>c[0]),['prices/'+p,'estimate']);
 });
-test('held first sale slot stops second Stripe session',async()=>{
+test('a repeated form submission cannot start a second Stripe session',async()=>{
  const {handler,calls}=fixture({slot:false});const f=await form(handler);
  assert.equal((await post(handler,f)).status,409);assert.equal(calls.length,3);
 });
@@ -71,4 +71,26 @@ test('paid return is session-bound and cannot fulfil from the browser',async()=>
  assert.equal((await handler(new Request(url))).status,403);
  assert.equal((await handler(new Request(url,{headers:{cookie:f.cookie}}))).status,200);
  assert.deepEqual(calls.map(c=>c[0]),['prices/'+p,'estimate','reserve','checkout/sessions','checkout/sessions/'+sid]);
+});
+
+test('different shoppers can open their own Stripe checkout',async()=>{
+ const keys=['a'.repeat(64),'c'.repeat(64)];
+ const reservations=new Set(),orders=new Map(),created=[];
+ const env=n=>({LIBRARY_BAG_CHECKOUT:'enabled',STRIPE_LIBRARY_BAG_PRICE_ID:p,
+  PHONICS_LIVE_RECOVERY_KEY:'b'.repeat(64),PHONICS_SELLER_LEGAL_NAME:'Sample Seller',
+  PHONICS_SELLER_PUBLIC_ADDRESS:'1 Example Street, London, EC1V 2NX'})[n];
+ const handler=bagCheckout({env,random:()=>keys.shift(),supplier:{estimate:async()=>1467},
+  store:{get:async key=>orders.get(key),save:async(key,row)=>orders.set(key,row),
+    reserve:async key=>{if(reservations.has(key))return false;reservations.add(key);return true;}},
+  stripe:async(path,body)=>{
+   if(path==='prices/'+p)return oneTimePrice;
+   assert.equal(path,'checkout/sessions');created.push(body.get('metadata[bag_ref]'));
+   return {id:sid+(created.length===1?'One':'Two'),livemode:true,url:'https://checkout.stripe.com/c/pay/example'};
+  }});
+ const [first,second]=await Promise.all([form(handler),form(handler)]);
+ const accepted=await Promise.all([post(handler,first),post(handler,second)]);
+ assert.deepEqual(accepted.map(r=>r.status),[303,303]);
+ assert.equal(new Set(created).size,2);
+ assert.equal((await post(handler,first)).status,409);
+ assert.equal(created.length,2);
 });

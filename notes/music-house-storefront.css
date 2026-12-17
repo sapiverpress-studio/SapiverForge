@@ -1,0 +1,116 @@
+/* The actual Music House illustration is the room, not a thumbnail. */
+body[data-music-house-shop]{
+ --house-art:url("/shop/images/a8ddeda01fb9705729f6702e.webp");
+ --shop-ink:#202f28;
+ min-height:100vh;min-height:100svh;margin:0;position:relative;isolation:isolate;
+ display:flex;flex-direction:column;background:#62432c;color:var(--shop-ink);
+}
+body[data-music-house-shop] .hb-room-mural{
+ position:absolute;inset:0;z-index:-2;width:100%;height:100%;max-width:none;
+ margin:0;overflow:hidden;border:0;border-radius:0;box-shadow:none;
+ background:var(--house-art) center 48%/cover no-repeat,#62432c;
+ }
+body[data-music-house-shop] .hb-room-mural img{
+ width:100%;height:100%;max-width:none;display:block;object-fit:cover;object-position:center 49%;
+ border:0;border-radius:0;box-shadow:none;aspect-ratio:auto;
+}
+body[data-music-house-shop]::after{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:linear-gradient(180deg,rgba(39,24,16,.51),transparent 41%,transparent 57%,rgba(39,24,16,.62));
+}
+body[data-music-house-shop]>header,
+body[data-music-house-shop]>footer{background:rgba(255,248,231,.95);border-color:#c9ac7e;color:var(--shop-ink)}
+body[data-music-house-shop]>main{
+ flex:1;width:min(100% - 24px,1100px);padding:14px 0 10px;margin:0 auto;
+ display:flex;flex-direction:column;align-items:stretch;min-width:0;
+}
+body[data-music-house-shop] .hb-intro{
+ margin:0 auto 8px;align-self:flex-start;max-width:none;width:fit-content;
+ padding:9px clamp(12px,2vw,22px) 11px;border-radius:4px 4px 14px 14px;
+ background:#fff3d9;border:1px solid #c79b63;box-shadow:0 3px 10px #3c1b1348;
+}
+body[data-music-house-shop] .hb-intro h1{font-size:clamp(1.82rem,4.5vw,3.14rem);letter-spacing:-.025em}
+body[data-music-house-shop] .hb-intro p:last-child{margin:0}
+body[data-music-house-shop] .hb-departments.hb-doors{margin:4px auto 0;padding:0;width:100%;gap:7px}
+body[data-music-house-shop] .hb-departments.hb-doors a{
+ border:1px solid #aa875f;border-bottom:3px solid #9b784d;border-radius:9px;
+ box-shadow:0 4px 7px #3c1b1333; min-height:51px;
+}
+body[data-music-house-shop] .hb-departments.hb-doors a:hover{border-color:#3d664c;box-shadow:0 2px 8px #2c191461}
+body[data-music-house-shop] .hb-departments.hb-doors a:focus-visible,
+body[data-music-house-shop] .hb-feature a:focus-visible{outline:3px solid #203f2d;outline-offset:3px}
+body[data-music-house-shop] .hb-display{
+ display:flex;align-items:flex-end;justify-content:flex-end;max-width:none;width:100%;
+ flex:1;min-height:clamp(215px,44vh,520px);margin:0 auto 10px;
+}
+body[data-music-house-shop] .hb-display .hb-feature{
+ width:min(100%,355px);padding:8px 11px;gap:10px;grid-template-columns:68px minmax(0,1fr);
+ background:#fffaeb;border:1px solid #b69566;border-radius:10px;
+ box-shadow:0 5px 16px #3c1b1366;
+}
+body[data-music-house-shop] .hb-feature h2{font-size:clamp(1rem,2.4vw,1.3rem)}
+body[data-music-house-shop] .hb-feature p:not(.hb-eyebrow){display:none}
+body[data-music-house-shop] .hb-feature a{min-height:44px}
+body[data-music-house-shop] #shop-sales{order:0;width:fit-content;margin:4px 0;color:#fff}
+body[data-music-house-shop] #shop-sales:empty{display:none}
+body[data-music-house-shop] .hb-old-links{margin:5px 0 8px;color:#fff8ed}
+body[data-music-house-shop] .hb-old-links a{color:inherit;text-shadow:0 1px 3px #211207}
+@media(max-width:600px){
+ body[data-music-house-shop] .hb-departments.hb-doors a{font-size:.92rem}
+ body[data-music-house-shop] .hb-departments.hb-doors a:last-child{grid-column:auto}
+ body[data-music-house-shop] .hb-departments.hb-doors small{display:none}
+ body[data-music-house-shop] .hb-intro{margin-bottom:5px}
+ body[data-music-house-shop] .hb-display{min-height:clamp(270px,44vh,550px)}
+}
+@media(max-aspect-ratio:1/1){
+ /* Tall phones retain all three characters: room tones above/below the unframed mural. */
+ body[data-music-house-shop] .hb-room-mural::before{
+  content:"";position:absolute;inset:-18px;background:var(--house-art) center/cover no-repeat;
+  filter:blur(16px) saturate(.83) brightness(.73);transform:scale(1.025);
+ }
+ body[data-music-house-shop] .hb-room-mural img{
+  position:absolute;top:49%;left:0;transform:translateY(-50%);height:auto;object-fit:contain;
+  mask-image:linear-gradient(180deg,transparent 0%,black 12%,black 88%,transparent 100%);
+ }
+ body[data-music-house-shop]::after{background:linear-gradient(180deg,rgba(38,25,17,.33),transparent 34%,transparent 63%,rgba(38,25,17,.64))}
+}
+
+/* Pack covers sit on timber, with signs fixed to the solid front edge. */
+body[data-music-house-shop] .hb-departments.hb-doors{display:grid;grid-template-columns:1fr;gap:19px;max-width:720px}
+.hb-wood-shelf{display:grid;position:relative;isolation:isolate;gap:7px;align-items:end;padding:1px 9px 0}
+.hb-wood-primary{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hb-wood-secondary{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hb-wood-shelf::before,body[data-music-house-shop] .hb-feature::after{
+ content:"";position:absolute;z-index:-1;bottom:-8px;left:0;right:0;height:22px;border-radius:3px;
+ background:repeating-linear-gradient(1deg,#ffc77834 0 1px,transparent 1px 4px),linear-gradient(180deg,#f0bb7e 0 19%,#b77d46 24%,#734121 92%);
+ border:1px solid #754623;box-shadow:0 5px 7px #43281d77;
+}
+body[data-music-house-shop] .hb-departments.hb-doors .hb-wood-shelf a{
+ color:#fff5df;text-shadow:0 1px 2px #332010;padding:0 3px 4px;margin:0;
+ min-height:72px;border:0;border-radius:6px;box-shadow:none;background:transparent;
+ justify-content:end;align-items:center;text-align:center;gap:0;
+}
+body[data-music-house-shop] .hb-departments.hb-doors .hb-wood-shelf a:hover{background:#38241939}
+body[data-music-house-shop] .hb-departments.hb-doors .hb-wood-shelf a:focus-visible{outline-color:#fff0cb;outline-offset:1px}
+.hb-stock-label{background:#563720;color:#fff6e4;padding:1px 6px;border-radius:5px;line-height:1.2}
+body[data-music-house-shop] .hb-departments.hb-doors .hb-wood-shelf small{display:none}
+.hb-stock-object{height:clamp(50px,8vh,85px);display:grid;place-items:end center;width:100%}
+.hb-stock-object img{
+ height:100%;width:auto;max-width:100%;object-fit:contain;
+ filter:drop-shadow(2px 3px 2px #25190b90);border-radius:2px;
+}
+#accessories .hb-stock-object img{border-radius:6px}
+.hb-craft-drawer{position:relative;display:flex;justify-content:center;align-items:end;gap:3px;width:min(65px,100%)}
+.hb-craft-drawer i{width:8px;height:74%;border-radius:50% 50% 2px 2px;background:linear-gradient(180deg,#e6ba80 0 15%,#bc4c38 16% 96%,#34241e 97%);transform:rotate(-7deg);margin-bottom:5px}
+.hb-craft-drawer i:nth-child(2){filter:hue-rotate(95deg);transform:rotate(5deg);height:85%}
+.hb-craft-drawer i:nth-child(3){filter:hue-rotate(175deg);transform:rotate(10deg);height:80%}
+.hb-craft-drawer i:nth-child(4){filter:hue-rotate(40deg);transform:rotate(14deg);height:68%}
+.hb-craft-drawer b{position:absolute;bottom:0;border:1px solid #754623;border-radius:4px;width:100%;height:45%;background:linear-gradient(#bd8f59,#96693f);box-shadow:0 2px 4px #39241b85}
+body[data-music-house-shop] .hb-display .hb-feature{position:relative;isolation:isolate;margin-bottom:12px}
+body[data-music-house-shop] .hb-feature::after{z-index:1;pointer-events:none;height:12px;left:-8px;right:-8px;bottom:-12px}
+body[data-music-house-shelves] main .stock li:has(>a[href^="/shop/"]){position:relative;margin-bottom:13px}
+body[data-music-house-shelves] main .stock li:has(>a[href^="/shop/"])::after{content:"";display:block;height:12px;margin-top:0;background:repeating-linear-gradient(1deg,#ffc77834 0 1px,transparent 1px 4px),linear-gradient(#e5ae70,#8b5530);border-radius:0 0 4px 4px;box-shadow:0 3px 4px #6d44235c}
+@media(min-width:660px){
+ body[data-music-house-shop] .hb-departments.hb-doors{grid-template-columns:3fr 2fr;gap:14px}
+ body[data-music-house-shop] .hb-wood-shelf{gap:5px}
+}

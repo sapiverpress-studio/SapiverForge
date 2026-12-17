@@ -77,20 +77,38 @@ jobs:
           const changed=files.filter(f=>hash(fs.readFileSync(path.join(root,f)))!==hash(fs.readFileSync(path.join(old,f))));
           assert.ok(changed.every(p=>p.endsWith('.html')));
           assert.equal(await state(),base);
-          let deploy=base;
-          if(changed.length){
-            const output=execFileSync('npx',['--yes','netlify-cli@27.5.2','deploy','--prod','--no-build','--dir='+root,'--site='+site,'--json','--message=Keep Music House navigation separate from the shop'],{encoding:'utf8',timeout:360000,stdio:['ignore','pipe','pipe']});
-            deploy=JSON.parse(output).deploy_id;
-            assert.match(deploy,/^[a-f0-9]{24}$/);
+          const deploys=await api('/sites/'+site+'/deploys?per_page=15');
+          const match=deploys.filter(d=>d.site_id===site && d.state==='ready' && [d.title,d.commit_message].includes('Keep Music House navigation separate from the shop'));
+          assert.equal(match.length,1,'Expected exactly one already-built navigation release');
+          const deploy=match[0].id;
+          assert.match(deploy,/^[a-f0-9]{24}$/);
+          const immutable='https://'+deploy+'--henandbeas-musichouse.netlify.app';
+          assert.ok(changed.length>0);
+          for(const file of changed){
+            const route='/'+file.replace(/index\.html$/,'');
+            const response=await fetch(immutable+route,{signal:AbortSignal.timeout(20000)});
+            assert.ok(response.ok,route+' is missing in the verified deploy');
+            assert.equal(hash(Buffer.from(await response.arrayBuffer())),hash(fs.readFileSync(path.join(root,file))),route+' does not match the intended patch');
           }
+          const smoke=async(host)=>{
+            const read=async route=>{
+              const response=await fetch(host+route+'?navigation-check='+deploy,{signal:AbortSignal.timeout(20000)});
+              assert.ok(response.ok,route+' is unavailable');
+              return response.text();
+            };
+            const [home,keys,zoo,stories]=await Promise.all(['/', '/keyboard/','/zoo/','/music-stories/'].map(read));
+            assert.match(home,/Music House/);assert.match(home,/href="keyboard\//);
+            assert.match(keys,/id="interactiveKeyboard"/);
+            assert.match(zoo,/\/zoo\/p05\//);
+            assert.match(stories,/Music Stories/);
+            assert.doesNotMatch(stories,/Printables on Etsy|suite\.sapiverpress\.co\.uk/);
+          };
+          await smoke(immutable);
+          assert.equal(await state(),base);
+          await api('/sites/'+site+'/deploys/'+deploy+'/restore','POST');
           try{
             assert.equal(await state(),deploy);
-            for(const file of new Set([...changed,'index.html','keyboard/index.html','keyboard.js','music-stories/index.html','zoo/index.html'])){
-              const route='/'+file.replace(/index\.html$/,'');
-              const r=await fetch(origin+route,{cache:'no-store',signal:AbortSignal.timeout(20000)});
-              assert.ok(r.ok,route+' is not available');
-              assert.equal(hash(Buffer.from(await r.arrayBuffer())),hash(fs.readFileSync(path.join(root,file))),route+' differs from verified site');
-            }
+            await smoke(origin);
             console.log('MUSIC_HOUSE_NO_SUITE_OR_SHOP_LINKS_VERIFIED '+deploy+' pages changed '+changed.length);
           }catch(err){
             if(deploy!==base&&await state()===deploy) await api('/sites/'+site+'/deploys/'+base+'/restore','POST');

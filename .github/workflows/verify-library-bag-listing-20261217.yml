@@ -31,6 +31,10 @@ jobs:
           export BROWSER_BIN="$E" NODE_PATH="$RUNNER_TEMP/bag-qa/node_modules"
           python3 -m http.server 8210 --bind 127.0.0.1 --directory public > "$RUNNER_TEMP/bag-http.log" 2>&1 &
           mkdir -p review
+          for f in Andika-Regular.woff2 Andika-Bold.woff2 OFL.txt; do
+            curl -fsSL --max-time 20 "https://hen-bea-satpin.netlify.app/fonts/andika-7/$f" -o "public/shop/merch/library-bag/$f"
+          done
+          cp -a public/shop/merch/library-bag review/shop-page
           node - <<'JS'
           const {chromium}=require('playwright-core');
           const assert=require('node:assert/strict');
@@ -39,6 +43,7 @@ jobs:
               for(const width of [320,390,768,1366]) {
                 const height=width<450?700:900;const page=await browser.newPage({viewport:{width,height}});
                 await page.goto('http://127.0.0.1:8210/shop/merch/library-bag/',{waitUntil:'load'});
+                await page.evaluate(async()=>{const fonts=await Promise.all([document.fonts.load('400 17px Andika'),document.fonts.load('700 17px Andika')]);if(fonts.some(f=>f.length!==1||f[0].status!=='loaded'))throw Error('Andika font not loaded');});
                 const facts=await page.evaluate(()=>{const img=document.querySelector('img'),btn=document.querySelector('.cta');return {natural:[img.naturalWidth,img.naturalHeight],page:document.documentElement.scrollWidth,imgY:Math.round(img.getBoundingClientRect().top),buttonBottom:Math.round(btn.getBoundingClientRect().bottom),href:btn.getAttribute('href')}});
                 assert.deepEqual(facts.natural,[800,800]);
                 assert.equal(facts.page,width);assert.ok(facts.imgY<235);assert.ok(facts.buttonBottom<height);assert.equal(facts.href,'/api/library-bag');

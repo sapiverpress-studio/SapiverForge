@@ -1,0 +1,27 @@
+name: Prove checkout supports the two six-part packs
+on:
+  push:
+    branches: [release/hen-bea-two-daily-packs-20261217]
+    paths: [.github/workflows/check-six-part-daily-packs.yml]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            lib/phonics-live
+            netlify/functions
+            test/phonics-live
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Run checkout regression tests without a deployment or Stripe credentials
+        run: |
+          set -euo pipefail
+          node --check lib/phonics-live/phonics-live.mjs
+          node --test test/phonics-live/*.test.mjs

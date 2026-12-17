@@ -3,6 +3,7 @@ import {BAG,alltheBagClient} from '../../lib/physical-shop/allthe-library-bag.mj
 import {bagCheckout,CHECKOUT} from '../../lib/physical-shop/bag-checkout.mjs';
 import {bagPaymentEvent} from '../../lib/physical-shop/bag-payment-event.mjs';
 import {ORIGIN,SUPPORT} from '../../lib/phonics-live/seller-policy.mjs';
+import {colourYourOwnCareLink} from '../../lib/physical-shop/colour-your-own-care.mjs';
 import {sendOrder} from '../../lib/phonics-live/fulfillment.mjs';
 import {deliverVerifiedOrder} from '../../lib/phonics-live/order-outbox.mjs';
 
@@ -100,7 +101,7 @@ export default async req=>{
     }
     const confirmation=await deliverVerifiedOrder({sessionId:session.id,store:store.outbox('buyer'),send:()=>sendOrder(
      notice(session.customer_details.email,'Hen & Bea Library Bag order confirmation',
-       'Thank you. We received your £19.99 payment for one Hen & Bea Library Bag. We’ll print and post it. Order reference: '+session.id.slice(-12)+'.\n\n'+row.terms),{key:emailKey})});
+       'Thank you. We received your £19.99 payment for one Hen & Bea Library Bag. We’ll print and post it. Order reference: '+session.id.slice(-12)+'.\n\n'+colourYourOwnCareLink(BAG.sku)+'\n\n'+row.terms),{key:emailKey})});
     if(!['accepted','already-accepted'].includes(confirmation.result)){
      console.warn('Library Bag operations: order confirmation needs attention');
      return {state:'buyer-notice-not-confirmed'};

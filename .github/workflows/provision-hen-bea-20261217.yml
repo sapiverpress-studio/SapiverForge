@@ -1,0 +1,63 @@
+name: Provision two Hen and Bea catalogue prices
+on:
+  push:
+    branches: [checks/stripe-catalog-key-20261217]
+    paths: [.github/workflows/provision-hen-bea-20261217.yml]
+permissions: {}
+concurrency:
+  group: hen-bea-two-product-20261217
+  cancel-in-progress: false
+jobs:
+  provision:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Create or verify two catalogue records without payment
+        env:
+          CATALOG_KEY: ${{ secrets.STRIPE_CATALOG_WRITE_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, re, urllib.parse, urllib.request, urllib.error
+          key=os.environ.get('CATALOG_KEY','')
+          if not key.startswith(('rk_live_','sk_live_')):
+              raise SystemExit('CATALOGUE_PROVISION missing-or-not-live')
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          opener=urllib.request.build_opener(NoRedirect)
+          def req(path, form=None, suffix=None, allow_missing=False):
+              headers={'Authorization':'Bearer '+key}
+              data=None
+              if form is not None:
+                  data=urllib.parse.urlencode(form).encode()
+                  headers['Content-Type']='application/x-www-form-urlencoded'
+                  headers['Idempotency-Key']='hen-bea-catalogue-20261217-'+suffix
+              request=urllib.request.Request('https://api.stripe.com/v1/'+path,data=data,headers=headers,method='GET' if data is None else 'POST')
+              try:
+                  with opener.open(request,timeout=15) as response: return json.load(response)
+              except urllib.error.HTTPError as e:
+                  if allow_missing and e.code==404: return None
+                  raise SystemExit(f'CATALOGUE_PROVISION Stripe HTTP {e.code} {"read" if data is None else "write"}')
+              except Exception:
+                  raise SystemExit('CATALOGUE_PROVISION transport or parse error; verify before retry')
+          for slug,title in [('float-or-sink','Hen & Bea Test What Floats'),('woodland-tracks','Hen & Bea Follow the Woodland Trail')]:
+              pid='prod_henbea_'+slug.replace('-','_')
+              lookup='hen_bea_'+slug.replace('-','_')+'_gbp_359'
+              product=req('products/'+pid,allow_missing=True)
+              if product is None:
+                  product=req('products',{'id':pid,'name':title,'active':'true','metadata[shop_slug]':slug},slug+'-product')
+              if product.get('id')!=pid or product.get('name')!=title or product.get('livemode') is not True or product.get('active') is not True or product.get('metadata',{}).get('shop_slug')!=slug:
+                  raise SystemExit('CATALOGUE_PROVISION unexpected product record')
+              prices=req('prices?'+urllib.parse.urlencode({'lookup_keys[]':lookup,'limit':2}))
+              rows=prices.get('data',[])
+              if len(rows)>1: raise SystemExit('CATALOGUE_PROVISION multiple matching prices')
+              price=rows[0] if rows else req('prices',{'product':pid,'currency':'gbp','unit_amount':'359','lookup_key':lookup,'active':'true','metadata[shop_slug]':slug},slug+'-price')
+              price_id=price.get('id','')
+              if not (re.fullmatch(r'price_[A-Za-z0-9]+',price_id) and price.get('active') is True and price.get('livemode') is True and price.get('product')==pid and price.get('currency')=='gbp' and price.get('unit_amount')==359 and price.get('type')=='one_time' and price.get('lookup_key')==lookup):
+                  raise SystemExit('CATALOGUE_PROVISION unexpected price record')
+              confirmed=req('prices/'+price_id)
+              if any(confirmed.get(k)!=price.get(k) for k in ('id','product','currency','unit_amount','type','active','livemode','lookup_key')):
+                  raise SystemExit('CATALOGUE_PROVISION price verification mismatch')
+              print(f'CATALOGUE_PROVISION verified {slug} {pid} {price_id} GBP359',flush=True)
+          PY

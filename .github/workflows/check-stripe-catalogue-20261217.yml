@@ -1,0 +1,26 @@
+name: Verify Stripe catalogue access without writes
+on:
+  push:
+    branches: [checks/stripe-catalog-key-20261217]
+    paths: [.github/workflows/check-stripe-catalogue-20261217.yml]
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check exact catalogue endpoints
+        env:
+          CATALOG_KEY: ${{ secrets.STRIPE_CATALOG_WRITE_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$CATALOG_KEY" ]]; then echo "CATALOGUE_CHECK missing"; exit 1; fi
+          if [[ "$CATALOG_KEY" != rk_live_* && "$CATALOG_KEY" != sk_live_* ]]; then echo "CATALOGUE_CHECK not-live-or-unrecognized"; exit 1; fi
+          all=0
+          for resource in products prices; do
+            code=$(curl --proto '=https' --max-time 12 --silent --show-error --output /dev/null --write-out '%{http_code}' --header "Authorization: Bearer $CATALOG_KEY" "https://api.stripe.com/v1/$resource?limit=1")
+            echo "CATALOGUE_CHECK $resource $code"
+            if [[ "$code" != 200 ]]; then all=1; fi
+          done
+          exit "$all"

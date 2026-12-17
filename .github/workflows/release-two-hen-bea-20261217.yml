@@ -1,0 +1,94 @@
+name: Release two daily Hen and Bea packs
+on:
+  push:
+    branches: [release/hen-bea-two-daily-packs-20261217]
+    paths: [.github/workflows/release-two-hen-bea-20261217.yml]
+permissions:
+  contents: read
+concurrency:
+  group: sapiver-direct-shop-production
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 23
+    env:
+      SITE: 47bda30e-4698-4cf5-bcd4-d59785e1f399
+      BASELINE: 6b22fd88f143457e3adbaca3
+      ORIGIN: https://suite.sapiverpress.co.uk
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 55759a7584aff534f04d67d254ccb19e7099d653
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 2c08345fd0c29ad4d53cf0bc78182d72b57a73c9
+          path: previous-release
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lib/activity-house/
+            /lib/companion-book-route.mjs
+            /netlify/functions/companion-book.mjs
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Reconcile exact production and verify before adding new products
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          sed "s/6afc2d79bbca04e34524f8bc/$BASELINE/" scripts/verify-companion-live-baseline.mjs > "$RUNNER_TEMP/baseline.mjs"
+          node "$RUNNER_TEMP/baseline.mjs" baseline/public --reconcile
+          mkdir -p baseline/lib/activity-house baseline/lib/phonics-live baseline/scripts
+          cp previous-release/lib/activity-house/*.mjs baseline/lib/activity-house/
+          cp previous-release/lib/companion-book-route.mjs baseline/lib/
+          cp previous-release/netlify/functions/companion-book.mjs baseline/netlify/functions/
+          cp lib/phonics-live/*.mjs baseline/lib/phonics-live/
+          cp netlify/functions/phonics-live.mjs netlify/functions/first-sounds-operations.mjs netlify/functions/shop-sales.mjs netlify/functions/shop-sales-refresh.mjs baseline/netlify/functions/
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('baseline/netlify/functions/phonics-live.mjs')
+          source=p.read_text()
+          old='DIRECT_PACKS.length===19'
+          assert source.count(old) == 1
+          p.write_text(source.replace(old,'DIRECT_PACKS.length===21'))
+          PY
+          rm -f baseline/netlify/functions/phonics-stock-import.mjs
+          test ! -e baseline/netlify/functions/deploy-succeeded.mjs
+          node --test test/phonics-live/*.test.mjs
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('scripts/release-two-hen-bea-20261217.mjs')
+          text=p.read_text()
+          a=text.index("assert.ok(existing.trimEnd().endsWith(")
+          b=text.index("const template=",a)
+          text=text[:a]+"""const tail=existing.lastIndexOf('].map(p=>Object.freeze(');
+          assert.ok(tail>0&&packs.every(p=>!existing.includes('"slug": "'+p.slug+'"')));
+          writeFileSync(catalog,existing.slice(0,tail).trimEnd().replace(/,?$/,',')+'\\n'+JSON.stringify(packs,null,2).slice(1,-1)+'\\n'+existing.slice(tail));
+          """+text[b:]
+          Path('baseline/scripts/release-two-hen-bea-20261217.mjs').write_text(text)
+          PY
+          cd baseline
+          npm ci --ignore-scripts --no-audit --no-fund
+          node --check scripts/release-two-hen-bea-20261217.mjs
+      - name: Verify private delivery, publish once and check hosted checkout
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          p="$RUNNER_TEMP/daily-release-input"
+          mkdir -p "$p"
+          cd "$GITHUB_WORKSPACE/release-transfer-20261217"
+          for i in 00 01 02 03 04 05 06 07 08; do
+            cat daily-pack-transfer-"$i".bin.seg[0-9][0-9][0-9] > "$p/daily-pack-transfer-$i.bin"
+          done
+          cp daily-pack-transfer.json release-catalog.json float-or-sink-*.webp woodland-tracks-*.webp "$p/"
+          cd "$GITHUB_WORKSPACE/baseline"
+          node scripts/release-two-hen-bea-20261217.mjs "$p"

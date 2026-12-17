@@ -1,4 +1,4 @@
-name: Release optional Craft Box link in bag receipt
+name: Put Accessories and Craft Box at the shop entrance
 on:
   push:
     branches: [release/library-bag-20261217]
@@ -69,7 +69,7 @@ jobs:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
         run: |
           set -euo pipefail
-          sed s/6afc2d79bbca04e34524f8bc/6b23cd738e2c9ac4507b9255/ current-source/scripts/verify-companion-live-baseline.mjs > "$RUNNER_TEMP/snapshot.mjs"
+          sed s/6afc2d79bbca04e34524f8bc/6b23ced58444f9c33354b7d8/ current-source/scripts/verify-companion-live-baseline.mjs > "$RUNNER_TEMP/snapshot.mjs"
           node "$RUNNER_TEMP/snapshot.mjs" production/public --reconcile
       - name: Rehearse checkout handoff and preserve all current packs
         run: |
@@ -89,6 +89,7 @@ jobs:
           done
           rm -f production/netlify/functions/phonics-stock-import.mjs
           test ! -e production/netlify/functions/deploy-succeeded.mjs
+          python3 notes/separate-shop-departments.py production/public
           grep -q 'id="library-bag"' production/public/shop/index.html
           node reviewed-listing/notes/route-library-bag-webhook.mjs production
           python3 - <<'PY'
@@ -128,7 +129,7 @@ jobs:
           import {createHash} from 'node:crypto';
           import {DIRECT_PACKS} from './lib/phonics-live/pack-catalog.mjs';
           import {packRoute} from './lib/phonics-live/seller-policy.mjs';
-          const site='47bda30e-4698-4cf5-bcd4-d59785e1f399', baseline='6b23cd738e2c9ac4507b9255';
+          const site='47bda30e-4698-4cf5-bcd4-d59785e1f399', baseline='6b23ced58444f9c33354b7d8';
           const origin='https://suite.sapiverpress.co.uk', token=process.env.NETLIFY_AUTH_TOKEN;
           async function readWithRetry(label,request){
             for(let round=1;round<=4;round++){
@@ -154,7 +155,7 @@ jobs:
             const r=await get(path);assert.ok(r.ok,'Live resource unavailable: '+path);
             return createHash('sha256').update(Buffer.from(await r.arrayBuffer())).digest('hex');
           };
-          const paths=['/','/shop/','/shop/merch/library-bag/','/shop/for-grown-ups/','/shop/books/','/shop/marketplaces/','/shop/activity/float-or-sink/','/shop/activity/woodland-tracks/','/shop/phonics/first-sounds/'];
+          const paths=['/','/shop/marketplaces/','/shop/activity/float-or-sink/','/shop/activity/woodland-tracks/','/shop/phonics/first-sounds/'];
           const snapshot=()=>Promise.all(paths.map(digest));
           assert.equal((await siteState()).published_deploy.id,baseline,'Production advanced. Stop before deployment.');
           const old=await api('/deploys/'+baseline), before=await snapshot();
@@ -170,7 +171,7 @@ jobs:
           };
           assert.deepEqual(await stock(),Array(21).fill(true),'Current digital checkout must be healthy before deploying');
           assert.equal((await siteState()).published_deploy.id,baseline,'Production moved while checking');
-          const args=['--yes','netlify-cli@27.5.2','deploy','--prod','--no-build','--dir=public','--site='+site,'--json','--message=Add optional Craft Box receipt link'];
+          const args=['--yes','netlify-cli@27.5.2','deploy','--prod','--no-build','--dir=public','--site='+site,'--json','--message=Separate shop departments'];
           const output=execFileSync('npx',args,{encoding:'utf8',timeout:480000,stdio:['ignore','pipe','pipe']});
           const deployed=JSON.parse(output).deploy_id;
           assert.match(deployed,/^[a-f0-9]{24}$/);
@@ -184,10 +185,19 @@ jobs:
               old.available_functions.map(f=>f.n).filter(n=>n!=='deploy-succeeded').sort(),
               'Unexpected function list');
             const shop=await (await get('/shop/')).text();
-            assert.ok(shop.includes('/shop/merch/library-bag/')&&shop.includes('For grown-ups: Craft Box'),'Shop navigation missing');
+            assert.match(shop, /<nav[^>]+aria-label="Shop departments"[^>]*>[\s\S]*?href="\/shop\/accessories\/">Accessories[\s\S]*?href="\/shop\/for-grown-ups\/">Craft Box[\s\S]*?<\/nav>/);
+            assert.ok(shop.indexOf('aria-label="Shop departments"')<shop.indexOf('id="shop-title"'));
+            const accessories=await (await get('/shop/accessories/')).text();
+            assert.match(accessories, /<h1>Accessories<\/h1>/);
+            assert.match(accessories, /href="\/shop\/merch\/library-bag\/">View the library bag/);
+            assert.match(accessories, /library-bag-mockup\.webp/);
+            const books=await (await get('/shop/books/')).text();
+            assert.ok(books.includes('aria-label="Shop departments"')&&books.includes('id="our-paperbacks"'));
+            assert.equal((await get('/shop/merch/library-bag/library-bag-mockup.webp')).status,200);
             const craft=await (await get('/shop/for-grown-ups/')).text();
             assert.ok(craft.includes('Hen &amp; Bea’s Craft Box')&&craft.includes('Books by Hen &amp; Bea')&&craft.includes('id="colouring-pens"')&&craft.includes('Ad · Amazon affiliate links')&&craft.includes('winter-canal-walk.webp')&&craft.includes('winter-music-parade.webp'));
             assert.ok(craft.indexOf('Books by Hen &amp; Bea')<craft.indexOf('aria-label="Advertising disclosure"'));
+            for(const id of ['B000ET7F8C','B0002HYYDU','B008CPJNNU','B0CVNHTH17','B0C3P27LTY'])assert.ok(craft.includes(id),'Existing affiliate link missing');
             const listing=await (await get('/shop/merch/library-bag/')).text();
             assert.ok(listing.includes('£19.99')&&listing.includes('Sponge clean only')&&listing.includes('/api/library-bag')&&listing.includes('Leave it in place until the ink is dry')&&listing.includes('/shop/for-grown-ups/#colouring-pens'));
             const terms=await get('/api/library-bag?action=terms');
@@ -200,7 +210,7 @@ jobs:
             assert.deepEqual(await ready.json(),{result:'ready'});
             const review=await get('/api/library-bag');
             assert.equal(review.status,200);const reviewPage=await review.text();assert.match(reviewPage,/Continue to Stripe/);assert.match(reviewPage,/name="craft_box"/);assert.doesNotMatch(reviewPage,/name="craft_box"[^>]*\bchecked\b/);
-            console.log('HEN_BEA_CRAFT_BOX_RECEIPT_VERIFIED '+deployed+' opt-in unchecked, receipt default and opt-in tested, 21 digital products preserved; no email or payment');
+            console.log('HEN_BEA_DEPARTMENTS_VERIFIED '+deployed+' separate storefront destinations; paperbacks, affiliate links and 21 digital checkouts preserved; no email or payment');
           }catch(e){
             if((await siteState()).published_deploy.id===deployed){
               await api('/sites/'+site+'/deploys/'+baseline+'/restore','POST');

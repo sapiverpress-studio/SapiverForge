@@ -40,7 +40,16 @@ jobs:
           cp -a music/dist "$RUNNER_TEMP/original"
           python3 notes/shop-navigation/isolate-navigation.py music music/dist
           python3 notes/shop-navigation/isolate-navigation.py music music/dist --check
-          python3 music/zoo-src/verify.py music/dist
+          cmp "$RUNNER_TEMP/original/zoo/routes.json" music/dist/zoo/routes.json
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          root=Path('music/dist')
+          rows=json.loads((root/'zoo/routes.json').read_text())
+          assert len(rows)==len({r['path'] for r in rows})==51
+          assert all((root/r['path'].strip('/')/'index.html').is_file() for r in rows)
+          print('All 51 published original-book QR paths preserved.')
+          PY
           python3 music/verify-story-games.py music/dist
           cmp "$RUNNER_TEMP/original/keyboard.js" music/dist/keyboard.js
           cmp "$RUNNER_TEMP/original/app.js" music/dist/app.js

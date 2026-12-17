@@ -1,0 +1,47 @@
+name: Read the saved allthe mockup without orders
+on:
+  push:
+    branches: [catalog/library-bag-assets-20261217]
+    paths: [.github/workflows/check-library-bag-mockup-20261217.yml]
+permissions: {}
+jobs:
+  mockup:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      ALLTHE_PRODUCT_API_KEY: ${{ secrets.ALLTHE_PRODUCT_API_KEY }}
+    steps:
+      - name: Verify saved bag and its artwork placement
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {mkdir,writeFile} from 'node:fs/promises';
+          const key=process.env.ALLTHE_PRODUCT_API_KEY;
+          assert.ok(/^pat_live_[A-Za-z0-9_-]+$/.test(key??''),'Product key unavailable');
+          const id='cmxrdn1ze000008l0is1wz9u8';
+          const r=await fetch('https://developer.allthe.com/api/v1/products/'+id,{headers:{Authorization:'Bearer '+key,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(10000)});
+          assert.equal(r.status,200,'Product read failed');
+          const p=await r.json();
+          assert.equal(p.id,id);
+          assert.ok(p.variants?.some(v=>v.active===true&&v.blank_variant_sku==='W101SNATU'),'Saved Natural variant not active');
+          const areas=(Array.isArray(p.print_areas)?p.print_areas:[]).map(a=>({area:String(a.area??a.position??a.name??'').slice(0,45),method:String(a.method??a.print_method??'').slice(0,45),keys:Object.keys(a)}));
+          console.log('LIBRARY_BAG_PRINT_AREAS',JSON.stringify(areas));
+          if(!p.mockup_url){console.log('LIBRARY_BAG_NO_PRODUCT_MOCKUP');process.exit(0);}
+          const u=new URL(p.mockup_url);
+          assert.ok(u.protocol==='https:'&&!u.username&&!u.password&&/^(?:assets|cdn|www)\.allthe\.com$/.test(u.hostname),'Unverified mockup host');
+          const m=await fetch(u,{redirect:'error',signal:AbortSignal.timeout(10000)});
+          const ext={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'}[m.headers.get('content-type')?.split(';')[0]];
+          assert.ok(m.ok&&ext,'No raster mockup');
+          const bytes=Buffer.from(await m.arrayBuffer());assert.ok(bytes.length>1024&&bytes.length<12000000);
+          await mkdir('review',{recursive:true});
+          await writeFile('review/library-bag-mockup.'+ext,bytes);
+          console.log('LIBRARY_BAG_MOCKUP_RETRIEVED');
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: library-bag-approved-design-mockup
+          path: review/
+          if-no-files-found: ignore
+          retention-days: 2

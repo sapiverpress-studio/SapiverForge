@@ -1,0 +1,113 @@
+name: Rehearse bag release without deploying or charging
+on:
+  push:
+    branches: [checks/library-bag-release-rehearsal]
+    paths: [.github/workflows/rehearse-library-bag-release-20261217.yml]
+permissions:
+  contents: read
+jobs:
+  rehearsal:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            lib/physical-shop
+            netlify/functions
+            test/physical-shop
+            public/shop/merch/library-bag
+            notes
+      - uses: actions/checkout@v4
+        with:
+          ref: 55759a7584aff534f04d67d254ccb19e7099d653
+          path: production
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 708e0023fb5831ee37a329aa71e3609fa8ab8e4d
+          path: current-source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lib/phonics-live/
+            /netlify/functions/phonics-live.mjs
+            /netlify/functions/first-sounds-operations.mjs
+            /netlify/functions/shop-sales.mjs
+            /netlify/functions/shop-sales-refresh.mjs
+            /scripts/verify-companion-live-baseline.mjs
+            /release-transfer-20261217/release-catalog.json
+      - uses: actions/checkout@v4
+        with:
+          ref: 2c08345fd0c29ad4d53cf0bc78182d72b57a73c9
+          path: companion-source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lib/activity-house/
+            /lib/companion-book-route.mjs
+            /netlify/functions/companion-book.mjs
+      - uses: actions/checkout@v4
+        with:
+          ref: 11dbe5138ce739384b12bfa09e0e4ebecd941bcb
+          path: reviewed-listing
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /public/shop/merch/library-bag/
+            /notes/route-library-bag-webhook.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Prove the static baseline matches current production
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          sed s/6afc2d79bbca04e34524f8bc/6b238e8ba84d528ccf08572b/ current-source/scripts/verify-companion-live-baseline.mjs > "$RUNNER_TEMP/snapshot.mjs"
+          node "$RUNNER_TEMP/snapshot.mjs" production/public --reconcile
+      - name: Rehearse checkout handoff and preserve all current packs
+        run: |
+          set -euo pipefail
+          mkdir -p production/lib/{activity-house,phonics-live,physical-shop} production/test/physical-shop production/public/shop/merch/library-bag
+          cp companion-source/lib/activity-house/*.mjs production/lib/activity-house/
+          cp companion-source/lib/companion-book-route.mjs production/lib/
+          cp companion-source/netlify/functions/companion-book.mjs production/netlify/functions/
+          cp current-source/lib/phonics-live/*.mjs production/lib/phonics-live/
+          cp current-source/netlify/functions/*.mjs production/netlify/functions/
+          cp lib/physical-shop/*.mjs production/lib/physical-shop/
+          cp test/physical-shop/*.mjs production/test/physical-shop/
+          cp netlify/functions/library-bag.mjs production/netlify/functions/
+          cp reviewed-listing/public/shop/merch/library-bag/* production/public/shop/merch/library-bag/
+          for f in Andika-Regular.woff2 Andika-Bold.woff2 OFL.txt; do
+           curl -fsSL --max-time 20 "https://hen-bea-satpin.netlify.app/fonts/andika-7/$f" -o "production/public/shop/merch/library-bag/$f"
+          done
+          rm -f production/netlify/functions/phonics-stock-import.mjs
+          test ! -e production/netlify/functions/deploy-succeeded.mjs
+          node notes/add-library-bag-shelf.mjs production/public/shop/index.html
+          node reviewed-listing/notes/route-library-bag-webhook.mjs production
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          resources=json.loads(Path('current-source/release-transfer-20261217/release-catalog.json').read_text())
+          packs=resources if isinstance(resources,list) else resources.get('packs')
+          assert len(packs)==2
+          catalog=Path('production/lib/phonics-live/activity-catalog.mjs')
+          text=catalog.read_text()
+          pos=text.rfind('].map(p=>Object.freeze(')
+          assert pos>0
+          assert all('"' + p['slug'] + '"' not in text for p in packs)
+          catalog.write_text(text[:pos].rstrip().rstrip(',')+',\n'+json.dumps(packs,ensure_ascii=False,indent=2)[1:-1]+'\n'+text[pos:])
+          route=Path('production/netlify/functions/phonics-live.mjs')
+          text=route.read_text()
+          assert text.count('DIRECT_PACKS.length===19')==1
+          route.write_text(text.replace('DIRECT_PACKS.length===19','DIRECT_PACKS.length===21'))
+          PY
+          cd production
+          node --test test/physical-shop/*.test.mjs
+          node --check netlify/functions/phonics-live.mjs
+          node --check netlify/functions/library-bag.mjs
+          node --input-type=module -e "import {DIRECT_PACKS} from './lib/phonics-live/pack-catalog.mjs'; if(DIRECT_PACKS.length!==21||new Set(DIRECT_PACKS.map(p=>p.sku)).size!==21||!['float-or-sink','woodland-tracks'].every(s=>DIRECT_PACKS.some(p=>p.slug===s)))process.exit(1)"
+          echo 'LIBRARY_BAG_RELEASE_REHEARSAL_SAFE 21 retained digital products; no deployment, email, payment or supplier order'

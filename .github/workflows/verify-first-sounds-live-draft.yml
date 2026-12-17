@@ -1,0 +1,95 @@
+name: Assemble First Sounds checkout draft with paused webhook verification
+on:
+  push:
+    branches: [hen-bea-first-sounds-production]
+    paths: ['.github/workflows/verify-first-sounds-live-draft.yml', 'lib/phonics-live/**', 'test/phonics-live/**']
+permissions:
+  contents: read
+concurrency:
+  group: first-sounds-live-draft
+  cancel-in-progress: false
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/hen-bea-first-sounds-production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SITE: 47bda30e-4698-4cf5-bcd4-d59785e1f399
+      BASELINE: 6b1fd7f9797eda536ee3a071
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 55759a7584aff534f04d67d254ccb19e7099d653
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 2c08345fd0c29ad4d53cf0bc78182d72b57a73c9
+          path: previous-release
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lib/activity-house/
+            /lib/companion-book-route.mjs
+            /netlify/functions/companion-book.mjs
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Reconcile production bytes without modifying production
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -eu
+          sed "s/6afc2d79bbca04e34524f8bc/$BASELINE/" scripts/verify-companion-live-baseline.mjs > "$RUNNER_TEMP/baseline.mjs"
+          node "$RUNNER_TEMP/baseline.mjs" baseline/public --reconcile
+          mkdir -p baseline/lib/activity-house baseline/lib/phonics-live
+          cp previous-release/lib/activity-house/*.mjs baseline/lib/activity-house/
+          cp previous-release/lib/companion-book-route.mjs baseline/lib/
+          cp previous-release/netlify/functions/companion-book.mjs baseline/netlify/functions/
+          cp lib/phonics-live/*.mjs baseline/lib/phonics-live/
+          cp netlify/functions/phonics-live.mjs baseline/netlify/functions/
+          node --test test/phonics-live/*.test.mjs
+          cd baseline
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Deploy a draft only and verify the existing routes
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -eu
+          cd baseline
+          npx --yes netlify-cli@27.5.2 deploy --no-build --dir=public --site="$SITE" --auth="$NETLIFY_AUTH_TOKEN" --json --message="First Sounds checkout draft only" > "$RUNNER_TEMP/phonics-draft.json"
+          DRAFT=$(jq -er '.deploy_id | select(test("^[a-f0-9]{24}$"))' "$RUNNER_TEMP/phonics-draft.json")
+          export DRAFT
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          const {SITE,BASELINE,DRAFT,NETLIFY_AUTH_TOKEN}=process.env;
+          const api=async path=>{
+            const res=await fetch('https://api.netlify.com/api/v1'+path,{headers:{Authorization:'Bearer '+NETLIFY_AUTH_TOKEN},redirect:'error'});
+            if(!res.ok)throw Error('Netlify verification failed: '+res.status);
+            return res.json();
+          };
+          const [site,old,preview]=await Promise.all([api('/sites/'+SITE),api('/deploys/'+BASELINE),api('/deploys/'+DRAFT)]);
+          assert.equal(site.published_deploy.id,BASELINE);
+          assert.equal(preview.site_id,SITE);
+          assert.equal(preview.state,'ready');
+          assert.notEqual(preview.context,'production');
+          const functions=preview.available_functions.map(f=>f.n);
+          for(const f of old.available_functions)assert.ok(functions.includes(f.n),'Existing function absent: '+f.n);
+          assert.ok(functions.includes('phonics-live'));
+          const candidate='https://'+DRAFT+'--sapiverpress-puzzle-suite.netlify.app';
+          const active='https://suite.sapiverpress.co.uk';
+          for(const path of ['/','/shop/','/puzzles/','/daily-brief/intelligence/2026-12-14/','/podcast/episodes/2026-12-14-daily-intelligence.mp3']){
+           const both=await Promise.all([active,candidate].map(url=>fetch(url+path,{redirect:'error'})));
+           assert.ok(both.every(r=>r.ok),'Preview did not preserve '+path);
+           const bytes=await Promise.all(both.map(r=>r.arrayBuffer()));
+           const sha=data=>createHash('sha256').update(new Uint8Array(data)).digest('hex');
+           assert.equal(sha(bytes[0]),sha(bytes[1]),'Preview bytes changed '+path);
+          }
+          const test=await fetch(candidate+'/api/phonics-live?action=status',{redirect:'error'});
+          assert.equal(test.status,404,'Draft host must reject live checkout');
+          console.log('Verified unpromoted deploy '+DRAFT+'; production remains unchanged.');
+          JS

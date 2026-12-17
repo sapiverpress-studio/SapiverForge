@@ -1,0 +1,49 @@
+name: Verify private First Sounds file on the live site
+on:
+  push:
+    branches: [hen-bea-first-sounds-production]
+    paths: ['.github/workflows/seed-first-sounds-private-pdf.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: first-sounds-private-pdf
+  cancel-in-progress: false
+jobs:
+  seed:
+    if: github.ref == 'refs/heads/hen-bea-first-sounds-production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Copy exactly one verified file between private Netlify stores
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP"
+          mkdir first-sounds-private
+          cd first-sounds-private
+          npm install --ignore-scripts --no-audit --no-fund --save-exact @netlify/blobs@10.7.13
+          node --input-type=module <<'JS'
+          import { getStore } from '@netlify/blobs';
+          import { createHash } from 'node:crypto';
+          const token=process.env.NETLIFY_AUTH_TOKEN;
+          if(!token)throw new Error('Missing Netlify deployment credential');
+          const name='private-phonics-downloads', digest='83f25862a0a0c941766d2dbec37ef593374e9ba699d46ea8a1bbaa09a226f1cc';
+          const key='first-sounds-'+digest+'.pdf';
+          const options={token,consistency:'strong'};
+          const from=getStore(name,{...options,siteID:'843b2730-3526-4932-9c59-b7f5f9df961d'});
+          const to=getStore(name,{...options,siteID:'47bda30e-4698-4cf5-bcd4-d59785e1f399'});
+          const read=store=>store.get(key,{type:'arrayBuffer'});
+          const valid=bytes=>bytes?.byteLength===6226826 && createHash('sha256').update(new Uint8Array(bytes)).digest('hex')===digest;
+          const data=await read(from);
+          if(!valid(data))throw new Error('Original First Sounds PDF unavailable or incorrect');
+          const previous=await read(to);
+          if(previous&&!valid(previous))throw new Error('Unexpected file already exists; not replacing it');
+          if(!previous)await to.set(key,data,{onlyIfNew:true,metadata:{sha256:digest,size:6226826,type:'application/pdf'}});
+          if(!valid(await read(to)))throw new Error('Private target file failed verification');
+          console.log('Private production PDF verified: 6,226,826 bytes; SHA-256 matches.');
+          JS

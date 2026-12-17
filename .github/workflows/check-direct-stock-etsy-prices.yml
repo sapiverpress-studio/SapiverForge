@@ -1,0 +1,34 @@
+name: Check Hen and Bea pack prices without listing changes
+on:
+  push:
+    branches: [hen-bea-first-sounds-production]
+    paths: ['.github/workflows/check-direct-stock-etsy-prices.yml']
+permissions:
+  contents: read
+jobs:
+  prices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ETSY_PRINTS_KEYSTRING: ${{ secrets.ETSY_PRINTS_KEYSTRING }}
+      ETSY_PRINTS_SHARED_SECRET: ${{ secrets.ETSY_PRINTS_SHARED_SECRET }}
+    steps:
+      - name: Read only the exact active pack prices from Etsy
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const expected=[4636854573,4636854750,4636853809,4636852344,4639960105,4638433843,4637668198,4636765832,4635059255,4634203548,4633521043,4632986610,4632121550,4630635389,4629646903,4629591258,4627729057,4626688605];
+          const key=process.env.ETSY_PRINTS_KEYSTRING, secret=process.env.ETSY_PRINTS_SHARED_SECRET;
+          assert.ok(key&&secret,'Existing read-only catalogue credentials not set');
+          const res=await fetch('https://api.etsy.com/v3/application/listings/batch?listing_ids='+expected.join(','),{headers:{'x-api-key':key+':'+secret,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(18000)});
+          assert.ok(res.ok,'Etsy catalogue status '+res.status);
+          const rows=(await res.json()).results;
+          assert.ok(Array.isArray(rows));
+          for(const id of expected){
+           const p=rows.find(row=>row.listing_id===id);
+           if(!p||p.state!=='active'){console.log('HE-BE PRICE '+id+' '+(p?.state??'not-found'));continue;}
+           const {amount,divisor,currency_code}=p.price??{};
+           assert.ok(Number.isInteger(amount)&&Number.isInteger(divisor)&&divisor>0&&currency_code==='GBP','Invalid money for '+id);
+           console.log('HE-BE PRICE '+id+' GBP '+(amount/divisor).toFixed(2)+' direct '+(Math.round(amount*90/divisor)/100).toFixed(2));
+          }
+          JS

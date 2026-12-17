@@ -1,0 +1,43 @@
+name: Stage the corrected First Sounds file privately
+on:
+  push:
+    branches: [hen-bea-first-sounds-production]
+    paths: ['.github/workflows/stage-corrected-first-sounds-private-only.yml']
+permissions:
+  contents: read
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+    steps:
+      - name: Verify and stage exact corrected PDF without deploying a website
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          npm install --ignore-scripts --no-audit --no-fund --no-save @netlify/blobs@10.7.13
+          mkdir -p packet
+          cat > obtain.mjs <<'JS'
+          import assert from 'node:assert/strict';
+          import {writeFileSync,readFileSync} from 'node:fs';
+          const base='https://api.github.com/repos/sapiverpress-studio/SapiverForge/contents/';
+          const pinned='bda3e84eb9ca2290336b49c44accf130aad25cfe';
+          async function fetchAsset(path, dest){
+           const r=await fetch(base+path+'?ref='+pinned,{headers:{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github+json'},redirect:'error',signal:AbortSignal.timeout(15000)});
+           assert.ok(r.ok,'Correction source is missing');
+           const f=await r.json();
+           assert.ok(f.type==='file'&&f.encoding==='base64'&&f.size<115000);
+           const b=Buffer.from(f.content,'base64');assert.equal(b.length,f.size);
+           writeFileSync(dest,b);
+          }
+          const packet='release-input/first-sounds-listening-v2/';
+          await fetchAsset(packet+'cipher.json','packet/cipher.json');
+          const meta=JSON.parse(readFileSync('packet/cipher.json','utf8'));
+          assert.equal(meta.pieces,13);
+          await Promise.all([fetchAsset('scripts/rebuild-private-corrected-pack.mjs','rebuild.mjs'),...Array.from({length:meta.pieces},(_,i)=>'cipher-'+String(i).padStart(2,'0')+'.txt').map(n=>fetchAsset(packet+n,'packet/'+n))]);
+          JS
+          node obtain.mjs
+          node rebuild.mjs packet

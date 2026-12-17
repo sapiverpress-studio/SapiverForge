@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {checkoutReady,consentMetadata,sellerDetails,reviewMarkup,PRICE_ID,PRODUCT_ID,ORIGIN,PDF_SHA256,PDF_SIZE,packFiles,FIRST_PRODUCT,validPackHash,PREVIOUS_COVER_PDF_SHA256,PREVIOUS_LISTENING_PDF_SHA256,TERMS_VERSION} from '../../lib/phonics-live/seller-policy.mjs';
+const values={PHONICS_SELLER_LEGAL_NAME:'Test Trader',PHONICS_SELLER_PUBLIC_ADDRESS:'Test premises, HX1 1AA <not markup>',PHONICS_LIVE_CHECKOUT:'enabled'};
+const env=k=>values[k];
+const normal={env,origin:ORIGIN,price:{id:PRICE_ID,product:PRODUCT_ID,livemode:true,active:true,unit_amount:224,currency:'gbp',type:'one_time'},asset:{sha256:PDF_SHA256,size:PDF_SIZE},deliveryReady:true};
+assert.equal(checkoutReady(normal),true);
+for(const changed of [{origin:'https://example.org'},{price:{...normal.price,livemode:false}},{price:{...normal.price,unit_amount:249}},{asset:{...normal.asset,size:1}},{deliveryReady:false},{env:()=>null}])assert.equal(checkoutReady({...normal,...changed}),false);
+assert.equal(consentMetadata(new URLSearchParams()),null);
+assert.equal(consentMetadata(new URLSearchParams('instant_download=yes&instant_download=yes&terms_version='+TERMS_VERSION)),null);
+assert.equal(consentMetadata(new URLSearchParams('instant_download=yes&terms_version='+TERMS_VERSION),()=>0).instant_download,'yes');
+const review=reviewMarkup(sellerDetails(env));
+assert.match(review.html,/£2.24/);
+assert.match(review.html,/&lt;not markup&gt;/);
+assert.match(review.html,/type="checkbox".*required/);
+assert.doesNotMatch(review.html,/<input\b[^>]*\bchecked\b/i);
+assert.equal(reviewMarkup(null),null);
+console.log('Live launch policy checks passed.');
+
+assert.equal(validPackHash(FIRST_PRODUCT,PREVIOUS_COVER_PDF_SHA256),true);
+assert.equal(validPackHash(FIRST_PRODUCT,PREVIOUS_LISTENING_PDF_SHA256),true);
+assert.equal(packFiles(FIRST_PRODUCT,PREVIOUS_COVER_PDF_SHA256)[0].sha,PDF_SHA256);

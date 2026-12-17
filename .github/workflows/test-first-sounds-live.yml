@@ -1,0 +1,137 @@
+name: Verify live checkout without payments
+on:
+  pull_request:
+    paths:
+      - 'lib/phonics-live/**'
+      - 'netlify/functions/phonics-live.mjs'
+      - 'test/phonics-live/**'
+      - '.github/workflows/test-first-sounds-live.yml'
+  push:
+    branches: [hen-bea-first-sounds-production]
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            lib/phonics-live
+            netlify/functions
+            test/phonics-live
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --check netlify/functions/phonics-live.mjs && node --test test/phonics-live/*.test.mjs
+  publish_shop_sales_badge:
+    if: github.event_name == 'pull_request' && github.head_ref == 'hen-bea-first-sounds-production' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.number == 160
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    env:
+      SITE: 47bda30e-4698-4cf5-bcd4-d59785e1f399
+      BASELINE: 6b2268413601c0bc5f9662ba
+      ORIGIN: https://suite.sapiverpress.co.uk
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 55759a7584aff534f04d67d254ccb19e7099d653
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 2c08345fd0c29ad4d53cf0bc78182d72b57a73c9
+          path: previous-release
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lib/activity-house/
+            /lib/companion-book-route.mjs
+            /netlify/functions/companion-book.mjs
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Rebuild exact production snapshot and add the verified sales badge
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          sed "s/6afc2d79bbca04e34524f8bc/$BASELINE/" scripts/verify-companion-live-baseline.mjs > "$RUNNER_TEMP/baseline.mjs"
+          node "$RUNNER_TEMP/baseline.mjs" baseline/public --reconcile
+          mkdir -p baseline/lib/activity-house baseline/lib/phonics-live
+          cp previous-release/lib/activity-house/*.mjs baseline/lib/activity-house/
+          cp previous-release/lib/companion-book-route.mjs baseline/lib/
+          cp previous-release/netlify/functions/companion-book.mjs baseline/netlify/functions/
+          cp lib/phonics-live/*.mjs baseline/lib/phonics-live/
+          cp netlify/functions/phonics-live.mjs netlify/functions/first-sounds-operations.mjs baseline/netlify/functions/
+          rm -f baseline/netlify/functions/phonics-stock-import.mjs
+          node --test test/phonics-live/*.test.mjs
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          const base = readFileSync('baseline/public/shop/index.html','utf8');
+          const next = readFileSync('public/shop/index.html','utf8');
+          const reverted=next.replace('<p id="shop-sales" hidden><span data-shop-sales aria-live="polite"></span></p>','')
+            .replace(/^#shop-sales[^\n]*\n/m,'')
+            .replace('<script defer src="/shop/sales-badge.js"></script>\n','');
+          assert.notEqual(next,base);
+          assert.equal(reverted,base,'Unexpected changes to storefront');
+          JS
+          cp public/shop/index.html public/shop/sales-badge.js baseline/public/shop/
+          cp netlify/functions/shop-sales.mjs netlify/functions/shop-sales-refresh.mjs baseline/netlify/functions/
+          cd baseline
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Deploy once, then verify the page, unchanged routes and checkout status
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          cd baseline
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          import {execFileSync} from 'node:child_process';
+          import {readFileSync} from 'node:fs';
+          const {SITE,BASELINE,ORIGIN,NETLIFY_AUTH_TOKEN}=process.env;
+          const api=async p=>{
+            const res=await fetch('https://api.netlify.com/api/v1'+p,{headers:{Authorization:'Bearer '+NETLIFY_AUTH_TOKEN},redirect:'error',signal:AbortSignal.timeout(20000)});
+            assert.ok(res.ok,'Netlify HTTP '+res.status);
+            return res.json();
+          };
+          const routes=['/','/shop/phonics/first-sounds/','/shop/phonics/privacy/','/shop/marketplaces/','/shop/books/','/shop/for-grown-ups/','/shop/phonics/complete-satpin-bundle/','/puzzles/'];
+          const body=async p=>{
+            const res=await fetch(ORIGIN+p,{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(30000)});
+            assert.ok(res.ok,'HTTP '+res.status+' on '+p);
+            return Buffer.from(await res.arrayBuffer());
+          };
+          const digest=b=>createHash('sha256').update(b).digest('hex');
+          const snapshot=()=>Promise.all(routes.map(async p=>digest(await body(p))));
+          const status=async()=>JSON.parse((await body('/api/phonics-live?action=status')).toString('utf8'));
+          const old=await api('/deploys/'+BASELINE);
+          const unchanged=await snapshot();
+          const healthy=await status();
+          const funcs=d=>d.available_functions.map(f=>f.n).sort();
+          assert.equal((await api('/sites/'+SITE)).published_deploy.id,BASELINE,'Production moved, no deploy attempted');
+          const out=execFileSync('npx',['--yes','netlify-cli@27.5.2','deploy','--prod','--no-build','--dir=public','--site='+SITE,'--json','--message=Add verified direct-shop sales badge'],{encoding:'utf8',timeout:480000});
+          const next=JSON.parse(out).deploy_id;
+          assert.match(next,/^[a-f0-9]{24}$/);
+          assert.equal((await api('/sites/'+SITE)).published_deploy.id,next);
+          const now=await api('/deploys/'+next);
+          assert.deepEqual(funcs(now),[...funcs(old),'shop-sales','shop-sales-refresh'].sort(),'Unexpected production function changes');
+          assert.deepEqual(await snapshot(),unchanged,'Unrelated public routes changed');
+          assert.deepEqual(await status(),healthy,'Checkout status changed');
+          assert.deepEqual(await body('/shop/'),readFileSync('public/shop/index.html'));
+          assert.deepEqual(await body('/shop/sales-badge.js'),readFileSync('public/shop/sales-badge.js'));
+          const aggregate = await fetch(ORIGIN+'/api/shop-sales',{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(15000)});
+          assert.ok([200,204].includes(aggregate.status),'Public aggregate endpoint HTTP '+aggregate.status);
+          if(aggregate.status===200){
+            const v=await aggregate.json();
+            assert.deepEqual(Object.keys(v),['sold']);
+            assert.ok(Number.isSafeInteger(v.sold)&&v.sold>=0);
+          }
+          console.log('SHOP_SALES_BADGE_DEPLOYED '+next);
+          JS

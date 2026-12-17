@@ -1,0 +1,33 @@
+name: Locate the original First Sounds Etsy download
+on:
+  push:
+    branches: [hen-bea-first-sounds-production]
+    paths: ['.github/workflows/trace-first-sounds-etsy-file.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+    steps:
+      - name: Match only published or approved First Sounds records
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          npm install --ignore-scripts --no-audit --no-fund --no-save @netlify/blobs@10.7.13
+          cat > audit.mjs <<'JS'
+          import {getStore} from '@netlify/blobs';
+          const store=getStore({name:'sapiver-poster-uploads',siteID:'d1753fca-2098-4b96-a684-75921df7c3da',token:process.env.NETLIFY_AUTH_TOKEN,consistency:'strong'});
+          const all=[];
+          for await(const page of store.list({prefix:'uploads/',paginate:true}))for(const b of page.blobs)if(/^uploads\/[A-Za-z0-9_-]{32}\/state$/.test(b.key))all.push(b.key);
+          for(let i=0;i<all.length;i+=14)await Promise.all(all.slice(i,i+14).map(async k=>{
+           const st=await store.get(k,{type:'json'});
+           if(![st?.listingId,st?.draftListingId,st?.etsyListingId].some(x=>Number(x)===4636854573))return;
+           const rev=k.split('/')[1];
+           console.log('FIRST_SOUNDS_ETSY_SOURCE '+JSON.stringify({rev,productId:st?.productId,phase:st?.phase,sourceKind:st?.sourceKind,sourceHash:st?.sourceHash,parts:st?.plan?.parts?.map(p=>({name:p.name,bytes:p.bytes,sha:p.sha256})),fileIds:st?.etsyFileIds}));
+          }));
+          JS
+          node audit.mjs

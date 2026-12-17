@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {privateDecrypt,createDecipheriv,constants,createHash} from 'node:crypto';
+import {getStore} from '@netlify/blobs';
+const id='first-sounds-artwork-v3';
+const {NETLIFY_AUTH_TOKEN:token}=process.env;
+const src={siteID:'47bda30e-4698-4cf5-bcd4-d59785e1f399',token,consistency:'strong'};
+const dst={siteID:'d1753fca-2098-4b96-a684-75921df7c3da',token,consistency:'strong'};
+const stock=getStore({...src,name:'private-phonics-downloads'});
+const keys=getStore({...src,name:'phonics-listen-correction-staging'});
+const etsy=getStore({...dst,name:'sapiver-poster-uploads'});
+const key='first-sounds-8aac1f43bbf1048702de8469f76ff9b353242a0e3fa8593a4486466b9a50eb2c.pdf', size=16879367, sha='8aac1f43bbf1048702de8469f76ff9b353242a0e3fa8593a4486466b9a50eb2c';
+const digest=b=>createHash('sha256').update(Buffer.from(b)).digest('hex');
+const ok=b=>b?.byteLength===size&&digest(b)===sha;
+const current=await fetch('https://api.netlify.com/api/v1/sites/'+src.siteID,{headers:{Authorization:'Bearer '+token},redirect:'error'});
+assert.ok(current.ok);
+const prior=await current.json();
+assert.equal(prior.published_deploy?.id,'6b215a6b644480ce245bcaad','Live site changed; do not deploy over it');
+const path=process.argv[2];
+const manifest=JSON.parse(readFileSync(path+'/manifest.json','utf8'));
+assert.equal(manifest.sha,sha); assert.equal(manifest.size,size); assert.equal(manifest.pieces,29);
+let existing=await stock.get(key,{type:'arrayBuffer'});
+if(!existing){
+ const active=await keys.get(id,{type:'json'});
+ assert.ok(active?.expires>Date.now()&&active.privateKey,'The scoped staging key has expired');
+ const aes=privateDecrypt({key:active.privateKey,padding:constants.RSA_PKCS1_OAEP_PADDING,oaepHash:'sha256'},Buffer.from(manifest.wrapped,'base64'));
+ const bytes=Buffer.concat(Array.from({length:manifest.pieces},(_,i)=>readFileSync(path+'/part-'+String(i).padStart(2,'0')+'.bin')));
+ assert.equal(bytes.length,size+16);
+ const c=createDecipheriv('aes-256-gcm',aes,Buffer.from(manifest.iv,'base64'));
+ c.setAAD(Buffer.from(id+':'+sha+':'+size)); c.setAuthTag(bytes.subarray(-16));
+ const pdf=Buffer.concat([c.update(bytes.subarray(0,-16)),c.final()]);
+ assert.ok(ok(pdf)&&pdf.subarray(0,5).equals(Buffer.from('%PDF-')));
+ await stock.set(key,pdf,{onlyIfNew:true});
+ existing=await stock.get(key,{type:'arrayBuffer'});
+}
+assert.ok(ok(existing));
+const pdf=Buffer.from(existing);
+const base='uploads/FirstSoundsArtworkV3Dec15/delivery/';
+const sizePer=4500000;
+const parts=await Promise.all(Array.from({length:4},async(_,i)=>{
+ const f=pdf.subarray(i*sizePer,(i+1)*sizePer);
+ await etsy.set(base+i,f,{onlyIfNew:true});
+ return Buffer.from(await etsy.get(base+i,{type:'arrayBuffer'}));
+}));
+assert.ok(ok(Buffer.concat(parts)));
+await keys.delete(id);
+console.log('FIRST_SOUNDS_ARTWORK_PRIVATE_STOCK_VERIFIED '+sha+' '+size);

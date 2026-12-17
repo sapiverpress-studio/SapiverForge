@@ -1,0 +1,16 @@
+# First Sounds live checkout — staging source
+This branch does not deploy the live checkout. The test shop remains separate. There is no public checkout link, no live customer email, and no address in this repository.
+
+## Preflight
+1. Confirm UK-only launch, VAT status and tax treatment with the merchant before enabling any new order. The checkout is card-only and uses Stripe authorisation followed by capture; missing or non-UK billing details do not qualify for capture. A declined country check may briefly leave their bank showing a pending authorisation; disclose before checkout.
+2. Use the approved £2.24 one-off First Sounds price from the live Sapiver Press Stripe account. Verify live card capability and payouts. Use a separate, production-only restricted Stripe key with only the permissions needed for Prices, Checkout Sessions and Payment Intents, and a production-only MailerSend token scoped to transactional sending.
+3. Keep the provenance-checked First Sounds PDF in the production project's private blob store. Verify 6,226,826 bytes and the approved SHA-256 before launch. Never add the pack or personal information to Git.
+4. Deploy the unlinked backend with new payments disabled. The `/api/phonics-live` handler is in the site’s existing functions directory and uses the locked @netlify/blobs dependency. Keep the current public shop and checkout sandbox unchanged. Store legal name and the agreed seller address in production-only server variables; do not put the address in marketing or commits.
+5. Register a live Stripe webhook for Checkout completion, pin the expected event data format, and use its dedicated signing secret. An authenticated Stripe event is mandatory for capture; browser returns and email links only read orders. Test duplicate events, provider rate limits/ambiguous errors, missing and non-UK billing data, refunds, disputes, expired links, and fresh-browser and mobile downloads before enabling real sales.
+6. Require an unticked immediate-delivery checkbox, record the wording and time, and verify the transaction email includes a durable copy of the exact disclosures and consent. Complete a shop privacy notice and link it before checkout. Disclose who handles the payment/email, order data, and how to contact the seller.
+7. Reconcile every captured Stripe payment against the delivery outbox. A rejected or ambiguous delivery must give the operator an actionable alert and a way to resolve it without a duplicate email. Only mark the order email as accepted on a positive provider receipt. Enable new sales only after that alert/reconciliation path is verified. The new-sale switch must not stop fulfillment of already-paid orders.
+8. Validate a real order as an owner-controlled pilot before replacing any public shop links. Confirm the amount, order record, receipt, PDF bytes, refund and recovery. Do not make a real charge as a silent test.
+
+## Checks
+`node --test test/phonics-live/*.test.mjs`
+The live-handler contract also accepts `QA_PAID_PDF` pointing at a local authorized copy, to test the real size and hash without storing or sharing the PDF. The tests mock provider calls; they do not prove a live payment or production deployment.

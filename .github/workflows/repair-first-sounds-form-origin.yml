@@ -1,0 +1,140 @@
+name: Repair First Sounds mobile form handoff
+on:
+  push:
+    branches: [hen-bea-first-sounds-production]
+    paths: ['.github/workflows/repair-first-sounds-form-origin.yml']
+permissions:
+  contents: read
+concurrency:
+  group: first-sounds-production-receiver
+  cancel-in-progress: false
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/hen-bea-first-sounds-production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SITE: 47bda30e-4698-4cf5-bcd4-d59785e1f399
+      BASELINE: 6b213b852fb39a347a4a5614
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 55759a7584aff534f04d67d254ccb19e7099d653
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 2c08345fd0c29ad4d53cf0bc78182d72b57a73c9
+          path: previous-release
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lib/activity-house/
+            /lib/companion-book-route.mjs
+            /netlify/functions/companion-book.mjs
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Reconcile production bytes without modifying production
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -eu
+          sed "s/6afc2d79bbca04e34524f8bc/$BASELINE/" scripts/verify-companion-live-baseline.mjs > "$RUNNER_TEMP/baseline.mjs"
+          node "$RUNNER_TEMP/baseline.mjs" baseline/public --reconcile
+          mkdir -p baseline/lib/activity-house baseline/lib/phonics-live
+          cp previous-release/lib/activity-house/*.mjs baseline/lib/activity-house/
+          cp previous-release/lib/companion-book-route.mjs baseline/lib/
+          cp previous-release/netlify/functions/companion-book.mjs baseline/netlify/functions/
+          cp lib/phonics-live/*.mjs baseline/lib/phonics-live/
+          cp netlify/functions/phonics-live.mjs netlify/functions/first-sounds-operations.mjs baseline/netlify/functions/
+          node --test test/phonics-live/*.test.mjs
+          mkdir -p baseline/public/shop/phonics
+          cp -r public/shop/phonics/first-sounds public/shop/phonics/privacy public/shop/phonics/checkout.css baseline/public/shop/phonics/
+          cd baseline
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify a consented browser-form handoff without a payment
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          cd baseline
+          cat > "$RUNNER_TEMP/first-sounds-release.mjs" <<'JS'
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          import {execFileSync} from 'node:child_process';
+          const {SITE,BASELINE,NETLIFY_AUTH_TOKEN}=process.env;
+                    const root='https://suite.sapiverpress.co.uk';
+          
+          const paths=['/','/shop/','/shop/phonics/first-sounds/','/shop/phonics/privacy/','/puzzles/','/daily-brief/intelligence/2026-12-14/','/podcast/episodes/2026-12-14-daily-intelligence.mp3'];
+          const api=async (path,method='GET')=>{
+           const res=await fetch('https://api.netlify.com/api/v1'+path,{method,headers:{Authorization:'Bearer '+NETLIFY_AUTH_TOKEN},redirect:'error',signal:AbortSignal.timeout(15000)});
+           if(!res.ok)throw Error('Netlify status '+res.status);
+           return res.json();
+          };
+          async function compatibility(origin){
+           return Promise.all(paths.map(async p=>{
+            const res=await fetch(origin+p,{redirect:'error',signal:AbortSignal.timeout(30000)});
+            assert.ok(res.ok,'Missing '+p);
+            return createHash('sha256').update(Buffer.from(await res.arrayBuffer())).digest('hex');
+           }));
+          }
+          const baseline=await api('/deploys/'+BASELINE);
+          const names=d=>d.available_functions.map(f=>f.n).sort();
+          const previous=await compatibility(root);
+          assert.ok(names(baseline).includes('first-sounds-operations')&&names(baseline).includes('phonics-live'));
+          assert.equal((await api('/sites/'+SITE)).published_deploy.id,BASELINE,'Production moved: do not overwrite it');
+          const out=execFileSync('npx',['--yes','netlify-cli@27.5.2','deploy','--prod','--no-build','--dir=public','--site='+SITE,'--json','--message=Fix First Sounds browser form handoff'],{encoding:'utf8',timeout:480000});
+          const next=JSON.parse(out).deploy_id;
+          assert.match(next,/^[a-f0-9]{24}$/);
+          try{
+           const live=await api('/sites/'+SITE);
+           assert.equal(live.published_deploy.id,next);
+           const release=await api('/deploys/'+next);
+           assert.deepEqual(names(release),names(baseline));
+           assert.deepEqual(await compatibility(root),previous,'Public content changed');
+           const status=await fetch(root+'/api/phonics-live?action=status',{redirect:'error'});
+           assert.equal(status.status,200);
+           assert.deepEqual(await status.json(),{ready:true});
+           const unsigned=await fetch(root+'/api/phonics-live?action=webhook',{method:'POST',body:'{}',redirect:'error'});
+           assert.equal(unsigned.status,400);
+           assert.equal((await unsigned.json()).result,'invalid-signature');
+           const review=await fetch(root+'/api/phonics-live?action=review',{redirect:'error'});
+           assert.equal(review.status,200);
+           assert.equal(review.headers.get('referrer-policy'),'same-origin');
+           const cookie=review.headers.get('set-cookie')?.split(';')[0];
+           assert.ok(cookie?.startsWith('__Host-phonics_live_form='));
+           const reviewBody=await review.text();
+           const csrf=reviewBody.match(/name="csrf" value="([^"]+)"/)?.[1];
+           const version=reviewBody.match(/name="terms_version" value="([^"]+)"/)?.[1];
+           assert.ok(csrf&&version);
+           const form=await fetch(root+'/api/phonics-live?action=start',{method:'POST',headers:{Cookie:cookie,Origin:root,'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({csrf,terms_version:version,instant_download:'yes'}),redirect:'manual',signal:AbortSignal.timeout(25000)});
+           assert.equal(form.status,303,'A valid consented form must open Stripe, without attempting payment');
+           const destination=new URL(form.headers.get('location'));
+           assert.equal(destination.origin,'https://checkout.stripe.com');
+           assert.equal(form.headers.get('referrer-policy'),'no-referrer');
+           assert.match(reviewBody,/£2\.24 total/);
+           assert.match(reviewBody,/type="checkbox" name="instant_download" value="yes" required/);
+           assert.match(reviewBody,/href="\/shop\/phonics\/privacy\/"/);
+           const refused=await fetch(root+'/api/phonics-live?action=start',{method:'POST',headers:{Origin:root,'Content-Type':'application/x-www-form-urlencoded'},body:'instant_download=no',redirect:'error'});
+           assert.equal(refused.status,403);
+           const [shop,pack,privacy,css]=await Promise.all(['/shop/','/shop/phonics/first-sounds/','/shop/phonics/privacy/','/shop/phonics/checkout.css'].map(path=>fetch(root+path,{redirect:'error'})));
+           assert.ok([shop,pack,privacy,css].every(r=>r.ok));
+           assert.match(await shop.text(),/buy-first-sounds-direct/);
+           assert.match(await pack.text(),/Buy First Sounds for £2\.24/);
+           assert.match(await privacy.text(),/First Sounds order privacy/);
+           console.log('Consented form reached Stripe checkout for £2.24, deploy '+next+'. No live test purchase made.');
+          }catch(e){
+           const now=await api('/sites/'+SITE);
+           if(now.published_deploy.id===next){
+            await api('/sites/'+SITE+'/deploys/'+BASELINE+'/restore','POST');
+            assert.equal((await api('/sites/'+SITE)).published_deploy.id,BASELINE);
+            console.error('Restored previous production after failed verification.');
+           }
+           throw e;
+          }
+          JS
+          node "$RUNNER_TEMP/first-sounds-release.mjs"

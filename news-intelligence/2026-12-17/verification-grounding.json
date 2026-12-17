@@ -1,0 +1,528 @@
+{
+  "searchEntryPoint": {
+    "renderedContent": "<style>\n.container {\n  align-items: center;\n  border-radius: 8px;\n  display: flex;\n  font-family: Google Sans, Roboto, sans-serif;\n  font-size: 14px;\n  line-height: 20px;\n  padding: 8px 12px;\n}\n.chip {\n  display: inline-block;\n  border: solid 1px;\n  border-radius: 16px;\n  min-width: 14px;\n  padding: 5px 16px;\n  text-align: center;\n  user-select: none;\n  margin: 0 8px;\n  -webkit-tap-highlight-color: transparent;\n}\n.carousel {\n  overflow: auto;\n  scrollbar-width: none;\n  white-space: nowrap;\n  margin-right: -12px;\n}\n.headline {\n  display: flex;\n  margin-right: 4px;\n}\n.gradient-container {\n  position: relative;\n}\n.gradient {\n  position: absolute;\n  transform: translate(3px, -9px);\n  height: 36px;\n  width: 9px;\n}\n@media (prefers-color-scheme: light) {\n  .container {\n    background-color: #fafafa;\n    box-shadow: 0 0 0 1px #0000000f;\n  }\n  .headline-label {\n    color: #1f1f1f;\n  }\n  .chip {\n    background-color: #ffffff;\n    border-color: #d2d2d2;\n    color: #5e5e5e;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #f2f2f2;\n  }\n  .chip:focus {\n    background-color: #f2f2f2;\n  }\n  .chip:active {\n    background-color: #d8d8d8;\n    border-color: #b6b6b6;\n  }\n  .logo-dark {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #fafafa 15%, #fafafa00 100%);\n  }\n}\n@media (prefers-color-scheme: dark) {\n  .container {\n    background-color: #1f1f1f;\n    box-shadow: 0 0 0 1px #ffffff26;\n  }\n  .headline-label {\n    color: #fff;\n  }\n  .chip {\n    background-color: #2c2c2c;\n    border-color: #3c4043;\n    color: #fff;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #353536;\n  }\n  .chip:focus {\n    background-color: #353536;\n  }\n  .chip:active {\n    background-color: #464849;\n    border-color: #53575b;\n  }\n  .logo-light {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #1f1f1f 15%, #1f1f1f00 100%);\n  }\n}\n</style>\n<div class=\"container\">\n  <div class=\"headline\">\n    <svg class=\"logo-light\" width=\"18\" height=\"18\" viewBox=\"9 9 35 35\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M42.8622 27.0064C42.8622 25.7839 42.7525 24.6084 42.5487 23.4799H26.3109V30.1568H35.5897C35.1821 32.3041 33.9596 34.1222 32.1258 35.3448V39.6864H37.7213C40.9814 36.677 42.8622 32.2571 42.8622 27.0064V27.0064Z\" fill=\"#4285F4\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 43.8555C30.9659 43.8555 34.8687 42.3195 37.7213 39.6863L32.1258 35.3447C30.5898 36.3792 28.6306 37.0061 26.3109 37.0061C21.8282 37.0061 18.0195 33.9811 16.6559 29.906H10.9194V34.3573C13.7563 39.9841 19.5712 43.8555 26.3109 43.8555V43.8555Z\" fill=\"#34A853\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M16.6559 29.8904C16.3111 28.8559 16.1074 27.7588 16.1074 26.6146C16.1074 25.4704 16.3111 24.3733 16.6559 23.3388V18.8875H10.9194C9.74388 21.2072 9.06992 23.8247 9.06992 26.6146C9.06992 29.4045 9.74388 32.022 10.9194 34.3417L15.3864 30.8621L16.6559 29.8904V29.8904Z\" fill=\"#FBBC05\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 16.2386C28.85 16.2386 31.107 17.1164 32.9095 18.8091L37.8466 13.8719C34.853 11.082 30.9659 9.3736 26.3109 9.3736C19.5712 9.3736 13.7563 13.245 10.9194 18.8875L16.6559 23.3388C18.0195 19.2636 21.8282 16.2386 26.3109 16.2386V16.2386Z\" fill=\"#EA4335\"/>\n    </svg>\n    <svg class=\"logo-dark\" width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" xmlns=\"http://www.w3.org/2000/svg\">\n      <circle cx=\"24\" cy=\"23\" fill=\"#FFF\" r=\"22\"/>\n      <path d=\"M33.76 34.26c2.75-2.56 4.49-6.37 4.49-11.26 0-.89-.08-1.84-.29-3H24.01v5.99h8.03c-.4 2.02-1.5 3.56-3.07 4.56v.75l3.91 2.97h.88z\" fill=\"#4285F4\"/>\n      <path d=\"M15.58 25.77A8.845 8.845 0 0 0 24 31.86c1.92 0 3.62-.46 4.97-1.31l4.79 3.71C31.14 36.7 27.65 38 24 38c-5.93 0-11.01-3.4-13.45-8.36l.17-1.01 4.06-2.85h.8z\" fill=\"#34A853\"/>\n      <path d=\"M15.59 20.21a8.864 8.864 0 0 0 0 5.58l-5.03 3.86c-.98-2-1.53-4.25-1.53-6.64 0-2.39.55-4.64 1.53-6.64l1-.22 3.81 2.98.22 1.08z\" fill=\"#FBBC05\"/>\n      <path d=\"M24 14.14c2.11 0 4.02.75 5.52 1.98l4.36-4.36C31.22 9.43 27.81 8 24 8c-5.93 0-11.01 3.4-13.45 8.36l5.03 3.85A8.86 8.86 0 0 1 24 14.14z\" fill=\"#EA4335\"/>\n    </svg>\n    <div class=\"gradient-container\"><div class=\"gradient\"></div></div>\n  </div>\n  <div class=\"carousel\">\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Bill+C-22%22+Canada+privacy+surveillance+Windscribe&client=app-vertex-grounding&safesearch=active\">&quot;Bill C-22&quot; Canada privacy surveillance Windscribe</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=Google+Gemini+Titanium+blog&client=app-vertex-grounding&safesearch=active\">Google Gemini Titanium blog</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=Foxconn+Ingrasys+Nvidia+chip+theft+Reuters+Bloomberg&client=app-vertex-grounding&safesearch=active\">Foxconn Ingrasys Nvidia chip theft Reuters Bloomberg</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=Nvidia+Jensen+Huang+chip+controls+lobbying+New+York+Times&client=app-vertex-grounding&safesearch=active\">Nvidia Jensen Huang chip controls lobbying New York Times</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=music+labels+appeal+OpenAI+ruling+India+Reuters&client=app-vertex-grounding&safesearch=active\">music labels appeal OpenAI ruling India Reuters</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Stratechery%22+Andy+Jassy+interview+AI+capex&client=app-vertex-grounding&safesearch=active\">&quot;Stratechery&quot; Andy Jassy interview AI capex</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Allstate%22+%22AI+tools%22+serviceupdate+continuous+attack&client=app-vertex-grounding&safesearch=active\">&quot;Allstate&quot; &quot;AI tools&quot; serviceupdate continuous attack</a>\n  </div>\n</div>"
+  },
+  "groundingChunks": [
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEa5hzRwDzpCMVldmXKjqUif4bmGh-UDRQJd6nYVo5CkVcHWk_Tb-Y3CVi-Fg--U5opb1SrucSEK4yXw8rf_tLqblx-cMFamOoTm7C92N2tkhpqfVRGkvzWldMYynxfaChHcLBUJwAiNv1TwqBcPPtx1PrImK6TahzXUrJ5oAvN6ij_4Qr25o-Cw4mRNg==",
+        "title": "aiweekly.co"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGpyR3CyPOgB25wb6sgSUlXs8QNh5n1C_ruOHEyYzwNwt6vtJ3T3cKY7lHnVnpMApehDR86vv9yuIDtVA3mUTVRbDZ_8gTUm0QOhfbh3QoM4YI41rjTA9sYI88LRRA=",
+        "title": "theedgemalaysia.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFheoJ30bbzwIQHul8kUhqou_jYUS3xJyA2_pAfA5z_CAFxsYzf6fh4PTn99nXIZdEb3icRDuyzQD-W6scT-b5YVOvlkWtOfOrii6mEhNWMzpo-eY8xcFMEJdI3bYtlwfdoqMzzChMP5WEXCOk0OkMlKXUGsp39y5Pk4Gl3SrPkuQwxEzvlmEg=",
+        "title": "finimize.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFnMVrQKaw4Bnbk0rfgqbS_gILPUwubwJmr-dT-qxf7vhR7MJx5Z8q8JwalOrYWi_QL5YZON-Z8_XhW4LI-dQXB5tgNmSUQk8IyQfcHD2tRwigkbN7_fw-FDZ_cePntBZiw74vK_iY6BVy_vM-MnB4ovIyMC_-aNbqhVmVU93Q_fa12zTbEUppux6rhHfo5yQr6ONF_RYpwMlAk",
+        "title": "aiweekly.co"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEtfYNOpyRvMoRg1gSnrleeS84yzgxiw_wMMC0fOdpNxv8AT2I2t_VHEOq_hHa14tnJnRILiQDk3laNchEmFab06VmvGGTpr-EyRJ0mrZehj75J9OK4Gt0YeyZH8d5GTt94mJb6R2keTgq4EuukVn374QU8En2UWPxWy_FdmsMol1ZRqzwh27nq7sivdnvlBnOZf6LIAjjgVi0xPUq0oDt9oxJSOwqwKqJ5ifBlv0NQLaFk88Eya4DZBg==",
+        "title": "sentinelassam.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEw2FTNjJNazYyG3r2x1zWQppBdUXtTB0COVupDNnfp4vBoR8ES-mj1lunaSaNjj3V7ydyH7-MGbioT49ocoI35H6OF3VqK-vy6sdI9S_0FZnYJvnhtWrD78McDAeCWgDnSDxKNFnqzVA==",
+        "title": "wikipedia.org"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEVLqOhcyx2eqDajIYZL6taQ3UM1s3bVsin1LT-1HtAmtMfgIDVXmJlqUxBkSuwS3GaaWdMXOTnmUJ5FmAXzX41-iptcjXE38wRIoOfToumbdvyI8_opc9VjrzXxQ58iFfdNXc_xdyuHa9pk2dnZnvID4LGPdgg4cr2IA32cblSbHRmmjCt1WZEhvNCDJtmLZDkzZnUZV__9ZOFnfu5WC0I1Sh-9hCQBzfbmn2tUpwOSQlFltU3qjFNWp1gDTQPS11l3X8=",
+        "title": "business-standard.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFHlLOJbR3FNF5WWZObMKM0p9EngHKqvWMoe1is2WY5KiaGYmWBD9sPwylcqCn3g-DMk_Y8nPSvgdyOsQeD2UglP0t4FWnoQrTGXs4gO5pORRFM3KpKwyoXyRmeJFrUvcE=",
+        "title": "youtube.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHCtVKWCX4bVz7bz-G89D5sPw9n-bA_IuNs0fGeqKcaAUESm28THqcdjkgClEUIIyi1fYsYTJwNyF_eXh8Fx8jI0E_XC1rpqzVd0SQGM4ev2lvdtaWAAIIU76Qhyomf",
+        "title": "cellcog.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGJqTkksYTEFp8jClleTzR80-eR2kxTAsAbg-hLWHSIAZSwlDVVc25BaGu1e9BtodQ3AVGE80FNqMKdKdvjv2UpYlJjLwlqAk1J_CRdH_X_VqfOGWBXKCUZnJ-spwzB5Sjy",
+        "title": "youtube.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGe4rO8MtA3wHrKi4IwNbqf5niNTKRisx8KHFlVda5Cv8UtbtZ-icfE7FtmI9Waykqz-bIVGfp3g1S840eLScZILV5e_ohamH8RJivSauf7mo75V7WfeQEeGynLR9uKEioQgddBDJ_qkpq4M6CRCdQ9-v7TCrppCc9xUd6bi_1P9OvB5cpzjL3uLCYoqD1hjehXhtioX3cStEmtHzq_DWLTkzEkWQ==",
+        "title": "constellationr.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFT1EDRjvQLXwwAnw9T7GR6P5XPthbRPV-M_xvuBnWYrtXeehfWYeJ6POHXQFfqTfypqdEhUZO-4Inlce2qs1vA8EPcU652_sgyMpFNdD06TnPU7kdLekrDllCksoeflE9WArUMtvYxAjEG0dPnegA1yrWm5mFTqBsAz7ZZNHKtisIGKRemGMSVAmTQIK0Qr3BZl30qel0Edr_p2sWhhO_cuCF8S9U=",
+        "title": "aigovernance.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGnrxgRlUUJAxCfM8fXjm2UtcH_lbi2FoS12n8IkY-1ts2uks97SfXaE8bgkHD6b4RuFVEaQipDbHnnnka4iPFXX-SdItMhqwccTeOXH5RRl3iARo7yBz-G1PuDZUxHrrQ5sl3gLBPwst-Eo639",
+        "title": "noerong.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGlyBHlaLVP_tDTlG9j-4towLiBTS-SeU3GuL_9-7JNINeSl_Sjx9RSQF_7m_5ibDHcswfEnS9D2QVlULOJL3qvjPJkByc-YdqrKBdHSvXMumDnHxQRbur3RCB7GZPklO3DuyUb7_nXWiiy6VxW5ump1HccG-Z3TyxmWN6PSomZLxn0hWo6OCNTdbIDd9e2zRutFZNMkSCiZKU=",
+        "title": "opentools.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEVaWqmiYf0e3E51F7kCKHA_2MalvWBMIdcU-MlVaT8ltH5BZWwT7GtC1xkdJXdxOZKBxmZdRDTnIMYjuPc47nTFGU75DvZc5wT0xHMi3oFtng7l1I3jvb3_dtz3SkXQcuED97tMNHB9RS65F5p0-VBSpsxsDGDez83X2o8EiVQMV5vQW-JZIIEkL0cXW0v3TzU7KJjwmCfgxJFnCSaulyvMvk9wcG7EmfEdIQKH1JckZovpFz3OAN6g4vQExaWRF0C9tUqBc8Z6xwmcXyYDbYt",
+        "title": "musicbusinessworldwide.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHhwnhLuFnk7YEgJTkOSEOQ8oYmrJB_5m3OO7C_okRMiV1Q2TT_3ilNXmW6u_jUbxJ3xchZlgLFVrc6xz9oRUZ5gkHJ2TQmIBSIf5JEj3U-UbIs-VyA3ABkgsIBh_RFGacPjQdeEENyj8eT5DTCGIQfiJGjo_KqS_kWE1hx0nBlPIaim6ZEsn9lVq9ege-KaHuROayomJjUIZI3EQ9dpUN3KJmpaE4ZJ_83n9IpWhjX1TCsDZww0O4QrNa3PI1sGCup6t7k7VQuvdlWcq4ocP5DClpp-xdm2q6Go9bqXcNUnQ==",
+        "title": "dailyhunt.in"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHayRxkoO8p4JpfmF4lScUqCvnHtJl1yL7_A8onpIBpaRp2X3Y5ivEiUnVE6QrFf1EXqNpza42CZnc0qijqXshX-4elMtuzzsiYcfybq-Ta-TL7bb24vEdqtl39K5hSPEY_iaCMszZPBnGyJ2yUBe0jaZ4mjEgwY9HC4NzuqxtII3Lit_wTDpZ8kImQ7rET9M0Yd5Uwdi5AnyDRgpOvX8kTSQ==",
+        "title": "musicplus.in"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHxpAWubfuS9siuBl5hATHDc7mDUMWod7m8iJImEFoKowk2juRJuyUNFpcXndiJhT-92EmC7tImKny6EBfwIUgI8EbGVYdsAS_NfrxRX9QlsndcpKcHOWiIjVHv7u-Gw1lksMAN_Pa8JSs8cTGrtczRT0TUhsfO_beQWqJ-bG4ZQluw0UwF1hxN_DnWfQAuFzS4lyJSbh6xr91FVoUPCT-Xk7f2as82eBRCQc2pVcMFb0EgKqj7OM2F_7TS-Vqn9jYslme-1Je4Tm4UwJnLhlfAR6C4NXVfrA==",
+        "title": "economictimes.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFdTktViLUkPftseDzBgwSresdANeirVXsx98FOOUNDnrJhw2vM5MGC1zSbyeFuzuUxagFY1aBLwhfVWa-ztcdCe8uu9xtPa13LxZe-9g8g16ZhMJvKyuSBOwtGm2K-hddPd7ZiBuzAYkNAPDpT2H_sxqyM",
+        "title": "studiokhoj.in"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGwkI_sY9L65nX-A0FjD-FDfLNZr2Z-Fi6AKtRMeBk3ahWIhCfrzu8BgegsC-TxYG572glE-rSAR_A4n8R1tBCz-Tdd3X2YqUSJw1W0Re73UXeEMmqEoSMW0_CtwiA5iOo_bEJ4pp9FIZLxlPh0tdBo7_QSbXRN9GJ1DJJaYKsitCO5tsAkuH7EpQJVfhg4HU5NfYXlHik2xWiv",
+        "title": "ddnews.gov.in"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH7mvr_z9KlJi-wwaX-WjLNeFF-wTvTwFuysVNEPinRjEW4I_Yy11PEgOIxTd77IUV71pKEcTo0iGiCMmYGGZzVER44CwJ-Y3ZW481-Y21dz7sb_5hUS12UFurhHoLYavK8a-RyP49aEYqDJFAMag0j1p32f-uCUaXo2mKnvQnHBvqLnmCHlf9_5VGS9Rk=",
+        "title": "unite.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF60ztBfLOO486HOoYw3in8rzYXk8N0juuFj1H0yPhBuWryBQgO0-heLesZVScxQNILmk9AJ5SA56PddYLPdBA0EjwaVN7jy6H0tcAMQu5-DBxQ",
+        "title": "windscribe.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEHSKkTseknNCjlCVUXhmOtst3k9cNBraGFFvLYIvlH1qcE_UmfuD46QhWaLoNPnGRZeJaRtd6qATU3pQBroR38mZ6QoxPfm9-dgJ6XsZTECxboF-tS_sf-ubH0rXiddmJorZY-ZTzBblTTrsEWDB1iQCnuLveh4inEOZi2O89PERES2K0sIOejemOl7tpV4nHoLTX4czeMvD4QJGo11gy5SykZ4i4JZdU=",
+        "title": "mlq.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFdaYd_uVLx_yRPWuoubuq96oHkr4VZUm8AEXkq7D5jK8da2EZK5UnWgOGwUp4EWRuB6hZB1GMc3L8jvfygCsiZES748xcvmtcKRNP033c_DuH64Na84VZgJMmUGuf2J5Cyh-2J-jSVz7rEVy95Dv9DH6If1ZL8u5RNAAi_ycXt13khw5TfoxyXl89sz-H1xJChxA0cfy7DA2MmhKS1bLKpnGgCqw==",
+        "title": "engadget.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGp93G3VWiYh7psLlZgVUm3m7-D7HLinJlAqBXtbj1G_8zwVjxy8IaAlvejzywz_zDmj3Q4YeIC0T7ykT9v2rvZkgEQe_A3fa2YymhlE2EP_OaaQ8OxQDzgVM2_OVBd0vjg_QxkGFT2DOjYisCs8tcb55PqXdmUct9iuirJNQMP3CV_Yr9X",
+        "title": "cybernews.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHSVrB__k9PSRla4Z9IcpVnA2ZARz11exivdjBnsdDdpTIuoCDPOpTz7MCpq1XXSXWHWdGWNFM2bqnXscuQnBCp6-Ppvk2mMEQRGUdOgNPSSMwhrjZDjKb6XDimCQhV_yJ-a4RkgZxXuZihGQbQZj5PXFY2guQsLJZOrGZFGllrxl_podlQAvvVadpYcUk-8bwy0bJ6oCU670_VnnFBblwzUGNZ",
+        "title": "stratechery.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF5r3cX3sreBZQHYYO1CAn5XgCyugLYp--L98LkgkOJRDCjgOZZB85jGzb3Wsu23vgmVvAOfKoEnOkoW3jC064G9m_dy337jJwuhbXVAm0ON2PDOmZw8mqsL8P5clIy2YRc5WHKeFaSyvGE8nSDvJcfQk9KALJLKZDgeXhdT2cFiS7KbsMJi-V0hSdx_98rAWmi3HfT4vfSMErOTQh-dKjwXSPbQr3_AYG9GJ70sZU5Me6ApDuahK6ksy_kzMmb75eSeofAGPOLfF7V2ga8qVgGOTVsC3PKg55La0dyjyIMc5zOZgMteA==",
+        "title": "teahose.com"
+      }
+    }
+  ],
+  "groundingSupports": [
+    {
+      "segment": {
+        "startIndex": 369,
+        "endIndex": 556,
+        "text": "Foxconn (Hon Hai Precision Industry) publicly confirmed on 17 December 2026 that it reported internal irregularities to police and dismissed employees at its Taiwanese subsidiary Ingrasys"
+      },
+      "groundingChunkIndices": [
+        0,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 562,
+        "endIndex": 808,
+        "text": "The dismissals follow Taiwanese media (TVBS) reports that approximately 100 Nvidia AI computing chips (valued at over T$20 million / ~$600,000) were stolen from an Ingrasys plant in Hsinchu and allegedly smuggled into Hong Kong and mainland China"
+      },
+      "groundingChunkIndices": [
+        0,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 830,
+        "endIndex": 967,
+        "text": "Reuters noted it could not independently verify the exact smuggling route or third-party intermediaries (e.g., Singapore-based Megaspeed)"
+      },
+      "groundingChunkIndices": [
+        0,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 973,
+        "endIndex": 1087,
+        "text": "Taiwanese law enforcement has declined to share full details due to an ongoing confidential judicial investigation"
+      },
+      "groundingChunkIndices": [
+        0,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1093,
+        "endIndex": 1261,
+        "text": "It is not officially confirmed whether this theft is connected to Nvidia’s early-December regulatory filing disclosing an internal review of Taiwan product deliveries"
+      },
+      "groundingChunkIndices": [
+        0,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1333,
+        "endIndex": 1432,
+        "text": "High-priority lead story on physical security and export control enforcement in the AI supply chain"
+      },
+      "groundingChunkIndices": [
+        0,
+        2
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1677,
+        "endIndex": 1891,
+        "text": "The *New York Times* published an extensive investigation on 17 December 2026 detailing a multi-year influence campaign led by Nvidia and CEO Jensen Huang aimed at diluting U.S. export controls on advanced AI chips"
+      },
+      "groundingChunkIndices": [
+        3,
+        4
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1897,
+        "endIndex": 2029,
+        "text": "The reporting details covert efforts targeting policy think tanks that research Chinese military reliance on American semiconductors"
+      },
+      "groundingChunkIndices": [
+        3
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2051,
+        "endIndex": 2210,
+        "text": "The story builds on ongoing political friction in Washington following recent congressional hearings and prior disclosures regarding Nvidia's export compliance"
+      },
+      "groundingChunkIndices": [
+        5,
+        6
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2402,
+        "endIndex": 2505,
+        "text": "Excellent analytical pair with Candidate [6]/[7] for a feature block on Nvidia and chip export controls"
+      },
+      "groundingChunkIndices": [
+        0,
+        3
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2724,
+        "endIndex": 2987,
+        "text": "On 16 December 2026, Google DeepMind announced **Gemini Titanium**, a specialized frontier AI model fine-tuned for offensive and defensive cybersecurity tasks, including zero-day vulnerability scanning, exploit testing, reverse engineering, and automated patching"
+      },
+      "groundingChunkIndices": [
+        7,
+        8
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2993,
+        "endIndex": 3161,
+        "text": "Access is strictly restricted to vetted operators (critical infrastructure, allied governments, approved security researchers) under a new \"Fairwind Beacon\" access tier"
+      },
+      "groundingChunkIndices": [
+        9,
+        8
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3183,
+        "endIndex": 3391,
+        "text": "Performance metrics and benchmark results (e.g., ExploitBench, WebExploitBench) rely on self-reported evaluation by Google and select launching partners (e.g., Wiz), rather than independent third-party audits"
+      },
+      "groundingChunkIndices": [
+        9,
+        8
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3463,
+        "endIndex": 3503,
+        "text": "Strong AI product/research release story"
+      },
+      "groundingChunkIndices": [
+        10
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3773,
+        "endIndex": 4006,
+        "text": "In a SEC Form 8-K filing and customer service update published on 15–16 December 2026, Allstate CEO Tom Wilson disclosed that the insurer had been attacked \"almost continuously\" since 18 November 2026 by AI-driven cyberattack tools"
+      },
+      "groundingChunkIndices": [
+        11,
+        12,
+        13
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4012,
+        "endIndex": 4188,
+        "text": "The automated attacks forced Allstate to intentionally take customer-facing apps and internal systems offline in rolling outages, disrupting policy sales and service operations"
+      },
+      "groundingChunkIndices": [
+        12,
+        13
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4210,
+        "endIndex": 4383,
+        "text": "Forensic investigations remain ongoing; Allstate has not confirmed whether customer personal data was breached or exfiltrated, nor has it named the threat actors responsible"
+      },
+      "groundingChunkIndices": [
+        11,
+        12
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4455,
+        "endIndex": 4594,
+        "text": "Significant landmark case of a Fortune 500 financial firm publicly attributing operational disruption directly to automated AI attack tools"
+      },
+      "groundingChunkIndices": [
+        11,
+        13
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4815,
+        "endIndex": 5037,
+        "text": "Major global music labels (Sony Music, Universal Music Group, Warner Music) alongside domestic catalog holder T-Series filed court applications in New Delhi seeking to overturn a July 2026 interim ruling in *ANI v. OpenAI*"
+      },
+      "groundingChunkIndices": [
+        14,
+        15
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5043,
+        "endIndex": 5215,
+        "text": "The earlier ruling found on a *prima facie* basis that training ChatGPT on copyrighted content fell within India’s \"private use/research\" fair dealing copyright exemption"
+      },
+      "groundingChunkIndices": [
+        14,
+        16
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5221,
+        "endIndex": 5344,
+        "text": "The High Court permitted the music industry groups to intervene in the main appeal, which is set for hearings in March 2027"
+      },
+      "groundingChunkIndices": [
+        14,
+        17
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5366,
+        "endIndex": 5474,
+        "text": "This is an ongoing procedural step in an interim appeal, not a final verdict on music copyright infringement"
+      },
+      "groundingChunkIndices": [
+        14,
+        18
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5476,
+        "endIndex": 5615,
+        "text": "OpenAI maintains that its training practices comply with fair dealing principles and has separately contested extraterritorial jurisdiction"
+      },
+      "groundingChunkIndices": [
+        16,
+        19
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5687,
+        "endIndex": 5778,
+        "text": "Important update for coverage of global legal precedents around generative AI training data"
+      },
+      "groundingChunkIndices": [
+        20
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6031,
+        "endIndex": 6131,
+        "text": "Canada’s controversial **Bill C-22** (Lawful Access Act) received Royal Assent on 16 December 2026"
+      },
+      "groundingChunkIndices": [
+        21,
+        22
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6137,
+        "endIndex": 6368,
+        "text": "The law creates a statutory framework allowing government authorities to issue non-warrant orders forcing designated electronic service providers to collect and retain up to 6 months of user metadata under strict secrecy/gag orders"
+      },
+      "groundingChunkIndices": [
+        21,
+        23,
+        22
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6374,
+        "endIndex": 6536,
+        "text": "In response, major Canadian no-logs VPN provider Windscribe announced it is relocating its corporate headquarters out of Canada to maintain its privacy guarantees"
+      },
+      "groundingChunkIndices": [
+        23,
+        22
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6558,
+        "endIndex": 6738,
+        "text": "While the framework is enacted, specific metadata retention obligations require subsequent secondary regulations or targeted minister orders before applying to individual platforms"
+      },
+      "groundingChunkIndices": [
+        21,
+        22
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6810,
+        "endIndex": 6861,
+        "text": "Highly relevant digital policy and encryption story"
+      },
+      "groundingChunkIndices": [
+        24
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 7085,
+        "endIndex": 7293,
+        "text": "Stratechery published a major interview with Amazon CEO Andy Jassy on 17 December 2026 covering AWS history, Amazon's $220B AI capital expenditure plans, Anthropic partnership strategy, and agentic e-commerce"
+      },
+      "groundingChunkIndices": [
+        25,
+        26
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 7315,
+        "endIndex": 7440,
+        "text": "Strategic Q&A/opinion format featuring executive commentary rather than a breaking corporate earnings or product announcement"
+      },
+      "groundingChunkIndices": [
+        25
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 7444,
+        "endIndex": 7597,
+        "text": "**Publication Recommendation:** **SUITABLE FOR PUBLICATION TODAY** (Best included as a recommended long-read/analysis link rather than top headline news)"
+      },
+      "groundingChunkIndices": [
+        25
+      ]
+    }
+  ],
+  "webSearchQueries": [
+    "\"Bill C-22\" Canada privacy surveillance Windscribe",
+    "Google Gemini Titanium blog",
+    "Foxconn Ingrasys Nvidia chip theft Reuters Bloomberg",
+    "Nvidia Jensen Huang chip controls lobbying New York Times",
+    "music labels appeal OpenAI ruling India Reuters",
+    "\"Stratechery\" Andy Jassy interview AI capex",
+    "\"Allstate\" \"AI tools\" serviceupdate continuous attack"
+  ]
+}

@@ -24,7 +24,7 @@ jobs:
           const ID=/^[a-z0-9]{18,40}$/;
           const skuPattern=/^[A-Za-z0-9_-]{2,40}$/;
           async function call(route,body){
-            assert(/^\/(products|catalog\/products|stock)\/[a-z0-9]{18,40}$/.test(route)||route==="/shipping/rates");
+            assert(/^\/(products|catalog\/products|stock)\/[a-z0-9]{18,40}(?:\/variants)?$/.test(route)||route==="/shipping/rates");
             assert((route==="/shipping/rates")===(body!==undefined));
             const r=await fetch("https://developer.allthe.com/api/v1"+route,{method:body?"POST":"GET",redirect:"error",headers:{Authorization:"Bearer "+token,Accept:"application/json",...(body?{"Content-Type":"application/json"}:{})},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(12000)});
             console.log("ALLTHE_QUOTE_HTTP "+route.split("/").slice(0,2).join("/")+" "+r.status);
@@ -42,10 +42,10 @@ jobs:
             console.log("ALLTHE_BASE_FIELDS "+JSON.stringify(Object.keys(p.base_product??{})));
             if(skuPattern.test(sku??""))console.log("ALLTHE_NATURAL_SKU "+sku);
             if(!ID.test(base??"")&&ID.test(p.base_product?.id??"")&&skuPattern.test(sku??"")){
-              const c=await call("/catalog/products/"+p.base_product.id);
+              const c=await call("/catalog/products/"+p.base_product.id+"/variants");
               console.log("ALLTHE_CATALOGUE_ROOT_FIELDS "+JSON.stringify(Object.keys(c.body??{})));
               const root=c.body?.data??c.body?.product??c.body;
-              const choices=root?.variants?.data??root?.variants??[];
+              const choices=root?.variants?.data??root?.variants??(Array.isArray(root)?root:[]);
               console.log("ALLTHE_CATALOGUE_VARIANT_FIELDS "+JSON.stringify(Object.keys(choices?.[0]??{})));
               for(const x of (Array.isArray(choices)?choices:[])){
                 const n=x.colour??x.color??x.colour_name??x.color_name??"";

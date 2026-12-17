@@ -10,6 +10,6 @@ bag=unique(bag,'<dt>In the parcel</dt><dd>One bag. Colouring pens not included.<
  '<dt>In the parcel</dt><dd>One bag. Colouring pens not included.</dd></dl><p><a href="/shop/for-grown-ups/#colouring-pens">See pens and colouring accessories</a></p>');
 accessories=unique(accessories,'<li class="pick pen">','<li class="pick pen" id="colouring-pens">');
 accessories=accessories.replaceAll('Crayola SuperTips washable felt tips','Crayola SuperTips felt tips');
-accessories=unique(accessories,'<h2>Crayola SuperTips felt tips</h2>','<h2>Crayola SuperTips felt tips</h2><p><strong>Ad · Amazon affiliate links.</strong> These picks are for paper colouring; no claim about washing out of the Library Bag.</p>');
+accessories=unique(accessories,'<h2>Crayola SuperTips felt tips</h2>','<h2>Crayola SuperTips felt tips</h2><p><strong>Ad · Amazon affiliate links.</strong> These picks are for paper colouring. For fabric, check the pen label and the bag’s care instructions.</p>');
 writeFileSync(bagPage,bag);
 writeFileSync(accessoriesPage,accessories);

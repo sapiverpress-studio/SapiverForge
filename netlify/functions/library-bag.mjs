@@ -88,7 +88,7 @@ export default async req=>{
     // Notify James of the paid order even if supplier creation fails or is held.
     // Do not include customer information, checkout IDs or access tokens.
     const ownerNotice=await deliverVerifiedOrder({sessionId:session.id,store:store.outbox('owner'),send:()=>sendOrder(
-     notice(owner,'A Library Bag order was paid','A customer paid for one Library Bag. Check the Stripe and allthe dashboards. If allthe shows the order awaiting payment, top up only as needed: https://www.allthe.com/dashboard/wallet . Auto top-up is not required. If it has not appeared, check the shop handoff before placing anything manually.'),{key:emailKey})});
+     notice(owner,'A Library Bag order was paid','A Library Bag order was paid. Check the allthe order. If it’s awaiting payment, top up only what’s needed.\n\nhttps://www.allthe.com/dashboard/wallet'),{key:emailKey})});
     if(!['accepted','already-accepted'].includes(ownerNotice.result)){
      console.warn('Library Bag operations: owner notice needs attention');
      return {state:'owner-notice-not-confirmed'};
@@ -100,7 +100,7 @@ export default async req=>{
     }
     const confirmation=await deliverVerifiedOrder({sessionId:session.id,store:store.outbox('buyer'),send:()=>sendOrder(
      notice(session.customer_details.email,'Hen & Bea Library Bag order confirmation',
-       'Thank you. Your payment of £19.99 for one Hen & Bea Library Bag was received. We will print and post it. Order reference: '+session.id.slice(-12)+'.\n\n'+row.terms),{key:emailKey})});
+       'Thank you. We received your £19.99 payment for one Hen & Bea Library Bag. We’ll print and post it. Order reference: '+session.id.slice(-12)+'.\n\n'+row.terms),{key:emailKey})});
     if(!['accepted','already-accepted'].includes(confirmation.result)){
      console.warn('Library Bag operations: order confirmation needs attention');
      return {state:'buyer-notice-not-confirmed'};

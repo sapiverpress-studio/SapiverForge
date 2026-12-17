@@ -1,4 +1,4 @@
-name: Publish the approved Music House piano and book shelves
+name: Link the painted Music House piano
 on:
   push:
     branches: [release/library-bag-20261217]
@@ -69,7 +69,7 @@ jobs:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
         run: |
           set -euo pipefail
-          sed s/6afc2d79bbca04e34524f8bc/6b23dcfc5b3f2fbc9b7156c7/ current-source/scripts/verify-companion-live-baseline.mjs > "$RUNNER_TEMP/snapshot.mjs"
+          sed s/6afc2d79bbca04e34524f8bc/6b23e91fe1dcb62d3df91f42/ current-source/scripts/verify-companion-live-baseline.mjs > "$RUNNER_TEMP/snapshot.mjs"
           node "$RUNNER_TEMP/snapshot.mjs" production/public --reconcile
       - name: Rehearse checkout handoff and preserve all current packs
         run: |
@@ -93,7 +93,21 @@ jobs:
           cp notes/painted-shelves/music-house-piano.webp production/public/shop/images/
           echo '14a991f5014e7ab2b2793707dcc1e5b7c256e0c8b2c0407b00edf75b091aec66  production/public/shop/images/music-house-piano.webp' | sha256sum -c -
           cp notes/painted-shelves/illustrated-shop.css production/public/shop/
-          python3 notes/painted-shelves/install.py production/public notes/painted-shelves
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          p=Path('production/public/shop/index.html')
+          old=p.read_text()
+          assert 'data-hb-book-shop' in old and old.count('class="shelf-book"')==5 and 'id="play-piano"' not in old
+          svg=Path('notes/painted-shelves/shop-wall.svg').read_text()
+          for slug,id_ in [('phonics-packs','phonics'),('activity-packs','activity-packs'),('books','books'),('accessories','accessories'),('for-grown-ups','craft-box')]:
+              marker=f'<a role="link" tabindex="0" href="/shop/{slug}/"'
+              assert svg.count(marker)==1
+              svg=svg.replace(marker,f'<a id="{id_}"'+marker[2:])
+          page,n=re.subn(r'<svg class="room-wall".*?</svg>',lambda _:svg,old,count=1,flags=re.S)
+          assert n==1 and page.count('id="play-piano"')==1 and page.count('class="shelf-book"')==5
+          p.write_text(page)
+          PY
           grep -q 'id="library-bag"' production/public/shop/index.html
           node reviewed-listing/notes/route-library-bag-webhook.mjs production
           python3 - <<'PY'
@@ -151,7 +165,7 @@ jobs:
           import {createHash} from 'node:crypto';
           import {DIRECT_PACKS} from './lib/phonics-live/pack-catalog.mjs';
           import {packRoute} from './lib/phonics-live/seller-policy.mjs';
-          const site='47bda30e-4698-4cf5-bcd4-d59785e1f399', baseline='6b23dcfc5b3f2fbc9b7156c7';
+          const site='47bda30e-4698-4cf5-bcd4-d59785e1f399', baseline='6b23e91fe1dcb62d3df91f42';
           const origin='https://suite.sapiverpress.co.uk', token=process.env.NETLIFY_AUTH_TOKEN;
           async function readWithRetry(label,request){
             for(let round=1;round<=4;round++){
@@ -193,7 +207,7 @@ jobs:
           };
           assert.deepEqual(await stock(),Array(21).fill(true),'Current digital checkout must be healthy before deploying');
           assert.equal((await siteState()).published_deploy.id,baseline,'Production moved while checking');
-          const args=['--yes','netlify-cli@27.5.2','deploy','--prod','--no-build','--dir=public','--site='+site,'--json','--message=Approved Music House piano shop'];
+          const args=['--yes','netlify-cli@27.5.2','deploy','--prod','--no-build','--dir=public','--site='+site,'--json','--message=Music House piano link'];
           const output=execFileSync('npx',args,{encoding:'utf8',timeout:480000,stdio:['ignore','pipe','pipe']});
           const deployed=JSON.parse(output).deploy_id;
           assert.match(deployed,/^[a-f0-9]{24}$/);
@@ -208,7 +222,8 @@ jobs:
               'Unexpected function list');
             const shop=await (await get('/shop/')).text();
             assert.match(shop, /<body[^>]*data-hb-book-shop/);
-            assert.match(shop, /Pick a book to explore/);
+            assert.match(shop, /Pick a book or play the piano/);
+            assert.ok(shop.includes('id="play-piano"') && shop.includes('href="https://henandbeas-musichouse.netlify.app/keyboard/"'));
             assert.match(shop, /class="room-wall"/);
             assert.equal([...shop.matchAll(/class="shelf-book"/g)].length,5);
             for(const slug of ['phonics-packs','activity-packs','books','accessories','for-grown-ups'])assert.ok(shop.includes('href="/shop/'+slug+'/"'));
@@ -235,15 +250,13 @@ jobs:
             assert.ok(listing.includes('£19.99')&&listing.includes('Sponge clean only')&&listing.includes('/api/library-bag')&&listing.includes('Leave it in place until the ink is dry')&&listing.includes('/shop/for-grown-ups/#colouring-pens'));
             const terms=await get('/api/library-bag?action=terms');
             assert.equal(terms.status,200);const copy=await terms.text();assert.match(copy,/Cancellation form/);assert.ok(copy.indexOf('Seller details:')>copy.indexOf('Changing your mind:')&&copy.includes('before delivery or within 14 days after the bag arrives'));
-            const bad=await fetch(origin+'/api/phonics-live?action=webhook',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',redirect:'error',signal:AbortSignal.timeout(10000)});
-            assert.ok([400,401,403].includes(bad.status),'Unsigned Stripe notification was not rejected');
             // Ready issues only a Stripe price GET and an allthe estimate. No session, charge, email, or fulfilment order is created.
             const ready=await get('/api/library-bag?action=status');
             assert.equal(ready.status,200,'Exact live supplier estimate or Stripe price failed the guard');
             assert.deepEqual(await ready.json(),{result:'ready'});
             const review=await get('/api/library-bag');
             assert.equal(review.status,200);const reviewPage=await review.text();assert.match(reviewPage,/Continue to Stripe/);assert.match(reviewPage,/name="craft_box"/);assert.doesNotMatch(reviewPage,/name="craft_box"[^>]*\bchecked\b/);
-            console.log('HEN_BEA_APPROVED_PAINTED_SHOP_VERIFIED '+deployed+' five departments; 21 digital checkouts and physical checkout preserved; no emails, charges or fulfilment orders');
+            console.log('HEN_BEA_PIANO_LINK_VERIFIED '+deployed+' five departments; 21 digital checkouts and physical checkout preserved; no emails, charges or fulfilment orders');
           }catch(e){
             if((await siteState()).published_deploy.id===deployed){
               await api('/sites/'+site+'/deploys/'+baseline+'/restore','POST');

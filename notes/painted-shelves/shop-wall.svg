@@ -1,17 +1,18 @@
 <svg class="room-wall" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1024 1536" role="navigation" aria-labelledby="shop-title">
-<title id="shop-title">Hen &amp; Bea Shop: choose a book on the shelves. Hen and Bea play the piano while Miss Pitch listens.</title>
+<title id="shop-title">Hen &amp; Bea Shop: choose a book on the shelves or play the piano. Hen and Bea play the piano while Miss Pitch listens.</title>
 <style>
 text{font-family:Andika,sans-serif}
 .heading{font-weight:700;fill:#322c1f;text-anchor:middle}
 .cover-title{font-weight:700;fill:#f8e7bb;text-anchor:middle;letter-spacing:-.9px}
 .tile-icon text{font-size:25px;font-weight:700;fill:#314331;stroke:none}
 a{outline:none;cursor:pointer}
+.room-piano:hover path,.room-piano:focus-visible path{stroke:#fff3c9;fill:#fff3c9;fill-opacity:.13}
 a:focus-visible g > rect:nth-of-type(2),a:hover g > rect:nth-of-type(2){stroke:#fff3c9;stroke-width:5px}
 </style>
 <image x="0" y="0" width="1024" height="1536" xlink:href="/shop/images/music-house-piano.webp"/>
 <text class="heading" x="512" y="220" font-size="31" letter-spacing="7">THE MUSIC HOUSE</text>
 <text class="heading" x="512" y="314" font-size="90" letter-spacing="-2.6">Hen &amp; Bea Shop</text>
-<text class="heading" x="512" y="370" font-size="37" style="font-weight:400">Pick a book to explore</text>
+<text class="heading" x="512" y="370" font-size="37" style="font-weight:400">Pick a book or play the piano</text>
 <a role="link" tabindex="0" href="/shop/phonics-packs/" aria-label="Phonics" class="shelf-book">
   <g transform="translate(160 420)">
    <ellipse cx="106" cy="270" rx="105" ry="7" fill="#55300f" opacity=".25"/>
@@ -84,4 +85,8 @@ a:focus-visible g > rect:nth-of-type(2),a:hover g > rect:nth-of-type(2){stroke:#
    <path d="M66 221q20-3 36 2 17-5 36-2m-36 2v8" fill="none" stroke="#f4dba3" stroke-width="2.5" stroke-linecap="round"/>
   </g></a>
 
+<a id="play-piano" role="link" tabindex="0" href="https://henandbeas-musichouse.netlify.app/keyboard/" aria-label="Play the full Music House piano" class="room-piano">
+ <title>Play the full Music House piano</title>
+ <path d="M956 822 H1022 V1531 H919 L894 1470 L830 1415 L819 1322 L804 1293 L804 1230 L867 1204 L908 1160 L935 1115 L950 1060 Z" fill="transparent" stroke="transparent" stroke-width="5" stroke-linejoin="round"/>
+</a>
 </svg>

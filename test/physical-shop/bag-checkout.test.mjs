@@ -95,3 +95,15 @@ test('different shoppers can open their own Stripe checkout',async()=>{
  assert.equal((await post(handler,first)).status,409);
  assert.equal(created.length,2);
 });
+
+import {craftBoxReceiptCopy} from '../../lib/physical-shop/craft-box-receipt.mjs';
+test('receipt has a one-time Craft Box link only with explicit, unambiguous opt-in',async()=>{
+ for(const [value,allowed] of [[null,false],['yes',true],['no',false]]){
+  const {handler,rows}=fixture();const f=await form(handler);
+  await post(handler,f,value===null?{}:{craft_box:value});
+  const receipt=craftBoxReceiptCopy(rows.get('a'.repeat(64)).craftBoxConsent);
+  assert.equal(receipt.includes('/shop/for-grown-ups/'),allowed);
+  assert.equal(receipt.includes('support@sapiverpress.co.uk'),allowed);
+ }
+ assert.equal(craftBoxReceiptCopy({version:'unexpected',at:new Date().toISOString()}),'');
+});

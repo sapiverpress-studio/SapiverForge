@@ -1,0 +1,54 @@
+name: Check saved allthe library bag (read only)
+on:
+  push:
+    branches: [checks/allthe-secrets-20261217]
+    paths: [.github/workflows/check-allthe-library-bag-20261217.yml]
+permissions: {}
+jobs:
+  check:
+    if: github.repository == 'sapiverpress-studio/SapiverForge' && github.actor_id == '240132468'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read only the saved bag and public API description
+        env:
+          ALLTHE_TOKEN: ${{ secrets.ALLTHE_PRODUCT_API_KEY }}
+        shell: bash
+        run: |
+          set +x
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          const origin="https://developer.allthe.com";
+          const id="cmxrdn1ze000008l0is1wz9u8";
+          const token=process.env.ALLTHE_TOKEN;
+          assert(token?.startsWith("pat_live_"),"Product token is absent or not in expected format");
+          async function req(path,auth){return fetch(origin+path,{method:"GET",headers:{Accept:auth?"application/json":"text/html,application/json",...(auth?{Authorization:"Bearer "+token}:{})},redirect:"manual",signal:AbortSignal.timeout(10000)});}
+          const jobs=[["catalogue","/api/v1/catalog/products",true],["saved","/api/v1/products/"+id,true],["docs","/docs",false]];
+          for (const [label,path,auth] of jobs){
+            try{
+              const r=await req(path,auth);
+              console.log("ALLTHE_STATUS "+label+" "+r.status);
+              if(!r.ok)continue;
+              if(label==="docs"){
+                const body=await r.text();
+                const links=[...body.matchAll(/href="([^"]+)"/g)].map(x=>x[1]).filter(x=>/^\/[\w\-/]+$/.test(x)&&/docs|api/.test(x));
+                console.log("ALLTHE_DOC_LINKS "+JSON.stringify([...new Set(links)].slice(0,35)));
+                continue;
+              }
+              const body=await r.json();
+              console.log("ALLTHE_FIELDS "+label+" "+JSON.stringify(Object.keys(body).slice(0,30)));
+              if(label==="saved"){
+                const clean=(value,depth=0)=>{
+                  if(depth>5)return undefined;
+                  if(Array.isArray(value))return value.slice(0,10).map(v=>clean(v,depth+1));
+                  if(value && typeof value==="object"){
+                    return Object.fromEntries(Object.entries(value).filter(([k])=>/^(data|product|item|id|name|title|status|sku|variants?|baseProduct(?:Id)?|code|colour(?:Name|Id)?|color(?:Name|Id)?|size(?:Label|Id)?|variantId|variantRef|price(?:Pence)?|retailPrice(?:Pence)?|cost(?:Pence)?|currency|stock(?:Status|Quantity)?|available|inStock|printAreas?)$/i.test(k)).map(([k,v])=>[k,clean(v,depth+1)]));
+                  }
+                  if(typeof value==="number"||typeof value==="boolean"||value===null)return value;
+                  if(typeof value==="string"&&/^[\p{L}\p{N} .,'’&×_£-]{1,120}$/u.test(value)&&!value.includes(token))return value;
+                };
+                console.log("ALLTHE_BAG "+JSON.stringify(clean(body)));
+              }
+            }catch{console.log("ALLTHE_REQUEST_NOT_VERIFIED "+label);}
+          }
+          JS

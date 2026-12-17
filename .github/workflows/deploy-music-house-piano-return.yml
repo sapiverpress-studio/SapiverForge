@@ -1,0 +1,84 @@
+name: Add a shop return to the interactive piano
+on:
+  push:
+    branches: [release/library-bag-20261217]
+    paths: [.github/workflows/deploy-music-house-piano-return.yml]
+permissions:
+  contents: read
+concurrency:
+  group: hen-bea-music-house-production
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: notes/shop-navigation
+      - uses: actions/checkout@v4
+        with:
+          repository: sapiverpress-studio/Music-house
+          ref: 30a31dc8eb72f1d5152535ae1f5145f547245def
+          path: music
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify the exact live site before patching the keyboard page
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          (
+            cd music
+            sed '/^# Copy the approved story artwork/,$d' build.sh > "$RUNNER_TEMP/build-music-without-archived-art.sh"
+            bash "$RUNNER_TEMP/build-music-without-archived-art.sh"
+          )
+          sed s/6b1feccd01fea4d50abb4c1d/6b23ee4e9830e81ab86e5055/ notes/shop-navigation/music-verify.mjs > "$RUNNER_TEMP/music-baseline.mjs"
+          node "$RUNNER_TEMP/music-baseline.mjs" music/dist --reconcile
+          python3 notes/shop-navigation/install-piano-return.py music/dist/keyboard/index.html
+          python3 notes/shop-navigation/isolate-navigation.py music music/dist --check
+          python3 music/verify-story-games.py music/dist
+      - name: Test real shop to piano and back on phone and desktop
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/piano-qa" --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
+          CHROME_BIN="$(command -v google-chrome || command -v chromium)" node notes/shop-navigation/piano-return-test.mjs music/dist/keyboard/index.html
+      - name: Publish the keyboard-only update
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium)"
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {execFileSync} from 'node:child_process';
+          import {readFileSync,writeFileSync} from 'node:fs';
+          const site='d7b046b2-235b-40ca-8dbc-427280eb1c5a', base='6b23ee4e9830e81ab86e5055';
+          const api=async(p,method='GET')=>{
+            const r=await fetch('https://api.netlify.com/api/v1'+p,{method,headers:{Authorization:'Bearer '+process.env.NETLIFY_AUTH_TOKEN},redirect:'error',signal:AbortSignal.timeout(30000)});
+            assert.ok(r.ok,'Netlify HTTP '+r.status);
+            return r.json();
+          };
+          const state=async()=>(await api('/sites/'+site)).published_deploy.id;
+          assert.equal(await state(),base,'Live site changed; no deployment attempted');
+          const output=execFileSync('npx',['--yes','netlify-cli@27.5.2','deploy','--prod','--no-build','--dir=music/dist','--site='+site,'--json','--message=Return to Hen and Bea shop from the piano'],{encoding:'utf8',timeout:360000,stdio:['ignore','pipe','pipe']});
+          const deploy=JSON.parse(output).deploy_id;
+          assert.match(deploy,/^[a-f0-9]{24}$/);
+          console.log('PIANO_RETURN_DEPLOY_CREATED '+deploy);
+          try{
+            assert.equal(await state(),deploy);
+            const p=process.env.RUNNER_TEMP+'/music-baseline.mjs';
+            const source=readFileSync(p,'utf8').replace(base,deploy);
+            writeFileSync(p,source);
+            execFileSync('node',[p,'music/dist'],{stdio:'inherit',timeout:90000});
+            execFileSync('node',['notes/shop-navigation/piano-return-test.mjs'],{stdio:'inherit',timeout:120000});
+            console.log('PIANO_RETURN_LIVE_VERIFIED '+deploy);
+          }catch(e){
+            if(await state()===deploy)await api('/sites/'+site+'/deploys/'+base+'/restore','POST');
+            throw e;
+          }
+          JS

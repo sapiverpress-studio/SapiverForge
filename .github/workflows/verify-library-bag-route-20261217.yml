@@ -1,0 +1,47 @@
+name: Verify exact Netlify library bag route at bundle time
+on:
+  push:
+    branches: [checks/library-bag-route-packaging]
+    paths: [.github/workflows/verify-library-bag-route-20261217.yml]
+permissions:
+  contents: read
+jobs:
+  route:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: netlify/functions
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Compare the broken and corrected route with Netlify’s bundler
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/cli" --no-audit --no-fund netlify-cli@27.5.2
+          export ZISI="$RUNNER_TEMP/cli/node_modules/@netlify/zip-it-and-ship-it"
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {createRequire} from 'node:module';
+          import {readFile,mkdir,writeFile} from 'node:fs/promises';
+          import {resolve} from 'node:path';
+          const require=createRequire(import.meta.url);
+          const {zipFunctions}=require(process.env.ZISI);
+          const entry=await readFile('netlify/functions/library-bag.mjs','utf8');
+          const declaration=entry.match(/^export const config=.*;$/m)?.[0];
+          assert.equal(declaration,"export const config={path:'/api/library-bag'};");
+          await mkdir('route-fixtures',{recursive:true});
+          await writeFile('route-fixtures/library-bag.mjs',declaration+"\nexport default async ()=>new Response('ok');");
+          await writeFile('route-fixtures/dynamic-bag.mjs',"const CHECKOUT='/api/dynamic-bag';\nexport const config={path:CHECKOUT};\nexport default async ()=>new Response('ok');");
+          const out=await zipFunctions(resolve('route-fixtures'),resolve('route-bundles'));
+          const good=out.find(f=>f.name==='library-bag');
+          const bad=out.find(f=>f.name==='dynamic-bag');
+          assert.ok(good&&bad,'Expected both functions');
+          const goodRoute=JSON.stringify(good.routes??good.config?.routes??good.config??good);
+          const badRoute=JSON.stringify(bad.routes??bad.config?.routes??bad.config??{});
+          assert.ok(/\/api\/library-bag/.test(goodRoute),'Literal path absent from Netlify route metadata');
+          assert.ok(!/\/api\/dynamic-bag/.test(badRoute),'Old failure was not reproduced');
+          console.log('LIBRARY_BAG_LITERAL_ROUTE_VERIFIED');
+          JS

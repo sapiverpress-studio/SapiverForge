@@ -120,6 +120,6 @@ for path,active in [('books/index.html','books'),('accessories/index.html','acce
         page=sub_once(page,r'</main>',coming+'</main>')
     write(path,add_css(replace_nav(page,active)))
 
-after=''.join((shop/p/'index.html').read_text() for p in ['phonics-packs','activity-packs'])
+after=''.join(inside_main((shop/p/'index.html').read_text()) for p in ['phonics-packs','activity-packs'])
 assert Counter(pack_links(after))==Counter(pack_links(phonics+activity)), 'Pack links changed'
 assert not pack_links(inside_main((shop/'index.html').read_text())), 'Product catalogue is still on the entrance'

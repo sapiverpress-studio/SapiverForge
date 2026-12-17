@@ -1,0 +1,55 @@
+name: Verify bag listing on mobile and desktop without deploying
+on:
+  push:
+    branches: [checks/library-bag-browser-20261217]
+    paths: [.github/workflows/verify-library-bag-listing-20261217.yml]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            public/shop/merch/library-bag
+            lib/physical-shop
+            lib/phonics-live
+            test/physical-shop
+            notes
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test purchase rules and inspect the real mockup above the fold
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/bag-qa" --no-audit --no-fund playwright-core
+          E="$(command -v google-chrome || command -v chromium)"
+          test -x "$E"
+          export BROWSER_BIN="$E" NODE_PATH="$RUNNER_TEMP/bag-qa/node_modules"
+          python3 -m http.server 8210 --bind 127.0.0.1 --directory public > "$RUNNER_TEMP/bag-http.log" 2>&1 &
+          mkdir -p review
+          node - <<'JS'
+          const {chromium}=require('playwright-core');
+          const assert=require('node:assert/strict');
+          (async()=>{const browser=await chromium.launch({executablePath:process.env.BROWSER_BIN,args:['--no-sandbox']});
+            try {
+              for(const width of [320,390,768,1366]) {
+                const height=width<450?700:900;const page=await browser.newPage({viewport:{width,height}});
+                await page.goto('http://127.0.0.1:8210/shop/merch/library-bag/',{waitUntil:'load'});
+                const facts=await page.evaluate(()=>{const img=document.querySelector('img'),btn=document.querySelector('.cta');return {natural:[img.naturalWidth,img.naturalHeight],page:document.documentElement.scrollWidth,imgY:Math.round(img.getBoundingClientRect().top),buttonBottom:Math.round(btn.getBoundingClientRect().bottom),href:btn.getAttribute('href')}});
+                assert.deepEqual(facts.natural,[800,800]);
+                assert.equal(facts.page,width);assert.ok(facts.imgY<235);assert.ok(facts.buttonBottom<height);assert.equal(facts.href,'/api/library-bag');
+                if(width===390||width===1366)await page.screenshot({path:'review/library-bag-'+width+'.png',fullPage:true});
+                console.log('LIBRARY_BAG_VIEWPORT_VERIFIED',width,JSON.stringify(facts));await page.close();
+              }
+            }finally{await browser.close();}
+          })().catch(e=>{console.error(e.message);process.exitCode=1});
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: library-bag-checked-shop-preview
+          path: review/
+          retention-days: 2

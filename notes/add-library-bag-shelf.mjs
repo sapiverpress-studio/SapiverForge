@@ -1,0 +1,14 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const home=process.argv[2];
+assert.ok(home,'Point at the staged production shop homepage');
+let s=readFileSync(home,'utf8');
+assert.ok(!s.includes('id="library-bag"'),'Library bag already exists');
+const jump='<nav class="shelf-jump" aria-label="Shop sections">';
+const end='</main>';
+assert.equal(s.split(jump).length,2);
+assert.equal(s.split(end).length,2);
+s=s.replace(jump,jump+'<a href="#library-bag">Library bag</a>');
+const block='<section id="library-bag" class="book-shelf" aria-labelledby="library-bag-title"><a href="/shop/merch/library-bag/" aria-label="See the Colour Your Own Library Bag"><img alt="Natural Hen &amp; Bea library bag, printed with three black-outline characters" src="/shop/merch/library-bag/library-bag-mockup.webp" width="800" height="800" loading="lazy" style="display:block;width:100%;max-width:320px;height:auto;border-radius:12px"></a><div><h2 id="library-bag-title">Colour Your Own Library Bag</h2><p>Colour Hen, Bea and Miss Pitch, then pop your favourite books inside.</p><p><strong>£19.99 delivered</strong> to eligible mainland postcodes.</p><p><a href="/shop/merch/library-bag/">See the library bag</a></p></div></section>';
+s=s.replace(end,block+end);
+writeFileSync(home,s);

@@ -1,7 +1,8 @@
 from pathlib import Path
 import re
 import sys
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit, unquote
+from html import unescape
 
 file=Path(sys.argv[1])/'shop/index.html'
 page=file.read_text()
@@ -21,14 +22,29 @@ room=match[0].replace('class="room-scene"','class="room-scene hb-room-mural"')
 page=page[:match.start()]+page[match.end():]
 replace(r'<body(?:\s[^>]*)?>',lambda m:m[0]+room)
 root=file.parent
+def local_art(raw,base):
+    path=urlsplit(urljoin(base,unescape(raw))).path
+    local=root.parent/unquote(path).lstrip('/')
+    if local.is_file() and local.stat().st_size>500:
+        return path
+    # Some existing article cards use a relative or absolute CDN image URL.
+    # Use the verified local copy of the same filename, never a substitute cover.
+    if local.name and '.' in local.name:
+        same=[f for f in root.rglob(local.name) if f.is_file() and f.stat().st_size>500]
+        if same:return '/'+same[0].relative_to(root.parent).as_posix()
 def pack_art(path,kind):
     source=(root/path).read_text()
     source=source[source.index('id="'+kind+'"'):]
-    return re.search(r'<img\b[^>]*\bsrc="([^"]+)"',source)[1]
+    for raw in re.findall(r'<img\b[^>]*?\ssrc="([^"]+)"',source):
+        asset=local_art(raw,'/shop/'+path)
+        if asset:return asset
+    raise AssertionError('No verified local cover for '+kind)
 phonics=pack_art('phonics-packs/index.html','phonics')
 activity=pack_art('activity-packs/index.html','activity-packs')
 craft=(root/'for-grown-ups/index.html').read_text()
-book=urljoin('/shop/for-grown-ups/',re.search(r'<img\b[^>]*\bsrc="([^"]*winter-canal-walk\.webp)"',craft)[1])
+book=local_art(re.search(r'<img\b[^>]*?\ssrc="([^"]*winter-canal-walk\.webp)"',craft)[1],'/shop/for-grown-ups/')
+assert book,'No verified local Winter Canal Walk cover'
+print('Shelf covers:',phonics,activity,book)
 art={'phonics':phonics,'activity-packs':activity,'books':book,'accessories':'/shop/merch/library-bag/library-bag-mockup.webp'}
 def build_shelves(m):
     links=[]

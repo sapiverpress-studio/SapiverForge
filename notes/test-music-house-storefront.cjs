@@ -18,7 +18,7 @@ try{
      assert.equal(await nav.locator('.hb-wood-shelf').count(),2);
      assert.equal(await nav.locator('.hb-stock-object').count(),5);
      await page.locator('.hb-room-mural img').evaluate(img=>img.decode());
-     await Promise.all((await nav.locator('img').all()).map(img=>img.evaluate(e=>e.decode())));
+     await Promise.all((await nav.locator('img').all()).map(img=>img.evaluate(async e=>{try{await e.decode();}catch{throw Error('Shelf cover did not load: '+e.getAttribute('src'));}})));
      const bg=await page.locator('.hb-room-mural').boundingBox();
      const view=page.viewportSize();
      assert.ok(bg&&bg.x===0&&bg.width>=view.width&&bg.height>=view.height-1,'Mural must reach all edges and fill the screen');

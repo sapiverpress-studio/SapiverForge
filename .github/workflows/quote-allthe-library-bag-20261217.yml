@@ -1,0 +1,55 @@
+name: Quote one Natural library bag without ordering
+on:
+  push:
+    branches: [checks/allthe-secrets-20261217]
+    paths: [.github/workflows/quote-allthe-library-bag-20261217.yml]
+permissions: {}
+jobs:
+  quote:
+    if: github.repository == 'sapiverpress-studio/SapiverForge' && github.actor_id == '240132468'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify stock and quote UK postage only
+        env:
+          ALLTHE_TOKEN: ${{ secrets.ALLTHE_PRODUCT_API_KEY }}
+        shell: bash
+        run: |
+          set +x
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          const token=process.env.ALLTHE_TOKEN;
+          const productId="cmxrdn1ze000008l0is1wz9u8", savedVariant="cmxrdn1zk000108l0u54sm8oq";
+          assert(token?.startsWith("pat_live_"));
+          const ID=/^[a-z0-9]{18,40}$/;
+          const skuPattern=/^[A-Za-z0-9_-]{2,40}$/;
+          async function call(route,body){
+            assert(/^\/(products|catalog\/products|stock)\/[a-z0-9]{18,40}$/.test(route)||route==="/shipping/rates");
+            assert((route==="/shipping/rates")===(body!==undefined));
+            const r=await fetch("https://developer.allthe.com/api/v1"+route,{method:body?"POST":"GET",redirect:"error",headers:{Authorization:"Bearer "+token,Accept:"application/json",...(body?{"Content-Type":"application/json"}:{})},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(12000)});
+            console.log("ALLTHE_QUOTE_HTTP "+route.split("/").slice(0,2).join("/")+" "+r.status);
+            return {ok:r.ok,body:await r.json().catch(()=>null)};
+          }
+          try{
+            const {ok,body:p}=await call("/products/"+productId);
+            assert(ok&&p.id===productId&&p.status==="active");
+            const v=p.variants.find(x=>x.id===savedVariant&&x.colour==="Natural");
+            assert(v);
+            const variants=v.blank_variant_id ?? v.base_variant_id ?? v.catalog_variant_id ?? v.variant_id ?? v.blank_variant?.id ?? v.base_variant?.id;
+            let base=variants;
+            const sku=v.blank_variant_sku??v.variant_sku??v.sku;
+            console.log("ALLTHE_VARIANT_FIELDS "+JSON.stringify(Object.keys(v)));
+            console.log("ALLTHE_BASE_FIELDS "+JSON.stringify(Object.keys(p.base_product??{})));
+            if(skuPattern.test(sku??""))console.log("ALLTHE_NATURAL_SKU "+sku);
+            if(!ID.test(base??"")&&ID.test(p.base_product?.id??"")&&skuPattern.test(sku??"")){
+              const c=await call("/catalog/products/"+p.base_product.id);
+              base=c.body?.variants?.find(x=>x.sku===sku)?.id;
+            }
+            assert(ID.test(base??""),"Could not map this bag to a base variant");
+            const stk=await call("/stock/"+base);
+            if(stk.ok&&stk.body?.variant_id===base)console.log("ALLTHE_STOCK_CHECK "+JSON.stringify({available:stk.body.available,last_synced_at:stk.body.last_synced_at}));
+            const q=await call("/shipping/rates",{destination:{country:"GB",postcode:"EC1V 2NX",city:"London"},items:[{variant_id:base,qty:1}],currency:"GBP"});
+            if(!q.ok){console.log("ALLTHE_QUOTE_UNAVAILABLE");process.exitCode=1;}
+            else console.log("ALLTHE_QUOTE "+JSON.stringify((q.body?.data??[]).slice(0,8).filter(x=>x.currency==="GBP"&&typeof x.amount==="number").map(x=>({service:x.service,amount:x.amount,currency:x.currency,eta_days:x.eta_days}))));
+          }catch(e){console.log("ALLTHE_QUOTE_UNVERIFIED "+(e?.message==="Could not map this bag to a base variant"?"variant_mapping":"provider_or_response"));process.exitCode=1;}
+          JS

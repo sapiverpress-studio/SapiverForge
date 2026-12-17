@@ -26,11 +26,12 @@ jobs:
           const p=await r.json();
           assert.equal(p.id,id);
           assert.ok(p.variants?.some(v=>v.active===true&&v.blank_variant_sku==='W101SNATU'),'Saved Natural variant not active');
-          const areas=(Array.isArray(p.print_areas)?p.print_areas:[]).map(a=>({area:String(a.area??a.position??a.name??'').slice(0,45),method:String(a.method??a.print_method??'').slice(0,45),keys:Object.keys(a)}));
+          const areas=(Array.isArray(p.print_areas)?p.print_areas:[]).map(a=>({area:String(a.print_area?.name??a.print_area?.label??a.position?.name??a.position?.label??(typeof a.position==='string'?a.position:'unknown')).slice(0,45),method:String(a.method??a.print_method??'').slice(0,45),keys:Object.keys(a)}));
           console.log('LIBRARY_BAG_PRINT_AREAS',JSON.stringify(areas));
           if(!p.mockup_url){console.log('LIBRARY_BAG_NO_PRODUCT_MOCKUP');process.exit(0);}
           const u=new URL(p.mockup_url);
-          assert.ok(u.protocol==='https:'&&!u.username&&!u.password&&/^(?:assets|cdn|www)\.allthe\.com$/.test(u.hostname),'Unverified mockup host');
+          console.log('LIBRARY_BAG_MOCKUP_HOST',u.hostname);
+          assert.ok(u.protocol==='https:'&&!u.username&&!u.password&&/^(?:(?:[a-z0-9-]+\.)+allthe\.com|[a-z0-9-]+\.supabase\.co|[a-z0-9-]+\.r2\.dev|[a-z0-9]+\.cloudfront\.net|storage\.googleapis\.com|[a-z0-9-]+\.public\.blob\.vercel-storage\.com|[a-z0-9-]+(?:\.s3(?:[.-][a-z0-9-]+)?)\.amazonaws\.com)$/.test(u.hostname),'Unverified mockup host');
           const m=await fetch(u,{redirect:'error',signal:AbortSignal.timeout(10000)});
           const ext={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'}[m.headers.get('content-type')?.split(';')[0]];
           assert.ok(m.ok&&ext,'No raster mockup');

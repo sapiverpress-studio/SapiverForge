@@ -1,4 +1,4 @@
-name: Put Accessories and Craft Box at the shop entrance
+name: Release the five-department Hen and Bea shop
 on:
   push:
     branches: [release/library-bag-20261217]
@@ -7,7 +7,7 @@ permissions:
   contents: read
 concurrency:
   group: sapiver-direct-shop-production
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   rehearsal:
     if: github.run_attempt == 1
@@ -69,7 +69,7 @@ jobs:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
         run: |
           set -euo pipefail
-          sed s/6afc2d79bbca04e34524f8bc/6b23ced58444f9c33354b7d8/ current-source/scripts/verify-companion-live-baseline.mjs > "$RUNNER_TEMP/snapshot.mjs"
+          sed s/6afc2d79bbca04e34524f8bc/6b23d7e803ae1ced9892ce7b/ current-source/scripts/verify-companion-live-baseline.mjs > "$RUNNER_TEMP/snapshot.mjs"
           node "$RUNNER_TEMP/snapshot.mjs" production/public --reconcile
       - name: Rehearse checkout handoff and preserve all current packs
         run: |
@@ -89,7 +89,8 @@ jobs:
           done
           rm -f production/netlify/functions/phonics-stock-import.mjs
           test ! -e production/netlify/functions/deploy-succeeded.mjs
-          python3 notes/separate-shop-departments.py production/public
+          python3 notes/five-shop-departments.py production/public
+          cp notes/five-shop-departments.css production/public/shop/departments.css
           grep -q 'id="library-bag"' production/public/shop/index.html
           node reviewed-listing/notes/route-library-bag-webhook.mjs production
           python3 - <<'PY'
@@ -116,6 +117,18 @@ jobs:
           node --input-type=module -e "import {DIRECT_PACKS} from './lib/phonics-live/pack-catalog.mjs'; if(DIRECT_PACKS.length!==21||new Set(DIRECT_PACKS.map(p=>p.sku)).size!==21||!['float-or-sink','woodland-tracks'].every(s=>DIRECT_PACKS.some(p=>p.slug===s)))process.exit(1)"
           echo 'LIBRARY_BAG_RELEASE_REHEARSAL_SAFE 21 retained digital products; no deployment, email, payment or supplier order'
 
+      - name: Click all five departments at two mobile widths and desktop
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/shop-browser"
+          npm install --prefix "$RUNNER_TEMP/shop-browser" --ignore-scripts --no-audit --no-fund playwright-core@1.55.0
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory production/public > "$RUNNER_TEMP/shop-http.log" 2>&1 &
+          trap 'kill "$!" 2>/dev/null || true' EXIT
+          curl --fail --retry 5 --retry-connrefused --retry-delay 1 http://127.0.0.1:8765/shop/ -o /dev/null
+          export NODE_PATH="$RUNNER_TEMP/shop-browser/node_modules"
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium-browser || command -v chromium)"
+          node notes/test-five-shop-departments.cjs http://127.0.0.1:8765
+
       - name: Publish exactly once, verify preserved shop and require a real quote without ordering
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
@@ -129,7 +142,7 @@ jobs:
           import {createHash} from 'node:crypto';
           import {DIRECT_PACKS} from './lib/phonics-live/pack-catalog.mjs';
           import {packRoute} from './lib/phonics-live/seller-policy.mjs';
-          const site='47bda30e-4698-4cf5-bcd4-d59785e1f399', baseline='6b23ced58444f9c33354b7d8';
+          const site='47bda30e-4698-4cf5-bcd4-d59785e1f399', baseline='6b23d7e803ae1ced9892ce7b';
           const origin='https://suite.sapiverpress.co.uk', token=process.env.NETLIFY_AUTH_TOKEN;
           async function readWithRetry(label,request){
             for(let round=1;round<=4;round++){
@@ -171,7 +184,7 @@ jobs:
           };
           assert.deepEqual(await stock(),Array(21).fill(true),'Current digital checkout must be healthy before deploying');
           assert.equal((await siteState()).published_deploy.id,baseline,'Production moved while checking');
-          const args=['--yes','netlify-cli@27.5.2','deploy','--prod','--no-build','--dir=public','--site='+site,'--json','--message=Separate shop departments'];
+          const args=['--yes','netlify-cli@27.5.2','deploy','--prod','--no-build','--dir=public','--site='+site,'--json','--message=Five-door Hen and Bea storefront'];
           const output=execFileSync('npx',args,{encoding:'utf8',timeout:480000,stdio:['ignore','pipe','pipe']});
           const deployed=JSON.parse(output).deploy_id;
           assert.match(deployed,/^[a-f0-9]{24}$/);
@@ -185,8 +198,13 @@ jobs:
               old.available_functions.map(f=>f.n).filter(n=>n!=='deploy-succeeded').sort(),
               'Unexpected function list');
             const shop=await (await get('/shop/')).text();
-            assert.match(shop, /<nav[^>]+aria-label="Shop departments"[^>]*>[\s\S]*?href="\/shop\/accessories\/">Accessories[\s\S]*?href="\/shop\/for-grown-ups\/">Craft Box[\s\S]*?<\/nav>/);
-            assert.ok(shop.indexOf('aria-label="Shop departments"')<shop.indexOf('id="shop-title"'));
+            assert.match(shop, /class="hb-departments hb-doors"/);
+            for(const slug of ['phonics-packs','activity-packs','books','accessories','for-grown-ups'])assert.ok(shop.includes('href="/shop/'+slug+'/"'));
+            assert.doesNotMatch(shop, /class="stock"/);
+            assert.ok(shop.includes('id="shop-sales"')&&shop.includes('class="hb-feature"'));
+            const phonics=await (await get('/shop/phonics-packs/')).text(), activity=await (await get('/shop/activity-packs/')).text();
+            assert.ok(phonics.includes('id="satpin-bundle-highlight"')&&phonics.includes('first-sounds/'));
+            assert.ok(activity.includes('id="single-editions"')&&activity.includes('float-or-sink/')&&activity.includes('woodland-tracks/'));
             const accessories=await (await get('/shop/accessories/')).text();
             assert.match(accessories, /<h1>Accessories<\/h1>/);
             assert.match(accessories, /href="\/shop\/merch\/library-bag\/">View the library bag/);
@@ -210,7 +228,7 @@ jobs:
             assert.deepEqual(await ready.json(),{result:'ready'});
             const review=await get('/api/library-bag');
             assert.equal(review.status,200);const reviewPage=await review.text();assert.match(reviewPage,/Continue to Stripe/);assert.match(reviewPage,/name="craft_box"/);assert.doesNotMatch(reviewPage,/name="craft_box"[^>]*\bchecked\b/);
-            console.log('HEN_BEA_DEPARTMENTS_VERIFIED '+deployed+' separate storefront destinations; paperbacks, affiliate links and 21 digital checkouts preserved; no email or payment');
+            console.log('HEN_BEA_FIVE_DOORS_VERIFIED '+deployed+' five departments; 21 digital checkouts and physical checkout preserved; no emails, charges or fulfilment orders');
           }catch(e){
             if((await siteState()).published_deploy.id===deployed){
               await api('/sites/'+site+'/deploys/'+baseline+'/restore','POST');

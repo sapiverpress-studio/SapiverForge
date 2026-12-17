@@ -1,0 +1,29 @@
+/* Hen & Bea: five departments, without hiding them in a menu. */
+.hb-intro{margin:clamp(12px,3vw,26px) auto 10px;max-width:1100px;padding:0 8px}
+.hb-intro h1,.hb-category-head h1{font-size:clamp(2rem,5vw,3.45rem);line-height:1.12;margin:.1em 0}
+.hb-intro p,.hb-category-head p{margin:.25rem 0}
+.hb-eyebrow{letter-spacing:.095em;text-transform:uppercase;font:700 .78rem/1.4 ShopNavigation,Andika,system-ui,sans-serif;color:#395645}
+.hb-departments.hb-doors,.hb-departments.hb-compact{display:grid;gap:7px;padding:0 6px;margin:12px auto 16px}
+.hb-departments.hb-doors{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hb-departments.hb-compact{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hb-departments.hb-doors a,.hb-departments.hb-compact a{min-width:0;box-shadow:none}
+.hb-departments.hb-doors a{align-items:flex-start;justify-content:center;flex-direction:column;text-align:left;min-height:65px;padding:6px 10px;gap:1px;background:#f2f6e9}
+.hb-departments.hb-doors a:last-child{grid-column:1/-1}
+.hb-departments.hb-doors small{font-size:.76rem;font-weight:400;color:#374d3f}
+.hb-departments.hb-doors a:hover,.hb-departments.hb-compact a:hover{border-color:#41654e}
+.hb-departments.hb-doors a:nth-child(2){background:#f9efdc}
+.hb-departments.hb-doors a:nth-child(3){background:#edf3f4}
+.hb-departments.hb-doors a:nth-child(4){background:#f7ece4}
+.hb-departments.hb-doors a:nth-child(5){background:#f1edf6}
+.hb-departments.hb-compact a{padding:5px;min-height:44px;font-size:.9rem}
+.hb-category-head{margin:14px 0 24px}
+.hb-display{display:grid;gap:12px;margin:8px auto 20px;max-width:1100px;align-items:stretch}
+.hb-display .room-scene{margin:0;order:2;display:block;border-radius:15px;overflow:hidden}
+.hb-display .room-scene img{width:100%;height:auto;display:block;aspect-ratio:3/2;object-fit:cover}
+.hb-display .hb-feature{order:1;background:#fffaf1;border:1px solid #cdbda6;border-radius:15px;padding:10px;display:grid;grid-template-columns:minmax(82px,31%) minmax(0,1fr);gap:12px;align-items:center}
+.hb-feature img{width:100%;height:auto;border-radius:8px;background:#eee5d7}
+.hb-feature h2{margin:.1em 0;line-height:1.2;font-size:clamp(1.12rem,2.7vw,1.9rem)}
+.hb-feature a{display:inline-flex;align-items:center;min-height:44px;color:#224a35;font-weight:700;text-underline-offset:3px}
+.hb-feature p{margin:.25em 0}
+.hb-old-links{display:flex;gap:8px 18px;flex-wrap:wrap;font-size:.94rem;margin:16px 0;color:#354f42}
+@media(min-width:660px){.hb-departments.hb-doors{grid-template-columns:repeat(5,minmax(0,1fr))}.hb-departments.hb-doors a:last-child{grid-column:auto}.hb-departments.hb-compact{grid-template-columns:repeat(6,minmax(0,1fr))}.hb-display{grid-template-columns:1.1fr 1fr}.hb-display .room-scene{order:1}.hb-display .hb-feature{order:2}.hb-departments.hb-doors a{min-height:76px}}

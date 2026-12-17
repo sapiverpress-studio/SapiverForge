@@ -5,6 +5,7 @@ import {bagPaymentEvent} from '../../lib/physical-shop/bag-payment-event.mjs';
 import {ORIGIN,SUPPORT} from '../../lib/phonics-live/seller-policy.mjs';
 import {sendOrder} from '../../lib/phonics-live/fulfillment.mjs';
 import {deliverVerifiedOrder} from '../../lib/phonics-live/order-outbox.mjs';
+import {BAG_COLOURING_TIP} from '../../lib/physical-shop/bag-colouring-tip.mjs';
 import {ensureBagLaunch} from '../../lib/physical-shop/bag-launch-gate.mjs';
 
 // Netlify registers function routes from a statically analyzable literal.
@@ -108,7 +109,7 @@ export default async req=>{
     }
     const confirmation=await deliverVerifiedOrder({sessionId:session.id,store:store.outbox('buyer'),send:()=>sendOrder(
      notice(session.customer_details.email,'Hen & Bea Library Bag order confirmation',
-       'Thank you. We received your £19.99 payment for one Hen & Bea Library Bag. We’ll print and post it. Order reference: '+session.id.slice(-12)+'.\n\n'+row.terms),{key:emailKey})});
+       'Thank you. We received your £19.99 payment for one Hen & Bea Library Bag. We’ll print and post it. Order reference: '+session.id.slice(-12)+'.\n\nColouring tip: '+BAG_COLOURING_TIP+'\n\n'+row.terms),{key:emailKey})});
     if(!['accepted','already-accepted'].includes(confirmation.result)){
      console.warn('Library Bag operations: order confirmation needs attention');
      return {state:'buyer-notice-not-confirmed'};

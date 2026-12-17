@@ -62,7 +62,8 @@ test('physical terms separate from instant download terms and includes cancellat
  const {handler}=fixture();
  const r=await handler(new Request(TARGET+'?action=terms'));
  assert.equal(r.status,200);const t=await r.text();
- assert.match(t,/14 days after delivery/);assert.match(t,/Cancellation form/);
+ assert.match(t,/before delivery or within 14 days after the bag arrives/);assert.match(t,/Cancellation form/);
+ assert.ok(t.indexOf('Business address:')>t.indexOf('Changing your mind:'));
  assert.doesNotMatch(t,/instant download/);
 });
 test('paid return is session-bound and cannot fulfil from the browser',async()=>{

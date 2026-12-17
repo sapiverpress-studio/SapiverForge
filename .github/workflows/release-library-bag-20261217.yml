@@ -1,4 +1,4 @@
-name: Remove the Library Bag order cap without a test payment
+name: Publish Library Bag care tip and terms layout without a test purchase
 on:
   push:
     branches: [release/library-bag-20261217]
@@ -69,7 +69,7 @@ jobs:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
         run: |
           set -euo pipefail
-          sed s/6afc2d79bbca04e34524f8bc/6b23c5967cffff6268651e49/ current-source/scripts/verify-companion-live-baseline.mjs > "$RUNNER_TEMP/snapshot.mjs"
+          sed s/6afc2d79bbca04e34524f8bc/6b23c7e2a93fab5744f1969f/ current-source/scripts/verify-companion-live-baseline.mjs > "$RUNNER_TEMP/snapshot.mjs"
           node "$RUNNER_TEMP/snapshot.mjs" production/public --reconcile
       - name: Rehearse checkout handoff and preserve all current packs
         run: |
@@ -83,7 +83,7 @@ jobs:
           cp lib/physical-shop/*.mjs production/lib/physical-shop/
           cp test/physical-shop/*.mjs production/test/physical-shop/
           cp netlify/functions/library-bag.mjs production/netlify/functions/
-          cp reviewed-listing/public/shop/merch/library-bag/* production/public/shop/merch/library-bag/
+          cp public/shop/merch/library-bag/index.html production/public/shop/merch/library-bag/index.html
           for f in Andika-Regular.woff2 Andika-Bold.woff2 OFL.txt; do
            curl -fsSL --max-time 20 "https://hen-bea-satpin.netlify.app/fonts/andika-7/$f" -o "production/public/shop/merch/library-bag/$f"
           done
@@ -128,7 +128,7 @@ jobs:
           import {createHash} from 'node:crypto';
           import {DIRECT_PACKS} from './lib/phonics-live/pack-catalog.mjs';
           import {packRoute} from './lib/phonics-live/seller-policy.mjs';
-          const site='47bda30e-4698-4cf5-bcd4-d59785e1f399', baseline='6b23c5967cffff6268651e49';
+          const site='47bda30e-4698-4cf5-bcd4-d59785e1f399', baseline='6b23c7e2a93fab5744f1969f';
           const origin='https://suite.sapiverpress.co.uk', token=process.env.NETLIFY_AUTH_TOKEN;
           async function readWithRetry(label,request){
             for(let round=1;round<=4;round++){
@@ -154,7 +154,7 @@ jobs:
             const r=await get(path);assert.ok(r.ok,'Live resource unavailable: '+path);
             return createHash('sha256').update(Buffer.from(await r.arrayBuffer())).digest('hex');
           };
-          const paths=['/','/shop/','/shop/merch/library-bag/','/shop/books/','/shop/for-grown-ups/','/shop/marketplaces/','/shop/activity/float-or-sink/','/shop/activity/woodland-tracks/','/shop/phonics/first-sounds/'];
+          const paths=['/','/shop/','/shop/books/','/shop/for-grown-ups/','/shop/marketplaces/','/shop/activity/float-or-sink/','/shop/activity/woodland-tracks/','/shop/phonics/first-sounds/'];
           const snapshot=()=>Promise.all(paths.map(digest));
           assert.equal((await siteState()).published_deploy.id,baseline,'Production advanced. Stop before deployment.');
           const old=await api('/deploys/'+baseline), before=await snapshot();
@@ -170,7 +170,7 @@ jobs:
           };
           assert.deepEqual(await stock(),Array(21).fill(true),'Current digital checkout must be healthy before deploying');
           assert.equal((await siteState()).published_deploy.id,baseline,'Production moved while checking');
-          const args=['--yes','netlify-cli@27.5.2','deploy','--prod','--no-build','--dir=public','--site='+site,'--json','--message=Remove Library Bag shop-wide order cap'];
+          const args=['--yes','netlify-cli@27.5.2','deploy','--prod','--no-build','--dir=public','--site='+site,'--json','--message=Library Bag care tip and terms layout'];
           const output=execFileSync('npx',args,{encoding:'utf8',timeout:480000,stdio:['ignore','pipe','pipe']});
           const deployed=JSON.parse(output).deploy_id;
           assert.match(deployed,/^[a-f0-9]{24}$/);
@@ -186,9 +186,9 @@ jobs:
             const shop=await (await get('/shop/')).text();
             assert.ok(shop.includes('/shop/merch/library-bag/'),'Library bag not on shelf');
             const listing=await (await get('/shop/merch/library-bag/')).text();
-            assert.ok(listing.includes('£19.99')&&listing.includes('Sponge clean only')&&listing.includes('/api/library-bag'));
+            assert.ok(listing.includes('£19.99')&&listing.includes('Sponge clean only')&&listing.includes('/api/library-bag')&&listing.includes('Leave it in place until the ink is dry'));
             const terms=await get('/api/library-bag?action=terms');
-            assert.equal(terms.status,200);assert.match(await terms.text(),/Cancellation form/);
+            assert.equal(terms.status,200);const copy=await terms.text();assert.match(copy,/Cancellation form/);assert.ok(copy.indexOf('Seller details:')>copy.indexOf('Changing your mind:')&&copy.includes('before delivery or within 14 days after the bag arrives'));
             const bad=await fetch(origin+'/api/phonics-live?action=webhook',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',redirect:'error',signal:AbortSignal.timeout(10000)});
             assert.ok([400,401,403].includes(bad.status),'Unsigned Stripe notification was not rejected');
             // Ready issues only a Stripe price GET and an allthe estimate. No session, charge, email, or fulfilment order is created.
@@ -197,7 +197,7 @@ jobs:
             assert.deepEqual(await ready.json(),{result:'ready'});
             const review=await get('/api/library-bag');
             assert.equal(review.status,200);assert.match(await review.text(),/Continue to Stripe/);
-            console.log('LIBRARY_BAG_CAP_REMOVED_VERIFIED '+deployed+' separate customers accepted in mock, live form healthy, 21 digital products preserved; no test purchase');
+            console.log('LIBRARY_BAG_CARE_AND_TERMS_VERIFIED '+deployed+' colouring tip and seller details live; 21 digital products preserved; no test purchase');
           }catch(e){
             if((await siteState()).published_deploy.id===deployed){
               await api('/sites/'+site+'/deploys/'+baseline+'/restore','POST');

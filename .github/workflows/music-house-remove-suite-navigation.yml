@@ -33,7 +33,8 @@ jobs:
         run: |
           set -euo pipefail
           cd music
-          bash build.sh
+          sed '/^# Copy the approved story artwork/,$d' build.sh > "$RUNNER_TEMP/build-music-without-archived-art.sh"
+          bash "$RUNNER_TEMP/build-music-without-archived-art.sh"
           cd ..
           node notes/shop-navigation/music-verify.mjs music/dist --reconcile
           cp -a music/dist "$RUNNER_TEMP/original"

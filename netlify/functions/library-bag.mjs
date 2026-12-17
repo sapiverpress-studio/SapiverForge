@@ -1,13 +1,14 @@
 import {getStore} from '@netlify/blobs';
 import {BAG,alltheBagClient,bagEstimateRequest} from '../../lib/physical-shop/allthe-library-bag.mjs';
-import {bagCheckout,CHECKOUT} from '../../lib/physical-shop/bag-checkout.mjs';
+import {bagCheckout} from '../../lib/physical-shop/bag-checkout.mjs';
 import {bagPaymentEvent} from '../../lib/physical-shop/bag-payment-event.mjs';
 import {ORIGIN,SUPPORT} from '../../lib/phonics-live/seller-policy.mjs';
 import {sendOrder} from '../../lib/phonics-live/fulfillment.mjs';
 import {deliverVerifiedOrder} from '../../lib/phonics-live/order-outbox.mjs';
 import {ensureBagLaunch} from '../../lib/physical-shop/bag-launch-gate.mjs';
 
-export const config={path:CHECKOUT};
+// Netlify registers function routes from a statically analyzable literal.
+export const config={path:'/api/library-bag'};
 const env=n=>globalThis.Netlify?.env?.get(n)??process.env[n];
 const asJson=(result,status)=>Response.json({result},{status,headers:{'Cache-Control':'no-store'}});
 const TOKEN=/^[a-f0-9]{64}$/;

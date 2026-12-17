@@ -1,0 +1,38 @@
+name: Prepare private transfer for two daily packs
+on:
+  push:
+    branches: [release/hen-bea-two-daily-packs-20261217]
+    paths: [.github/workflows/prepare-hen-bea-daily-transfer.yml]
+permissions:
+  contents: read
+jobs:
+  make_key:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Save private key only in the private transfer store
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {generateKeyPairSync,createPublicKey} from 'node:crypto';
+          import {getStore} from '@netlify/blobs';
+          const siteID='47bda30e-4698-4cf5-bcd4-d59785e1f399',token=process.env.NETLIFY_AUTH_TOKEN;
+          assert.ok(token);
+          const store=getStore({siteID,token,consistency:'strong',name:'phonics-listen-correction-staging'});
+          const id='daily-packs-20261217-v1';
+          const pair=generateKeyPairSync('rsa',{modulusLength:3072,publicKeyEncoding:{type:'spki',format:'pem'},privateKeyEncoding:{type:'pkcs8',format:'pem'}});
+          await store.setJSON(id,{privateKey:pair.privateKey,expires:Date.now()+4*60*60*1000},{onlyIfNew:true});
+          const record=await store.get(id,{type:'json'});
+          assert.ok(record?.expires>Date.now());
+          console.log('DAILY_TRANSFER_PUBLIC '+createPublicKey(record.privateKey).export({type:'spki',format:'der'}).toString('base64'));
+          JS

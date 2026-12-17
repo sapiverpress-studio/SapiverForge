@@ -24,21 +24,21 @@ def section(anchor):
         result=None
         void={'area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr'}
         lines=[0,*[m.end() for m in re.finditer(r'\n',front)]]
-        def offset(self):
+        def absolute_offset(self):
             line,col=self.getpos()
             return self.lines[line-1]+col
         def handle_starttag(self,tag,attrs):
             if tag in self.void or self.result is not None:return
             if self.active is None:
                 if dict(attrs).get('id')==anchor:
-                    self.active=(tag,self.offset())
+                    self.active=(tag,self.absolute_offset())
                     self.depth=1
             elif tag==self.active[0]:self.depth+=1
         def handle_endtag(self,tag):
             if self.active is None or self.result is not None or tag!=self.active[0]:return
             self.depth-=1
             if not self.depth:
-                self.result=front[self.active[1]:front.index('>',self.offset())+1]
+                self.result=front[self.active[1]:front.index('>',self.absolute_offset())+1]
     parser=Fragment()
     parser.feed(front)
     if not parser.result:raise ValueError('Missing shop section '+anchor)

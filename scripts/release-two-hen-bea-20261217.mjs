@@ -92,13 +92,11 @@ for(const p of packs){
 }
 const shelf='public/shop/index.html';
 const original=readFileSync(shelf,'utf8');
-const anchor=original.indexOf('href="/shop/activity/robot-building/"');
-assert.ok(anchor>0);
-const tileAt=original.lastIndexOf('<a ',anchor);
-const robotTile=original.slice(tileAt,original.indexOf('</a>',tileAt)+4);
-const titleTag=robotTile.match(/<([a-z]+)[^>]*>Robot Building<\/\1>/i)?.[1];
-assert.ok(titleTag);
-const tx=packs.map(p=>robotTile.replaceAll('/shop/activity/robot-building/','/shop/activity/'+p.slug+'/').replace(/<img\b[^>]+>/, '<img src="/shop/activity/'+p.slug+'/cover.webp" width="566" height="800" alt="" loading="lazy">').replaceAll('Robot Building',escape(p.name))).join('');
+const existingCard=/<a\b[^>]*\bhref="\/shop\/activity\/robot-building\/"[^>]*>/i.exec(original);
+assert.ok(existingCard,'No activity shelf card found');
+const tileAt=existingCard.index;
+const tx=packs.map(p=>'<a href="/shop/activity/'+p.slug+'/"><img src="/shop/activity/'+p.slug+'/cover.webp" width="566" height="800" alt="'+escape(p.name)+' cover" loading="lazy"><section><h3>'+escape(p.name)+'</h3><p>Ages 4–7 · 3 editions</p><strong>£3.59</strong></section></a>').join('');
+assert.ok(packs.every(p=>!original.includes('href="/shop/activity/'+p.slug+'/"')));
 writeFileSync(shelf,original.slice(0,tileAt)+tx+original.slice(tileAt));
 const {DIRECT_PACKS}=await import(resolve('lib/phonics-live/pack-catalog.mjs'));
 const {packPage,packRoute}=await import(resolve('lib/phonics-live/seller-policy.mjs'));

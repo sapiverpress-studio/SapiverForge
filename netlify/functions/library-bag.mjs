@@ -1,10 +1,11 @@
 import {getStore} from '@netlify/blobs';
-import {BAG,alltheBagClient} from '../../lib/physical-shop/allthe-library-bag.mjs';
+import {BAG,alltheBagClient,bagEstimateRequest} from '../../lib/physical-shop/allthe-library-bag.mjs';
 import {bagCheckout,CHECKOUT} from '../../lib/physical-shop/bag-checkout.mjs';
 import {bagPaymentEvent} from '../../lib/physical-shop/bag-payment-event.mjs';
 import {ORIGIN,SUPPORT} from '../../lib/phonics-live/seller-policy.mjs';
 import {sendOrder} from '../../lib/phonics-live/fulfillment.mjs';
 import {deliverVerifiedOrder} from '../../lib/phonics-live/order-outbox.mjs';
+import {ensureBagLaunch} from '../../lib/physical-shop/bag-launch-gate.mjs';
 
 export const config={path:CHECKOUT};
 const env=n=>globalThis.Netlify?.env?.get(n)??process.env[n];
@@ -71,7 +72,21 @@ export default async req=>{
    return asJson('not-configured',503);
   const supplier=alltheBagClient({token:env('ALLTHE_FULFILMENT_API_KEY'),costCapPence,
     liveOrders:env('LIBRARY_BAG_SUPPLIER_ORDERS')==='enabled'});
-  if (!hook) return bagCheckout({env,stripe,supplier,store})(req);
+  if (!hook) {
+   const mode=u.searchParams.get('action');
+   if (mode!=='return'&&mode!=='terms') {
+    const live=getStore({name:'physical-library-bag-launch-v1',consistency:'strong'});
+    const ready=await ensureBagLaunch({priceId,cap:costCapPence,
+     supplierOrdersEnabled:env('LIBRARY_BAG_SUPPLIER_ORDERS')==='enabled',
+     get:async key=>{const row=await live.getWithMetadata(key,{type:'json'});return row?{version:row.etag,data:row.data}:null},
+     put:async(key,data,version)=>(await live.setJSON(key,data,version?{onlyIfMatch:version}:{onlyIfNew:true})).modified,
+     readPrice:()=>stripe('prices/'+priceId),
+     quote:()=>supplier.estimate(bagEstimateRequest({contact_name:'Release verification only',line1:'96 Euston Road',city:'London',postcode:'NW1 2DB',country_code:'GB'}))});
+    if(!ready)return asJson('supplier-or-price-check-pending',503);
+   }
+   if(mode==='status'&&req.method==='GET')return asJson('ready',200);
+   return bagCheckout({env,stripe,supplier,store})(req);
+  }
   if (req.method!=='POST') return asJson('wrong-method',405);
   const result=await bagPaymentEvent({
    raw:await req.text(),signature:req.headers.get('stripe-signature'),secret:env('STRIPE_LIBRARY_BAG_WEBHOOK_SECRET'),

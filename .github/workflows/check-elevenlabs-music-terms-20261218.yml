@@ -1,0 +1,41 @@
+name: Check existing ElevenLabs access for Music House
+on:
+  push:
+    branches: [checks/music-terms-elevenlabs-20261218]
+    paths: [.github/workflows/check-elevenlabs-music-terms-20261218.yml]
+permissions: {}
+jobs:
+  check:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      ALTERNATE: ${{ secrets.ELEVENLAB_API }}
+      STANDARD: ${{ secrets.ELEVENLABS_API_KEY }}
+    steps:
+      - name: Read-only authentication and entitlement check
+        run: |
+          node --input-type=module <<'JS'
+          const initial=[['ELEVENLAB_API',process.env.ALTERNATE],['ELEVENLABS_API_KEY',process.env.STANDARD]];
+          let matched=false;
+          for(const [name,key] of initial){
+            if(!key){console.log('EL_RESULT '+JSON.stringify({name,configured:false}));continue;}
+            const headers={'xi-api-key':key,Accept:'application/json'};
+            async function get(path){
+              const r=await fetch('https://api.elevenlabs.io/v1/'+path,{headers,redirect:'error',signal:AbortSignal.timeout(12000)});
+              let body=null;try{body=await r.json()}catch{}
+              return {status:r.status,body};
+            }
+            const sub=await get('user/subscription');
+            const mods=await get('models');
+            const included=sub.status===200?sub.body:null;
+            const knownPlans=new Set(['free','starter','creator','pro','scale','business','enterprise','independent_publisher','growing_business']);
+            const safeStatus=new Set(['invalid_api_key','missing_permissions','missing_permission','quota_exceeded','unauthorized','account_blocked']);
+            const code=v=>safeStatus.has(v?.detail?.status)?v.detail.status:undefined;
+            const tts=Array.isArray(mods.body)?mods.body.some(m=>m?.can_do_text_to_speech===true):null;
+            const n=v=>Number.isSafeInteger(v)&&v>=0?v:null;
+            console.log('EL_RESULT '+JSON.stringify({name,configured:true,subscriptionHTTP:sub.status,modelsHTTP:mods.status,subscriptionCode:code(sub.body),modelsCode:code(mods.body),tier:knownPlans.has(included?.tier)?included.tier:null,active:included?.status==='active',included:n(included?.character_limit),used:n(included?.character_count),textToSpeechModelsListed:tts}));
+            if(sub.status===200||mods.status===200)matched=true;
+          }
+          console.log('EL_READ_ONLY_COMPLETED '+matched);
+          JS

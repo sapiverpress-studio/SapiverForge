@@ -1,0 +1,114 @@
+name: Publish Dinosaur Dig to the Hen and Bea direct shop
+on:
+  push:
+    branches: [release/dinosaur-dig-20261218]
+    paths: [.github/workflows/release-dinosaur-dig-20261218.yml]
+permissions:
+  contents: read
+concurrency:
+  group: sapiver-direct-shop-production
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            dino-release-20261218
+            lib/physical-shop
+            netlify/functions
+            test/physical-shop
+            notes
+      - uses: actions/checkout@v4
+        with:
+          ref: 55759a7584aff534f04d67d254ccb19e7099d653
+          path: production
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 708e0023fb5831ee37a329aa71e3609fa8ab8e4d
+          path: current-source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lib/phonics-live/
+            /netlify/functions/phonics-live.mjs
+            /netlify/functions/first-sounds-operations.mjs
+            /netlify/functions/shop-sales.mjs
+            /netlify/functions/shop-sales-refresh.mjs
+            /scripts/verify-companion-live-baseline.mjs
+            /release-transfer-20261217/release-catalog.json
+            /test/phonics-live/
+      - uses: actions/checkout@v4
+        with:
+          ref: 2c08345fd0c29ad4d53cf0bc78182d72b57a73c9
+          path: companion-source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lib/activity-house/
+            /lib/companion-book-route.mjs
+            /netlify/functions/companion-book.mjs
+      - uses: actions/checkout@v4
+        with:
+          ref: 11dbe5138ce739384b12bfa09e0e4ebecd941bcb
+          path: reviewed-listing
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /notes/route-library-bag-webhook.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Reconcile the current published site byte for byte
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          sed s/6afc2d79bbca04e34524f8bc/6b23ee86aaa422be6f66ffcb/ current-source/scripts/verify-companion-live-baseline.mjs > "$RUNNER_TEMP/shop-baseline.mjs"
+          node "$RUNNER_TEMP/shop-baseline.mjs" production/public --reconcile
+          mkdir -p production/lib/{activity-house,phonics-live,physical-shop} production/test/physical-shop
+          cp companion-source/lib/activity-house/*.mjs production/lib/activity-house/
+          cp companion-source/lib/companion-book-route.mjs production/lib/
+          cp companion-source/netlify/functions/companion-book.mjs production/netlify/functions/
+          cp current-source/lib/phonics-live/*.mjs production/lib/phonics-live/
+          cp current-source/netlify/functions/*.mjs production/netlify/functions/
+          cp lib/physical-shop/*.mjs production/lib/physical-shop/
+          cp test/physical-shop/*.mjs production/test/physical-shop/
+          cp netlify/functions/library-bag.mjs production/netlify/functions/
+          rm -f production/netlify/functions/phonics-stock-import.mjs
+          test ! -e production/netlify/functions/deploy-succeeded.mjs
+          test -f production/public/shop/merch/library-bag/Andika-Regular.woff2
+          python3 notes/shop-navigation/isolate-navigation.py shop production/public --check
+          node reviewed-listing/notes/route-library-bag-webhook.mjs production
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          packs=json.loads(Path('current-source/release-transfer-20261217/release-catalog.json').read_text())['packs']
+          assert len(packs)==2
+          catalog=Path('production/lib/phonics-live/activity-catalog.mjs')
+          s=catalog.read_text()
+          at=s.rfind('].map(p=>Object.freeze(')
+          assert at>0 and all('"'+p['slug']+'"' not in s for p in packs)
+          catalog.write_text(s[:at].rstrip().rstrip(',')+',\n'+json.dumps(packs,ensure_ascii=False,indent=2)[1:-1]+'\n'+s[at:])
+          PY
+          node --test current-source/test/phonics-live/seller-policy.test.mjs
+          cd production
+          npm ci --ignore-scripts --no-audit --no-fund
+          node --test test/physical-shop/*.test.mjs
+          node --input-type=module -e "import {DIRECT_PACKS} from './lib/phonics-live/pack-catalog.mjs'; if(DIRECT_PACKS.length!==21)process.exit(1);"
+      - name: Verify stock, create four exact catalogue offers and deploy once
+        working-directory: production
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          STRIPE_CATALOG_WRITE_KEY: ${{ secrets.STRIPE_CATALOG_WRITE_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p scripts
+          cp "$GITHUB_WORKSPACE/dino-release-20261218/release-dino.mjs" scripts/release-dino.mjs
+          node --check scripts/release-dino.mjs
+          node scripts/release-dino.mjs "$GITHUB_WORKSPACE/dino-release-20261218"

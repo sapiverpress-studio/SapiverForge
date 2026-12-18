@@ -1,0 +1,42 @@
+name: Prepare private Dinosaur Dig transfer
+on:
+  push:
+    branches: [release/dinosaur-dig-20261218]
+    paths: [.github/workflows/prepare-dino-stock-20261218.yml]
+permissions:
+  contents: read
+jobs:
+  prepare:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 55759a7584aff534f04d67d254ccb19e7099d653
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-fund --no-audit
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {generateKeyPairSync} from 'node:crypto';
+          import {getStore} from '@netlify/blobs';
+          const site='47bda30e-4698-4cf5-bcd4-d59785e1f399', token=process.env.NETLIFY_AUTH_TOKEN;
+          assert.ok(token);
+          const res=await fetch('https://api.netlify.com/api/v1/sites/'+site,{headers:{Authorization:'Bearer '+token}});
+          assert.ok(res.ok);
+          assert.equal((await res.json()).published_deploy.id,'6b23ee86aaa422be6f66ffcb');
+          const s=getStore({siteID:site,token,consistency:'strong',name:'phonics-listen-correction-staging'});
+          const key='dino-20261218-v1';
+          const p=generateKeyPairSync('rsa',{modulusLength:3072,publicKeyEncoding:{type:'spki',format:'pem'},privateKeyEncoding:{type:'pkcs8',format:'pem'}});
+          await s.setJSON(key,{privateKey:p.privateKey,expires:Date.now()+4*3600_000},{onlyIfNew:true});
+          const saved=await s.get(key,{type:'json'});
+          assert.equal(saved.privateKey,p.privateKey);
+          console.log('DINO_TRANSFER_PUBLIC '+Buffer.from(p.publicKey).toString('base64'));
+          JS

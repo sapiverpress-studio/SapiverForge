@@ -68,7 +68,8 @@ jobs:
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
         run: |
-          set -euo pipefail
+          set -Eeuo pipefail
+          trap 'echo "Release shell guard failed at line $LINENO" >&2' ERR
           sed s/6afc2d79bbca04e34524f8bc/6b23ee86aaa422be6f66ffcb/ current-source/scripts/verify-companion-live-baseline.mjs > "$RUNNER_TEMP/shop-baseline.mjs"
           node "$RUNNER_TEMP/shop-baseline.mjs" production/public --reconcile
           mkdir -p production/lib/{activity-house,phonics-live,physical-shop} production/test/physical-shop
@@ -82,7 +83,8 @@ jobs:
           cp netlify/functions/library-bag.mjs production/netlify/functions/
           rm -f production/netlify/functions/phonics-stock-import.mjs
           test ! -e production/netlify/functions/deploy-succeeded.mjs
-          test -f production/public/shop/merch/library-bag/Andika-Regular.woff2
+          curl -fsSL --retry 2 --max-time 20 https://suite.sapiverpress.co.uk/shop/merch/library-bag/Andika-Regular.woff2 -o "$RUNNER_TEMP/andikacheck.woff2"
+          printf "%s  %s\n" bd46cba17fb1ee30023f88376810cee1787c918d34933e0d761485375e2c1bcb "$RUNNER_TEMP/andikacheck.woff2" | sha256sum -c -
           python3 notes/shop-navigation/isolate-navigation.py shop production/public --check
           node reviewed-listing/notes/route-library-bag-webhook.mjs production
           python3 - <<'PY'
@@ -107,7 +109,8 @@ jobs:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           STRIPE_CATALOG_WRITE_KEY: ${{ secrets.STRIPE_CATALOG_WRITE_KEY }}
         run: |
-          set -euo pipefail
+          set -Eeuo pipefail
+          trap 'echo "Release shell guard failed at line $LINENO" >&2' ERR
           mkdir -p scripts
           cp "$GITHUB_WORKSPACE/dino-release-20261218/release-dino.mjs" scripts/release-dino.mjs
           node --check scripts/release-dino.mjs

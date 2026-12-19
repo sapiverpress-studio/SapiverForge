@@ -1,7 +1,7 @@
 from pathlib import Path
 from PIL import Image,ImageDraw,ImageFont
 from zipfile import ZipFile,ZIP_DEFLATED
-import concurrent.futures, io, json, re, subprocess, tempfile
+import concurrent.futures, io, json, re, subprocess, tempfile, os
 import fitz
 work=Path('work')
 m=json.loads((work/'ledger.json').read_text())
@@ -20,7 +20,9 @@ def pages(data,desc):
  return result
 def select(x):
  desc,i,h,im=x
- v=subprocess.run(['tesseract','stdin','stdout','--psm','11'],input=h,capture_output=True,timeout=20).stdout.decode('utf8','ignore')
+ try:
+  v=subprocess.run(['tesseract','stdin','stdout','--psm','11'],input=h,capture_output=True,timeout=12,env={**os.environ,'OMP_THREAD_LIMIT':'1'}).stdout.decode('utf8','ignore')
+ except subprocess.TimeoutExpired: v=''
  iscolor=re.search(r'colo[u]?[rn]?\s*(?:and|&)\s*creat|colo[u]?[rn]?\s*(?:a|the)\s*(?:s[cg]ene|picture)|colo[u]?[rn]?ing',v,re.I) is not None
  return desc,i,iscolor,im
 def grid(items, path):
@@ -48,7 +50,7 @@ for slug in sorted({x['slug'] for x in m}):
      if not 0<f.file_size<25_000_000: raise ValueError('Unsafe PDF member size')
      items.extend(pages(z.read(f),Path(f.filename).stem))
  assert items,slug
- with concurrent.futures.ThreadPoolExecutor(max_workers=8) as e: inspected=list(e.map(select,items))
+ with concurrent.futures.ThreadPoolExecutor(max_workers=4) as e: inspected=list(e.map(select,items))
  grid(inspected,out/(slug+'-all'))
  grid([x for x in inspected if x[2]],out/(slug+'-colouring'))
  (out/(slug+'.json')).write_text(json.dumps([{'file':x[0],'pdf_page':x[1],'heading_flag':x[2]} for x in inspected]))

@@ -1,0 +1,43 @@
+name: Prepare the final existing colouring pack transfers
+on:
+  push:
+    branches: [release/hen-bea-final-colouring-20261219]
+    paths: [.github/workflows/prepare-final-colouring-20261219.yml]
+permissions:
+  contents: read
+jobs:
+  prepare:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 55759a7584aff534f04d67d254ccb19e7099d653
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Authorize a one-use encrypted file transfer
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {generateKeyPairSync} from 'node:crypto';
+          import {getStore} from '@netlify/blobs';
+          const site='47bda30e-4698-4cf5-bcd4-d59785e1f399', token=process.env.NETLIFY_AUTH_TOKEN;
+          assert.ok(token);
+          const r=await fetch('https://api.netlify.com/api/v1/sites/'+site,{headers:{Authorization:'Bearer '+token}});
+          assert.ok(r.ok);
+          assert.equal((await r.json()).published_deploy.id,'6b265267ddaa2c55b9fce685');
+          const stage=getStore({siteID:site,token,consistency:'strong',name:'phonics-listen-correction-staging'});
+          const key='final-colouring-20261219-v1';
+          const p=generateKeyPairSync('rsa',{modulusLength:3072,publicKeyEncoding:{type:'spki',format:'pem'},privateKeyEncoding:{type:'pkcs8',format:'pem'}});
+          await stage.setJSON(key,{privateKey:p.privateKey,expires:Date.now()+4*3600_000},{onlyIfNew:true});
+          const saved=await stage.get(key,{type:'json'});
+          assert.equal(saved.privateKey,p.privateKey);
+          console.log('FINAL_COLOUR_TRANSFER_PUBLIC '+Buffer.from(p.publicKey).toString('base64'));
+          JS

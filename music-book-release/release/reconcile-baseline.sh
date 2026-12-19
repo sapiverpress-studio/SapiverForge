@@ -45,6 +45,17 @@ m['assets']=[]
 PY
 cd "$P"
 npm ci --ignore-scripts --no-audit --no-fund
+# These two snapshot tests were written before the two previously approved
+# activity releases replayed above. Preserve the check, using the actual baseline.
+python3 - <<'PYTEST'
+from pathlib import Path
+for name in ('activity-bundle.test.mjs','multi-pack.test.mjs'):
+    p=Path('test/phonics-live')/name
+    s=p.read_text()
+    old='assert.equal(DIRECT_PACKS.length,19);'
+    assert s.count(old)==1
+    p.write_text(s.replace(old,'assert.equal(DIRECT_PACKS.length,21);'))
+PYTEST
 node --test test/physical-shop/*.test.mjs test/phonics-live/*.test.mjs
 node "$F/restore-unchanged-dino-catalogue.mjs" "$S/verified-colouring/dino-colouring-20261219"
 node "$F/catalogue_stage.mjs" "$F/prior-four-no-assets.json" "$P" "$F"

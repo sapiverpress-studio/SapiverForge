@@ -66,7 +66,7 @@ css="""@font-face{font-family:HenAndika;src:url('/shop/merch/library-bag/Andika-
 .music-catalogue,.music-page{font-family:HenAndika,system-ui,sans-serif;color:var(--ink);line-height:1.58}
 .music-page{margin:0;background:var(--paper)}
 .music-page main,.music-page header,.music-page footer{max-width:1130px;margin:auto;padding:1.15rem}
-.music-page header nav{display:flex;gap:1.25rem;flex-wrap:wrap}
+.music-page header nav{display:flex;gap:1.25rem;flex-wrap:wrap}.music-page header nav a{display:inline-flex;align-items:center;min-height:44px}
 .music-page a,.music-catalogue a{color:var(--live);text-underline-offset:.16em}
 .music-page a:focus-visible,.music-catalogue a:focus-visible{outline:3px solid var(--rust);outline-offset:4px}
 .music-page h1,.music-catalogue h2{line-height:1.12;margin:.35em 0 .55em;font-size:clamp(2rem,6vw,3.35rem)}
@@ -76,7 +76,7 @@ css="""@font-face{font-family:HenAndika;src:url('/shop/merch/library-bag/Andika-
 .music-cover{display:block;width:100%;height:auto;border-radius:.8rem;border:1px solid var(--border);box-sizing:border-box}
 .music-buy{display:inline-block;background:var(--live);color:white!important;padding:.8em 1.2em;border-radius:.55rem;text-decoration:none!important;font-weight:bold;border:2px solid var(--live)}
 .music-price{display:block;font-size:1.55rem;font-weight:bold;margin:.6em 0;color:var(--ink)}
-.music-cta-note{font-size:.9rem;margin:.6em 0}
+.music-cta-note{font-size:.9rem;margin:.6em 0}.music-shop-shortcuts{display:flex;flex-wrap:wrap;gap:.45rem 1rem;margin:.75rem 0}.music-shop-shortcuts a:not(.music-buy){display:inline-flex;align-items:center;min-height:44px;padding:.1rem .2rem}.music-mp4-help{font-size:.9rem}
 .music-grid{display:grid;gap:.9rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));list-style:none;padding:0;margin:1rem 0}
 .music-grid li{background:var(--paper);border:1px solid var(--border);border-bottom:5px solid #8f7352;border-radius:.55rem;overflow:hidden;display:flex}
 .music-grid li a{display:flex;flex:1;flex-direction:column;text-decoration:none;color:var(--ink)}
@@ -89,7 +89,7 @@ css="""@font-face{font-family:HenAndika;src:url('/shop/merch/library-bag/Andika-
 .music-previews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem}
 .music-previews figure{margin:0}.music-previews img{width:100%;height:auto;border:1px solid var(--border);border-radius:.45rem}
 .music-page section{margin-top:1.5rem;scroll-margin-top:1rem}.music-page footer{border-top:1px solid var(--border);margin-top:2rem}
-@media(max-width:620px){.music-hero,.music-showcase{grid-template-columns:1fr}.music-hero>div:first-child{max-width:480px}.music-page main,.music-page header,.music-page footer{padding:.85rem}.music-buy{display:block;text-align:center}.music-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.music-hero,.music-showcase{grid-template-columns:1fr}.music-hero>div:first-child{width:min(100%,260px);margin-inline:auto}.music-hero{gap:.75rem}.music-hero p{margin-block:.45em}.music-hero h1{font-size:clamp(1.7rem,7vw,2.35rem)}.music-shop-shortcuts .music-buy{padding:.55rem .75rem}.music-page header{padding-block:.35rem}.music-page main,.music-page header,.music-page footer{padding:.85rem}.music-buy{display:block;text-align:center}.music-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 """
 put(shelf/'music-books.css',css)
 def item(o,i):
@@ -101,8 +101,9 @@ headings=['Interactive music storybooks','The seven stories']
 newsec=f'''<section class="music-catalogue" aria-labelledby="music-storybooks" id="interactive-music-books">
 <p class="kicker">Digital bookshop · Hen &amp; Bea’s Music House</p>
 <h2 id="music-storybooks">Interactive music storybooks</h2>
+<div class="music-shop-shortcuts"><a class="music-buy" href="{url(bundle)}">All seven books · £25.00</a><a href="#music-individual-books">Browse £5 books</a></div>
 <p>Read an illustrated story together, turn to the grown-up notes, then tap to play. Each book links to four online activities. No instrument or sign-in needed.</p>
-{bundle_box}{grid()}<p><a href="{DEMO}/">Explore the free Music House games</a> before you choose a book.</p>
+{bundle_box}<div id="music-individual-books">{grid()}</div><p><a href="{DEMO}/">Explore the free Music House games</a> before you choose a book.</p>
 </section>'''
 # Preserve original HTML bytes except the explicitly scoped Coming Soon music story section and stylesheet link.
 class Sections(HTMLParser):
@@ -162,9 +163,8 @@ for i,o in enumerate(all_products,1):
  content=f'''<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)} | Hen &amp; Bea Books</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="https://suite.sapiverpress.co.uk{url(o)}"><link rel="stylesheet" href="/shop/books/music-books.css"></head>
 <body class="music-page"><header><nav aria-label="Shop"><a href="/shop/">Hen &amp; Bea Shop</a><a href="/shop/books/">Books</a></nav></header>
 <main id="main"><div class="music-hero"><div><img class="music-cover" fetchpriority="high" src="{cover_url(o)}" alt="{e(title)} cover{'s' if is_bundle else ''}"></div>
-<div><p class="kicker">{booktag}</p><h1>{e(title)}</h1><p><strong>{e(o["hook"])}</strong></p><p>{e(desc)}</p><p>{e(o["focus"])}</p>
-<p class="music-price">£{pounds}</p><p>{format}</p>{buy}<p class="music-cta-note">One-off purchase · Digital only, nothing posted · UK billing address</p></div></div>
-<section class="music-showcase" aria-label="Video and linked activities"><div><h2>See it in action</h2><video controls playsinline preload="metadata" aria-label="{e(title)} presenter video" poster="{cover_url(o)}"><source src="{url(o)}video.mp4" type="video/mp4"><a href="{url(o)}video.mp4">Open the video</a></video></div><div>{games}
+<div><p class="kicker">{booktag}</p><h1>{e(title)}</h1><p class="music-price">£{pounds}</p><p>{format}</p>{buy}<p class="music-cta-note">One-off purchase · Digital only, nothing posted · UK billing address</p><p><strong>{e(o["hook"])}</strong></p><p>{e(desc)}</p><p>{e(o["focus"])}</p></div></div>
+<section class="music-showcase" aria-label="Video and linked activities"><div><h2>See it in action</h2><video controls playsinline preload="metadata" aria-label="{e(title)} presenter video" poster="{cover_url(o)}"><source src="{url(o)}video.mp4" type="video/mp4">Video playback isn’t supported in this browser.</video><p class="music-mp4-help"><a href="{url(o)}video.mp4" download>Download the video (MP4)</a></p></div><div>{games}
 <h2>How it works</h2><p>{kit} Use a PDF reader that opens links and an internet connection for the games. The games are free to explore before buying. No instrument or website account is needed.</p></div></section>
 {f'<section aria-label="Look inside"><h2>Look inside</h2>{shown}</section>' if shown else ''}
 <section aria-label="Explore the series"><h2>{'The seven books' if is_bundle else 'Explore the Music House series'}</h2>{related}</section>

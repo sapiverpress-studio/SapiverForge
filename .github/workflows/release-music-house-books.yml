@@ -1,0 +1,143 @@
+name: Release checked Hen and Bea interactive books
+on:
+  push:
+    branches: [release/music-house-digital-books-20261219]
+    paths: [.github/workflows/release-music-house-books.yml]
+permissions:
+  contents: read
+concurrency:
+  group: sapiver-direct-shop-production
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.run_attempt == 1 && github.repository == 'sapiverpress-studio/SapiverForge'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      MUSIC_BASELINE: '6b26555ee71c800430dd0b25'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: release-source
+          persist-credentials: false
+          sparse-checkout: music-book-release
+      - name: Verify the private encrypted transport before production credentials are available
+        env:
+          MUSIC_BOOK_ENCRYPTED_TRANSFER_URL: ${{ secrets.MUSIC_BOOK_ENCRYPTED_TRANSFER_URL }}
+        run: >-
+          node release-source/music-book-release/release/fetch-protected-transfer.mjs "$RUNNER_TEMP/music-transport"
+      - uses: actions/checkout@v4
+        with:
+          ref: 55759a7584aff534f04d67d254ccb19e7099d653
+          path: production
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 708e0023fb5831ee37a329aa71e3609fa8ab8e4d
+          path: current-source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lib/phonics-live/
+            /netlify/functions/phonics-live.mjs
+            /netlify/functions/first-sounds-operations.mjs
+            /netlify/functions/shop-sales.mjs
+            /netlify/functions/shop-sales-refresh.mjs
+            /scripts/verify-companion-live-baseline.mjs
+            /release-transfer-20261217/release-catalog.json
+            /test/phonics-live/
+      - uses: actions/checkout@v4
+        with:
+          ref: 2c08345fd0c29ad4d53cf0bc78182d72b57a73c9
+          path: companion-source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lib/activity-house/
+            /lib/companion-book-route.mjs
+            /netlify/functions/companion-book.mjs
+      - uses: actions/checkout@v4
+        with:
+          ref: 11dbe5138ce739384b12bfa09e0e4ebecd941bcb
+          path: reviewed-listing
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /notes/route-library-bag-webhook.mjs
+      - uses: actions/checkout@v4
+        with:
+          ref: 1b622c97fcb9a9d5f11a9a2c707fd8145aee23f0
+          path: verified-colouring
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /dino-colouring-20261219/stock.json
+            /dino-colouring-20261219/old-stock.json
+            /final-colouring-20261219/*.mjs
+            /final-colouring-20261219/*.json
+            /lib/physical-shop/
+            /netlify/functions/library-bag.mjs
+            /test/physical-shop/
+            /notes/shop-navigation/isolate-navigation.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Restore and verify exact current production without deploying
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          STRIPE_CATALOG_WRITE_KEY: ${{ secrets.STRIPE_CATALOG_WRITE_KEY }}
+        run: |
+          set -euo pipefail
+          bash release-source/music-book-release/release/reconcile-baseline.sh
+      - name: Open and verify encrypted source files, and build all eight public pages
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          src="$GITHUB_WORKSPACE/release-source/music-book-release"
+          pro="$GITHUB_WORKSPACE/production"
+          retail="$RUNNER_TEMP/music-retail"
+          install "$src/release/open-transfer.mjs" "$pro/scripts/music-open-transfer.mjs"
+          node "$pro/scripts/music-open-transfer.mjs" "$pro" "$RUNNER_TEMP/music-transport" "$retail"
+          if ! command -v ffprobe || ! command -v pdftoppm || ! command -v pdfinfo; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg poppler-utils
+          fi
+          ffprobe -version >/dev/null
+          python -m pip install --disable-pip-version-check 'Pillow==11.3.0'
+          python3 "$src/shop/build-books.py" "$pro" "$retail"
+      - name: Run no-charge fixture purchase and private delivery checks
+        run: |
+          set -euo pipefail
+          src="$GITHUB_WORKSPACE/release-source/music-book-release"
+          pro="$GITHUB_WORKSPACE/production"
+          retail="$RUNNER_TEMP/music-retail"
+          # This step has neither the live Stripe nor Netlify credential.
+          fixture="$RUNNER_TEMP/music-checkout-fixture"
+          mkdir -p "$fixture"
+          cp -a "$pro/lib" "$pro/netlify" "$fixture/"
+          node "$src/shop/fixture-offers.mjs" "$src/shop/verified-pdf-stock.json" "$fixture/fixture-offers.json"
+          node "$src/shop/patch-checkout.mjs" "$fixture" "$fixture/fixture-offers.json"
+          node "$src/shop/test-book-checkout.mjs" "$fixture" "$retail/pdf"
+      - name: Stage seven audited blobs and eight exact one-time prices only
+        working-directory: production
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          STRIPE_CATALOG_WRITE_KEY: ${{ secrets.STRIPE_CATALOG_WRITE_KEY }}
+          ENABLE_APPROVED_MUSIC_RELEASE: release-seven-music-books-500-2500
+        run: |
+          set -euo pipefail
+          src="$GITHUB_WORKSPACE/release-source/music-book-release"
+          retail="$RUNNER_TEMP/music-retail"
+          node "$src/shop/store-and-price.mjs" "$src/shop" "$retail/pdf" "$retail/offers.json"
+          node "$src/shop/patch-checkout.mjs" "$GITHUB_WORKSPACE/production" "$retail/offers.json"
+          install "$src/release/deploy-and-verify.mjs" scripts/music-deploy-and-verify.mjs
+          node scripts/music-deploy-and-verify.mjs "$retail/offers.json" --preflight
+      - name: Publish once and verify live shop, player, exact prices and private files
+        working-directory: production
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          ENABLE_APPROVED_MUSIC_RELEASE: release-seven-music-books-500-2500
+        run: node scripts/music-deploy-and-verify.mjs "$RUNNER_TEMP/music-retail/offers.json" --deploy

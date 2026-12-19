@@ -1,0 +1,51 @@
+name: Prepare private Music House book transfer
+on:
+  push:
+    branches: [release/music-house-digital-books-20261219]
+    paths: [.github/workflows/prepare-music-book-stock.yml]
+permissions:
+  contents: read
+concurrency:
+  group: sapiver-music-house-private-transfer
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.run_attempt == 1 && github.repository == 'sapiverpress-studio/SapiverForge'
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    env:
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 55759a7584aff534f04d67d254ccb19e7099d653
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Store a one-use key privately; output only its public half
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-fund --no-audit
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {generateKeyPairSync,createPublicKey} from 'node:crypto';
+          import {getStore} from '@netlify/blobs';
+          const siteID='47bda30e-4698-4cf5-bcd4-d59785e1f399',token=process.env.NETLIFY_AUTH_TOKEN;
+          assert.ok(token);
+          const r=await fetch('https://api.netlify.com/api/v1/sites/'+siteID,{headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(30000)});
+          assert.ok(r.ok);
+          assert.equal((await r.json()).published_deploy?.id,'6b26555ee71c800430dd0b25');
+          const stage=getStore({siteID,token,consistency:'strong',name:'phonics-listen-correction-staging'});
+          const id='music-house-books-20261219-v1';
+          const before=await stage.get(id,{type:'json'});
+          if(before)assert.ok(before.expires > Date.now()+30*60_000,'Expired or stale one-use ticket; use a fresh stage ID');
+          else{
+            const p=generateKeyPairSync('rsa',{modulusLength:3072,publicKeyEncoding:{type:'spki',format:'pem'},privateKeyEncoding:{type:'pkcs8',format:'pem'}});
+            await stage.setJSON(id,{privateKey:p.privateKey,expires:Date.now()+4*3600_000},{onlyIfNew:true});
+          }
+          const saved=await stage.get(id,{type:'json'});
+          assert.ok(saved.privateKey&&saved.expires>Date.now()+30*60_000);
+          const publicPem=createPublicKey(saved.privateKey).export({type:'spki',format:'pem'});
+          console.log('MUSIC_BOOK_TRANSFER_PUBLIC '+Buffer.from(publicPem).toString('base64'));
+          JS

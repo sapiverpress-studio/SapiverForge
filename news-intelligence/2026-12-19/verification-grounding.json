@@ -1,0 +1,455 @@
+{
+  "searchEntryPoint": {
+    "renderedContent": "<style>\n.container {\n  align-items: center;\n  border-radius: 8px;\n  display: flex;\n  font-family: Google Sans, Roboto, sans-serif;\n  font-size: 14px;\n  line-height: 20px;\n  padding: 8px 12px;\n}\n.chip {\n  display: inline-block;\n  border: solid 1px;\n  border-radius: 16px;\n  min-width: 14px;\n  padding: 5px 16px;\n  text-align: center;\n  user-select: none;\n  margin: 0 8px;\n  -webkit-tap-highlight-color: transparent;\n}\n.carousel {\n  overflow: auto;\n  scrollbar-width: none;\n  white-space: nowrap;\n  margin-right: -12px;\n}\n.headline {\n  display: flex;\n  margin-right: 4px;\n}\n.gradient-container {\n  position: relative;\n}\n.gradient {\n  position: absolute;\n  transform: translate(3px, -9px);\n  height: 36px;\n  width: 9px;\n}\n@media (prefers-color-scheme: light) {\n  .container {\n    background-color: #fafafa;\n    box-shadow: 0 0 0 1px #0000000f;\n  }\n  .headline-label {\n    color: #1f1f1f;\n  }\n  .chip {\n    background-color: #ffffff;\n    border-color: #d2d2d2;\n    color: #5e5e5e;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #f2f2f2;\n  }\n  .chip:focus {\n    background-color: #f2f2f2;\n  }\n  .chip:active {\n    background-color: #d8d8d8;\n    border-color: #b6b6b6;\n  }\n  .logo-dark {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #fafafa 15%, #fafafa00 100%);\n  }\n}\n@media (prefers-color-scheme: dark) {\n  .container {\n    background-color: #1f1f1f;\n    box-shadow: 0 0 0 1px #ffffff26;\n  }\n  .headline-label {\n    color: #fff;\n  }\n  .chip {\n    background-color: #2c2c2c;\n    border-color: #3c4043;\n    color: #fff;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #353536;\n  }\n  .chip:focus {\n    background-color: #353536;\n  }\n  .chip:active {\n    background-color: #464849;\n    border-color: #53575b;\n  }\n  .logo-light {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #1f1f1f 15%, #1f1f1f00 100%);\n  }\n}\n</style>\n<div class=\"container\">\n  <div class=\"headline\">\n    <svg class=\"logo-light\" width=\"18\" height=\"18\" viewBox=\"9 9 35 35\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M42.8622 27.0064C42.8622 25.7839 42.7525 24.6084 42.5487 23.4799H26.3109V30.1568H35.5897C35.1821 32.3041 33.9596 34.1222 32.1258 35.3448V39.6864H37.7213C40.9814 36.677 42.8622 32.2571 42.8622 27.0064V27.0064Z\" fill=\"#4285F4\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 43.8555C30.9659 43.8555 34.8687 42.3195 37.7213 39.6863L32.1258 35.3447C30.5898 36.3792 28.6306 37.0061 26.3109 37.0061C21.8282 37.0061 18.0195 33.9811 16.6559 29.906H10.9194V34.3573C13.7563 39.9841 19.5712 43.8555 26.3109 43.8555V43.8555Z\" fill=\"#34A853\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M16.6559 29.8904C16.3111 28.8559 16.1074 27.7588 16.1074 26.6146C16.1074 25.4704 16.3111 24.3733 16.6559 23.3388V18.8875H10.9194C9.74388 21.2072 9.06992 23.8247 9.06992 26.6146C9.06992 29.4045 9.74388 32.022 10.9194 34.3417L15.3864 30.8621L16.6559 29.8904V29.8904Z\" fill=\"#FBBC05\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 16.2386C28.85 16.2386 31.107 17.1164 32.9095 18.8091L37.8466 13.8719C34.853 11.082 30.9659 9.3736 26.3109 9.3736C19.5712 9.3736 13.7563 13.245 10.9194 18.8875L16.6559 23.3388C18.0195 19.2636 21.8282 16.2386 26.3109 16.2386V16.2386Z\" fill=\"#EA4335\"/>\n    </svg>\n    <svg class=\"logo-dark\" width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" xmlns=\"http://www.w3.org/2000/svg\">\n      <circle cx=\"24\" cy=\"23\" fill=\"#FFF\" r=\"22\"/>\n      <path d=\"M33.76 34.26c2.75-2.56 4.49-6.37 4.49-11.26 0-.89-.08-1.84-.29-3H24.01v5.99h8.03c-.4 2.02-1.5 3.56-3.07 4.56v.75l3.91 2.97h.88z\" fill=\"#4285F4\"/>\n      <path d=\"M15.58 25.77A8.845 8.845 0 0 0 24 31.86c1.92 0 3.62-.46 4.97-1.31l4.79 3.71C31.14 36.7 27.65 38 24 38c-5.93 0-11.01-3.4-13.45-8.36l.17-1.01 4.06-2.85h.8z\" fill=\"#34A853\"/>\n      <path d=\"M15.59 20.21a8.864 8.864 0 0 0 0 5.58l-5.03 3.86c-.98-2-1.53-4.25-1.53-6.64 0-2.39.55-4.64 1.53-6.64l1-.22 3.81 2.98.22 1.08z\" fill=\"#FBBC05\"/>\n      <path d=\"M24 14.14c2.11 0 4.02.75 5.52 1.98l4.36-4.36C31.22 9.43 27.81 8 24 8c-5.93 0-11.01 3.4-13.45 8.36l5.03 3.85A8.86 8.86 0 0 1 24 14.14z\" fill=\"#EA4335\"/>\n    </svg>\n    <div class=\"gradient-container\"><div class=\"gradient\"></div></div>\n  </div>\n  <div class=\"carousel\">\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Harriet+Clarfelt%22+%22Financial+Times%22+%2234%25%22+retail+investor&client=app-vertex-grounding&safesearch=active\">&quot;Harriet Clarfelt&quot; &quot;Financial Times&quot; &quot;34%&quot; retail investor</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Anthropic%22+%22sentient+AI%22+%22moral+rights%22+%22Financial+Times%22&client=app-vertex-grounding&safesearch=active\">&quot;Anthropic&quot; &quot;sentient AI&quot; &quot;moral rights&quot; &quot;Financial Times&quot;</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Anthropic%22+%22Rattle%22+github&client=app-vertex-grounding&safesearch=active\">&quot;Anthropic&quot; &quot;Rattle&quot; github</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Gemini+Helium%22+blog.google&client=app-vertex-grounding&safesearch=active\">&quot;Gemini Helium&quot; blog.google</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Muse+Glimmer%22+meta+ai&client=app-vertex-grounding&safesearch=active\">&quot;Muse Glimmer&quot; meta ai</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Tecsys%22+%22Haveli+Investments%22+%22BetaKit%22&client=app-vertex-grounding&safesearch=active\">&quot;Tecsys&quot; &quot;Haveli Investments&quot; &quot;BetaKit&quot;</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Alibaba%22+%22HappyWan%22+%22annualized+recurring+revenue%22+SCMP&client=app-vertex-grounding&safesearch=active\">&quot;Alibaba&quot; &quot;HappyWan&quot; &quot;annualized recurring revenue&quot; SCMP</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Indeed%22+%22agentic+AI%22+%22Financial+Times%22+%22Clara+Murray%22&client=app-vertex-grounding&safesearch=active\">&quot;Indeed&quot; &quot;agentic AI&quot; &quot;Financial Times&quot; &quot;Clara Murray&quot;</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22CrowdStrike%22+%2291x%22+%22Wall+Street+Journal%22+paper+records+CEOs&client=app-vertex-grounding&safesearch=active\">&quot;CrowdStrike&quot; &quot;91x&quot; &quot;Wall Street Journal&quot; paper records CEOs</a>\n  </div>\n</div>"
+  },
+  "groundingChunks": [
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG-FnhgZtB49WiA_YwUtTEFIY763XmOqkYns0jsOT_KaiX6xJ2GR_oOobfn8czXDB8sOxnhIi8r3uAVDcyB4fTTHQybFexV0ScCjbuH84iLViprB0yhEZExGHcTgiipyjygS_pJHDlNI0eCf3ds0OD7t-bncx7Jq6tvi1BsB6urCHdlAJ-t40AhiW0HVXXz5fxPtqCN2_Op",
+        "title": "blog.google"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEI_hPM935x5Wqe6AHlBUJY7qbDslq1_t1rwuBzz5YGrHNmmiaUnWO6lbIo4RHdv_MDK8cKydwY3WDI01wwCksETTCQAsgdLmQF_GrJyMDLC-4zC6p8ovs2jo94DyeB5Fqs37ZK7aKBNJwqLDMl_VeX_n4hZtPmvynh",
+        "title": "antigravity.google"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHXm-hcD_6TFqp8SZJzjWNsb9apZtlJ_LlNwQpSyHujN6Gfw4qQO87VKazk9AR8YTYZzV1haYeQoQIXKBr7LJGkZWzYE9etdLRsr4a9EgKNz0tYkh16Oy0XfwueNNp0M02bsX1yo7BeQLwfelcA3X-Cld3Ln9D14Q==",
+        "title": "google.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH3OdiM9KQN2PCzdqAfn0gDqA1UxunzLr2XFAXZKl_eI4MGCx33VEQLxngr_NWUGHLI4Qkas9Dq5sn5CtuFFqEVv7X2vKVaUfTWrLWXUU8SVFwaHKINDz8W7rSqz4KuFNlNS6PCkBGASEv3a0L8RjNR_m6dwKIsskj4iIE_KKdJufB31LRKb1Fd86ckQSKjPIceIpn1ZRoTnvkTxQ==",
+        "title": "googleblog.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGnWVXGn7NEdhx67gdtNkmbmMhINeWKuIhSmFjy7tASK52La-5jpzkOtYfiF_3yfgOHi2SPd8SysfRNrsKbLzqefcKB1VeW8JYZlTZ-fX7Dhn3Nfl0SsG4hRitLg3IB4JiG5g==",
+        "title": "evolink.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH_kkWMpuLuLu6G0O5uqKwhuVWOVbYBj1_e8_2ECPRi5DkaynfUHMDuKBhH8LC_wj40zIvHxq1W8KVU1pZNYGFNYSuUBtiQztBcdpdADC9hcjVw8F8-4LuerxbS_1TylW0WNaE=",
+        "title": "meta.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFIwFKx87VZMbFsh_v817UxgyUAOqC2e7OW5o06T9aQVTMqxR5EZh9H4_ZZ14sTFcxid5IwvIB5I0LPGWKYfMIMaPkqBw-fNJck6Wcs9Mj4RrLmUADlXBePM5_Q7NztUUh5GRQEvPz18ei1gwvqZKextk7e56o8An-o7NJBi5X8Y1RrDP93oniIwRNP",
+        "title": "meta.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGjdwbap1LUmfRciHNN1Kgr1X_efBPVYtlBRlS4VTOL10zNqkKK7jW_Hw9H2X1WFT4X2d0l435pSeojcAlagX8SJzPiD6Loj9wn2RcY00gwDpPUYzIrmTBMVcRqZ0glVLk=",
+        "title": "youtube.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHnK1u5QuBCKOutO38F_sHtpigx4Hh7-T4y0ZFSiNmGIewKNbd0qrdp7AuGOcuK3cCxLHBBQDAmWP4_UYNZUsntQoimh9kOwVtmNJ5RcRZu-7mqx6hj8SRD_5bGuzKbI9s=",
+        "title": "youtube.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEva7AyWBVoMbeLGBCiDx08nQxldlugZx7eyoaQi4jShkvsBGGybSDujSt-XtQ9wHY7tqS3aqswIw0WERu6FKG1KDEHCc95YDKXBb1v0bq24JolQnQsdHUX5c7bOJb_8pgxdxCjwyrOErNdl0UYzxPV85Pzmgv9duNDoy-bUp3tF_3TQ3pjQm7zIL_lmW9Rxd45irDDCQ==",
+        "title": "reddit.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGWD6xB_-TPH1xyXDx-S3_TubBblxrs65Wtyi1vL2KULr1jXPL2pOCZ07OjTBFdh3Tp6KMacEWgrsK6ugtu1Y0ilciOoTAuasrsvIqSm9za9Gc0yCAo-KIivcZ_0T5lYLH-2VnN37wdMqtNxH5hzx8vV-bphcCULdJ_D3VNsQ==",
+        "title": "claudefolio.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEKa8OENkIGcerLxCcVSEt9sPhQBJSQ5bQh2nDVkjNPN7-cq-6NG73og4iL9q5h6eFNFRE6Qy1kjbu1zT_EsQQgMk8hMOI4IwvIkCqPA6PbHXCIzKOVT7k4ChmI-G1L9nEH41Q5NETsLzXydLRfTYDJb6xyzw7Yp8vZmrl-P4FB7DwrLicXCxhOZxItIOjn",
+        "title": "mlq.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEQDhMyJPgcCS5z4AvvYsVOjUL2MSoYnNAVoKFtz2drNYCxOne9iIAoywDYIBNvnnuFKEfc00kgkiHZGCPIW9LJu3yDscY3l3acK28jnFKPF9iz7NhSjWsXy2Ek64zD4w==",
+        "title": "youtube.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHgolNMsHY982Z8Vm3baBRyC_7AbBVD9q5JBvyGVY8AARmF3o_F2j63llp1IAaGGye-DDhQMBkBCjfCNTw3yXDZJUwuI-Bqi6JqSPuWUs8gRpSzCp2cnvJWEcwjlmEkb4kx8txrznuGEnLxYrbByvh3LGbiKixzYLELLJmlNJcsFQ57REY=",
+        "title": "ft.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGfQZchTNoL1hbbg3luTn_SMXc6gEMc7J7jchPgMN4Zs_2mD8e736ZwKBtvRT8Nc2IUQasHhAi0RTyug1O7Nt0_p3GDMbFufkzIB1UxhYyuPiF8767vNDuQ7N6s-lLPozMEBNnre_zp5bociIvj4v-T9btzsUAUVh_9AC4vogfWBVADv9PVJF5NfHDZV3jg3dNNk1VxnQblM9g=",
+        "title": "betakit.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE4jjUwwjJamjF1JW6v_BWlZwz7yjKmtQLDd0-D7XlKoeD-iVwK4FDpd-JbaaguBgqE3hDzA4ZSbpwKhUOF0sezsDL5xo33SqmwIwsCPghpuF11Nf-YJyyDe8FsmEUdTmZXd-ibamCBY-CffqnnPW5fgkAyIKlc_LKWDbvnZORsnQ==",
+        "title": "statadventure.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEsb02AOUlDI-as9kqjoPfrFGw6DWVllK1Gs_epc-WxXYEEZWl-wZ63-7DA4GC9885eMyy6Cl1OShMZ2pAAkqnbAXcZQ_M4F6eLF3CHSS17iec4N16RjPXS",
+        "title": "techmeme.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE021_fNmIB8t33yXp7Z953kUgnIHCD02Kf31tZcx77-hMHSGTXQxzHXbg094nscWbTjJ1P44OsZ-JUAsQKcSGcmR-EUMJVsTg_lP7mN5tLvsrdOua2TR7DquXk4-txhIhKxq4AXq6OGoT4keuf3S0hrlWIQXT8lq8XqyYY-O1VJWP2rLiHwgucVZ4zLl0DQdwLFV0wdkswfyqjBN7mJQE=",
+        "title": "aiweekly.co"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGFOpSDS7pKN6Gh4904CPqdR2A-5VspPJ6oTWIgNxPaPFIuEJM8pdLjjwnjabmxXBJDOA8LHCj32dZ1iKkLLRl-nUyogmZ4Iho5RikTVlSttarFKxOaze7oApVtGVYw-ZpeK1kCKJnoGUOW0zTG7Hdsp5h0FY8ZlYbsyntad4g=",
+        "title": "jcore.cloud"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG012XrNCz_ypadhBE5S9eFfVkFWio_4WWY6udyD3l0UZu8OcHpLqgC9bOCUDmIgkKHiTcFq2PIENl1gWvVd036bwOfjxEXlUlLOWXqTKlw8mQGr8e8UZsvC_yHZl1NRkZ66CrX_dM=",
+        "title": "driven.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGRHM8xroYqB10htyHqLLuTkFwgJkcHHX3-dxrqLnkQ9JgME0Vj4NgiwrsI4IRCkBUWzYEa_v29MJZmQaV3-qgNfLSsTTWW3IoPbq2MF2hd5g==",
+        "title": "scripting.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG66zPqMKVJVCbqfdHd565nCdkIa2VWi4BJ6TlScBxMe3lMLawEgtePDPlH9IUWctjr0y5ln4kkhyzcfa6qo1P7z-i887d1BFOqpQ9HqQmNilSEtMxPVYk=",
+        "title": "techmeme.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHJb9nkLiKu0shSvd0O3zraLV0s9dpWEXw-49dOstZm3avPOmkoSnOxFq0oVplQVXZRdUsIfFq_jQ4cVOOKd1YYTifpVlhnjjssLMu1h5V0c2gdXYC9_dA4AI3yo3FPvNgWZQnYAjt_VW14BeJ1l7S5wvC9d45stvY0_FGIJewo5RgFFby4USF576an8w==",
+        "title": "aiweekly.co"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEXbZTU223E9T37iPkEiDcyUtGVK2WCdIqsEOti_j6Y9X91yByWRthUlxgnLu7EXuJUv3l3c30fEIEOzBcEI8_rHrwCSyQfGq8CMRWDhE96o7trSgUxlCObHw==",
+        "title": "toolify.ai"
+      }
+    }
+  ],
+  "groundingSupports": [
+    {
+      "segment": {
+        "startIndex": 1468,
+        "endIndex": 1549,
+        "text": "**Confirmed:** Google officially announced **Gemini Helium** on December 18, 2026"
+      },
+      "groundingChunkIndices": [
+        0
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1551,
+        "endIndex": 1702,
+        "text": "The model is optimized for high-volume workflows, fast coding iterations, and parallel subagent tasks in tools like Google Antigravity and Google Cloud"
+      },
+      "groundingChunkIndices": [
+        1,
+        2
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1704,
+        "endIndex": 1811,
+        "text": "Google states it matches Gemini 4 Hydrogen's top intelligence tier while using over 40% fewer output tokens"
+      },
+      "groundingChunkIndices": [
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1815,
+        "endIndex": 1972,
+        "text": "**Important Caveats:** Performance metrics (e.g., SWE-sweep repository bug-fixing scores) and speed efficiency claims are vendor-reported internal benchmarks"
+      },
+      "groundingChunkIndices": [
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1974,
+        "endIndex": 2037,
+        "text": "API and Workspace rollouts began on December 18 and are ongoing"
+      },
+      "groundingChunkIndices": [
+        3,
+        4
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2165,
+        "endIndex": 2299,
+        "text": "**Confirmed:** Meta released **Muse Glimmer 1.5**, a 30-billion-parameter dense multimodal open-weight model licensed under Apache 2.0"
+      },
+      "groundingChunkIndices": [
+        5,
+        6
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2301,
+        "endIndex": 2388,
+        "text": "It features a 1-million-token context window and utilizes DFlash-2 speculative decoding"
+      },
+      "groundingChunkIndices": [
+        7
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2301,
+        "endIndex": 2448,
+        "text": "It features a 1-million-token context window and utilizes DFlash-2 speculative decoding, targeting local execution on single consumer GPUs and Macs"
+      },
+      "groundingChunkIndices": [
+        5
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2452,
+        "endIndex": 2569,
+        "text": "**Important Caveats:** While benchmarked as a significant leap over Glimmer 1.0 for agentic tool use and code editing"
+      },
+      "groundingChunkIndices": [
+        8
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2452,
+        "endIndex": 2668,
+        "text": "**Important Caveats:** While benchmarked as a significant leap over Glimmer 1.0 for agentic tool use and code editing, running a 30B dense model locally at long context lengths still requires significant VRAM (24GB+)"
+      },
+      "groundingChunkIndices": [
+        8
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2828,
+        "endIndex": 3062,
+        "text": "**Confirmed:** Anthropic published a GitHub research preview for **Rattle**, a Rust-like systems programming language designed to mathematically prove program correctness down to x86-64 machine code bytes using an AnTT proof assistant"
+      },
+      "groundingChunkIndices": [
+        9,
+        10
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3064,
+        "endIndex": 3188,
+        "text": "Shortly after launch, independent researcher Modestas Valauskas demonstrated three parser bugs in the initial implementation"
+      },
+      "groundingChunkIndices": [
+        11
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3192,
+        "endIndex": 3346,
+        "text": "**Important Caveats:** Rattle is an experimental, un-audited research preview restricted to x86-64 Linux, explicitly not ready for production environments"
+      },
+      "groundingChunkIndices": [
+        9,
+        12
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3663,
+        "endIndex": 3890,
+        "text": "**Confirmed:** Financial Times (Clara Murray) reported on recruitment data from Indeed showing the share of US and UK software development job postings mentioning \"agentic AI\" rose from ~5% in January to ~12.5% in November 2026"
+      },
+      "groundingChunkIndices": [
+        13
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3892,
+        "endIndex": 4004,
+        "text": "The data shows senior developer roles specifying these skills command median salary premiums up to 57% in the UK"
+      },
+      "groundingChunkIndices": [
+        13
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4364,
+        "endIndex": 4612,
+        "text": "**Confirmed:** Montreal-based supply chain software provider Tecsys (TSX: TCS) agreed to a take-private acquisition by Texas private equity firm Haveli Investments for C$60 per share in cash, valuing the company at C$897 million (~$621 million USD)"
+      },
+      "groundingChunkIndices": [
+        14,
+        15
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4616,
+        "endIndex": 4700,
+        "text": "**Important Caveats:** The transaction was originally announced on December 15, 2026"
+      },
+      "groundingChunkIndices": [
+        14
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4702,
+        "endIndex": 4798,
+        "text": "It remains subject to shareholder and regulatory approvals, with completion targeted for H1 2027"
+      },
+      "groundingChunkIndices": [
+        14,
+        15
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5026,
+        "endIndex": 5268,
+        "text": "**Confirmed:** Financial Times (Cristina Criddle) reported that Anthropic researchers have held internal discussions assessing whether future, highly capable sentient AI systems could warrant theoretical moral rights or welfare considerations"
+      },
+      "groundingChunkIndices": [
+        16
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5270,
+        "endIndex": 5370,
+        "text": "Anthropic confirmed these discussions occurred but stated they were speculative exploratory research"
+      },
+      "groundingChunkIndices": [
+        16
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5679,
+        "endIndex": 5922,
+        "text": "**Confirmed:** South China Morning Post (Ann Cao) reported that Alibaba’s annualized recurring revenue (ARR) from AI models and application services surpassed RMB 30 billion (~$4.47 billion USD), reaching its FY2027 target three months early"
+      },
+      "groundingChunkIndices": [
+        17,
+        18
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5924,
+        "endIndex": 6042,
+        "text": "Growth was significantly accelerated by the recent launch of its HappyWan 45-second single-take video generation model"
+      },
+      "groundingChunkIndices": [
+        17,
+        18
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6046,
+        "endIndex": 6212,
+        "text": "**Important Caveats:** The figure represents an annualized run-rate (ARR) derived from recent daily/monthly revenue velocity, not recognized cumulative fiscal revenue"
+      },
+      "groundingChunkIndices": [
+        19
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6214,
+        "endIndex": 6348,
+        "text": "The 250% daily revenue surge cited applies specifically to video model usage off a small baseline following HappyWan's December launch"
+      },
+      "groundingChunkIndices": [
+        19
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6507,
+        "endIndex": 6684,
+        "text": "**Confirmed:** Financial Times (Harriet Clarfelt) reported market research showing AI-exposed tech stocks now constitute 34% of the average US retail investor's equity portfolio"
+      },
+      "groundingChunkIndices": [
+        20,
+        21
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 7066,
+        "endIndex": 7294,
+        "text": "**Confirmed:** The Wall Street Journal reported that corporate executives are taking extreme offline measures—including printing core records on paper and placing ransom negotiators on retainer—due to escalating cyberattacks"
+      },
+      "groundingChunkIndices": [
+        22,
+        23
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 7296,
+        "endIndex": 7442,
+        "text": "Cybersecurity firm CrowdStrike reported an internal metric showing AI-assisted intrusion activity escalated 91-fold between July and November 2026"
+      },
+      "groundingChunkIndices": [
+        22
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 7446,
+        "endIndex": 7592,
+        "text": "**Important Caveats:** The \"91x surge\" is based on CrowdStrike's proprietary customer telemetry rather than an audited global industry-wide figure"
+      },
+      "groundingChunkIndices": [
+        22
+      ]
+    }
+  ],
+  "webSearchQueries": [
+    "\"Harriet Clarfelt\" \"Financial Times\" \"34%\" retail investor",
+    "\"Anthropic\" \"sentient AI\" \"moral rights\" \"Financial Times\"",
+    "\"Anthropic\" \"Rattle\" github",
+    "\"Gemini Helium\" blog.google",
+    "\"Muse Glimmer\" meta ai",
+    "\"Tecsys\" \"Haveli Investments\" \"BetaKit\"",
+    "\"Alibaba\" \"HappyWan\" \"annualized recurring revenue\" SCMP",
+    "\"Indeed\" \"agentic AI\" \"Financial Times\" \"Clara Murray\"",
+    "\"CrowdStrike\" \"91x\" \"Wall Street Journal\" paper records CEOs"
+  ]
+}

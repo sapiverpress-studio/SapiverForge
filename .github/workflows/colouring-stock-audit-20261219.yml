@@ -1,4 +1,4 @@
-name: Check private Hen and Bea colouring pages
+name: Check private Hen and Bea colouring pages (bounded OCR)
 on:
   push:
     branches: [checks/colouring-stock-audit-20261219]
@@ -32,15 +32,19 @@ jobs:
           python -m pip install --disable-pip-version-check pymupdf==1.24.14 pillow==11.2.1
           if ! command -v tesseract; then sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr; fi
       - name: Verify the current private file inventory
+        id: auditInventory
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
         run: node colouring-audit/export.mjs
       - name: Render the reviewed pages and encrypt review artefacts
         run: |
           set -euo pipefail
+          # Exact artwork basis is recoverable even if review rendering fails.
+          node colouring-audit/envelope.mjs
           python colouring-audit/render.py
           node colouring-audit/envelope.mjs
       - uses: actions/upload-artifact@v4
+        if: always() && steps.auditInventory.conclusion == 'success'
         with:
           name: colouring-review-encrypted
           path: |
@@ -50,6 +54,7 @@ jobs:
           compression-level: 0
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
+        if: always() && steps.auditInventory.conclusion == 'success'
         with:
           name: colouring-original-winter-canal-walk-encrypted
           path: work/encrypted/original-winter-canal-walk-*
@@ -57,6 +62,7 @@ jobs:
           compression-level: 0
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
+        if: always() && steps.auditInventory.conclusion == 'success'
         with:
           name: colouring-original-winter-library-visit-encrypted
           path: work/encrypted/original-winter-library-visit-*
@@ -64,6 +70,7 @@ jobs:
           compression-level: 0
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
+        if: always() && steps.auditInventory.conclusion == 'success'
         with:
           name: colouring-original-make-it-again-encrypted
           path: work/encrypted/original-make-it-again-*
@@ -71,6 +78,7 @@ jobs:
           compression-level: 0
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
+        if: always() && steps.auditInventory.conclusion == 'success'
         with:
           name: colouring-original-robot-building-encrypted
           path: work/encrypted/original-robot-building-*

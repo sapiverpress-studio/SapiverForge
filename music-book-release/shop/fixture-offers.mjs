@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {join,resolve,dirname} from 'node:path';
+import {createHash} from 'node:crypto';
+import {fileURLToPath} from 'node:url';
+const dir=dirname(fileURLToPath(import.meta.url)), [stockPath,out]=process.argv.slice(2);
+const H=x=>createHash('sha256').update(x).digest('hex');
+const books=JSON.parse(readFileSync(join(dir,'books.json'),'utf8'));
+const stock=JSON.parse(readFileSync(stockPath??join(dir,'verified-pdf-stock.json'),'utf8'));
+assert.deepEqual(stock.map(x=>x.slug),books.map(x=>x.slug));
+const files=stock.map((b,i)=>({key:b.slug+'-'+b.sha+'.pdf',kind:'pdf',name:books[i].title.replace(/[’']/g,'')+'.pdf',sha:b.sha,size:b.size}));
+const off=[...books.map((o,i)=>({name:o.title,slug:o.slug,pages:o.pages,files:[files[i]],bundle:false,pence:500})),{name:'Hen & Bea’s Music House: All Seven Books',slug:'music-house-bundle',pages:212,files,bundle:true,pence:2500}].map((o,i)=>({...o,productId:'prod_FixtureMusic_'+i,priceId:'price_FixtureMusic'+i,sku:'hen-bea-music-'+o.slug+'-direct-v1',musicBook:true,legacy:[],legacyRoute:false,version:'music-books-2026-12-19-'+o.slug+'-v1',size:o.files.reduce((n,f)=>n+f.size,0),sha:H(JSON.stringify(o.files))}));
+assert.ok(out);
+writeFileSync(resolve(out),JSON.stringify(off,null,2));

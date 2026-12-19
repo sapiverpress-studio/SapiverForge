@@ -1,0 +1,130 @@
+name: Swap four existing Hen and Bea colouring packs in the direct shop
+on:
+  push:
+    branches: [release/hen-bea-colouring-batch-20261219]
+    paths: [.github/workflows/release-older-colouring-20261219.yml]
+permissions:
+  contents: read
+concurrency:
+  group: sapiver-direct-shop-production
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 29
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            dino-colouring-20261219
+            older-colouring-20261219
+            lib/physical-shop
+            netlify/functions
+            test/physical-shop
+            notes
+      - uses: actions/checkout@v4
+        with:
+          ref: 55759a7584aff534f04d67d254ccb19e7099d653
+          path: production
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 708e0023fb5831ee37a329aa71e3609fa8ab8e4d
+          path: current-source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lib/phonics-live/
+            /netlify/functions/phonics-live.mjs
+            /netlify/functions/first-sounds-operations.mjs
+            /netlify/functions/shop-sales.mjs
+            /netlify/functions/shop-sales-refresh.mjs
+            /scripts/verify-companion-live-baseline.mjs
+            /release-transfer-20261217/release-catalog.json
+            /test/phonics-live/
+      - uses: actions/checkout@v4
+        with:
+          ref: 2c08345fd0c29ad4d53cf0bc78182d72b57a73c9
+          path: companion-source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lib/activity-house/
+            /lib/companion-book-route.mjs
+            /netlify/functions/companion-book.mjs
+      - uses: actions/checkout@v4
+        with:
+          ref: 11dbe5138ce739384b12bfa09e0e4ebecd941bcb
+          path: reviewed-listing
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /notes/route-library-bag-webhook.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Reconcile the current published site byte for byte
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -Eeuo pipefail
+          trap 'echo "Release shell guard failed at line $LINENO" >&2' ERR
+          sed s/6afc2d79bbca04e34524f8bc/6b264838b148d0236be7c3ec/ current-source/scripts/verify-companion-live-baseline.mjs > "$RUNNER_TEMP/shop-baseline.mjs"
+          node "$RUNNER_TEMP/shop-baseline.mjs" production/public --reconcile
+          mkdir -p production/lib/{activity-house,phonics-live,physical-shop} production/test/physical-shop
+          cp companion-source/lib/activity-house/*.mjs production/lib/activity-house/
+          cp companion-source/lib/companion-book-route.mjs production/lib/
+          cp companion-source/netlify/functions/companion-book.mjs production/netlify/functions/
+          cp current-source/lib/phonics-live/*.mjs production/lib/phonics-live/
+          cp current-source/netlify/functions/*.mjs production/netlify/functions/
+          cp lib/physical-shop/*.mjs production/lib/physical-shop/
+          cp test/physical-shop/*.mjs production/test/physical-shop/
+          cp netlify/functions/library-bag.mjs production/netlify/functions/
+          rm -f production/netlify/functions/phonics-stock-import.mjs
+          test ! -e production/netlify/functions/deploy-succeeded.mjs
+          curl -fsSL --retry 2 --max-time 20 https://suite.sapiverpress.co.uk/shop/merch/library-bag/Andika-Regular.woff2 -o "$RUNNER_TEMP/andikacheck.woff2"
+          printf "%s  %s\n" bd46cba17fb1ee30023f88376810cee1787c918d34933e0d761485375e2c1bcb "$RUNNER_TEMP/andikacheck.woff2" | sha256sum -c -
+          python3 notes/shop-navigation/isolate-navigation.py shop production/public --check
+          node reviewed-listing/notes/route-library-bag-webhook.mjs production
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          packs=json.loads(Path('current-source/release-transfer-20261217/release-catalog.json').read_text())['packs']
+          assert len(packs)==2
+          catalog=Path('production/lib/phonics-live/activity-catalog.mjs')
+          s=catalog.read_text()
+          at=s.rfind('].map(p=>Object.freeze(')
+          assert at>0 and all('"'+p['slug']+'"' not in s for p in packs)
+          catalog.write_text(s[:at].rstrip().rstrip(',')+',\n'+json.dumps(packs,ensure_ascii=False,indent=2)[1:-1]+'\n'+s[at:])
+          PY
+          node --test current-source/test/phonics-live/seller-policy.test.mjs
+          cd production
+          npm ci --ignore-scripts --no-audit --no-fund
+          node --test test/physical-shop/*.test.mjs
+          node --input-type=module -e "import {DIRECT_PACKS} from './lib/phonics-live/pack-catalog.mjs'; if(DIRECT_PACKS.length!==21)process.exit(1);"
+      - name: Preserve existing Dinosaur Dig offers unchanged
+        working-directory: production
+        env:
+          STRIPE_CATALOG_WRITE_KEY: ${{ secrets.STRIPE_CATALOG_WRITE_KEY }}
+        run: |
+          set -Eeuo pipefail
+          node "$GITHUB_WORKSPACE/older-colouring-20261219/restore-unchanged-dino-catalogue.mjs" "$GITHUB_WORKSPACE/dino-colouring-20261219"
+      - name: Verify exact artwork replacements and preserve all other offer data
+        working-directory: production
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -Eeuo pipefail
+          trap 'echo "Colouring batch shell guard failed at line $LINENO" >&2' ERR
+          src="$GITHUB_WORKSPACE/older-colouring-20261219"
+          node "$src/catalogue_stage.mjs" "$src/stock.json" . "$src"
+          install -D "$src/stage-stock.mjs" scripts/stage-stock.mjs
+          install -D "$src/deploy-checked.mjs" scripts/deploy-checked.mjs
+          node scripts/stage-stock.mjs "$src"
+      - name: Deploy all four verified existing offers once
+        working-directory: production
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: node scripts/deploy-checked.mjs "$GITHUB_WORKSPACE/older-colouring-20261219"

@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import {createHash,constants,privateDecrypt,createDecipheriv} from 'node:crypto';
+import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {resolve,join} from 'node:path';
+import {getStore} from '@netlify/blobs';
+const root=resolve(process.argv[2]),site='47bda30e-4698-4cf5-bcd4-d59785e1f399';
+const baseline='6b264838b148d0236be7c3ec',keyId='older-colouring-20261219-v1';
+const {NETLIFY_AUTH_TOKEN:token,RUNNER_TEMP}=process.env;
+const H=b=>createHash('sha256').update(b).digest('hex');
+assert.ok(token&&RUNNER_TEMP);
+const source=p=>readFileSync(join(root,p));
+const q=await fetch('https://api.netlify.com/api/v1/sites/'+site,{headers:{Authorization:'Bearer '+token}});
+assert.ok(q.ok);assert.equal((await q.json()).published_deploy?.id,baseline);
+const stage=getStore({siteID:site,token,consistency:'strong',name:'phonics-listen-correction-staging'});
+const stock=getStore({siteID:site,token,consistency:'strong',name:'private-phonics-downloads'});
+const ticket=await stage.get(keyId,{type:'json'}); assert.ok(ticket?.privateKey&&ticket.expires>Date.now());
+const M=JSON.parse(source('stock.json'));
+assert.equal(M.packs.length,4);
+const expected=M.packs.flatMap(p=>p.files);
+assert.equal(new Set(expected.map(f=>f.key)).size,expected.length);
+for(const f of expected){
+ assert.match(f.key,/^[a-z0-9-]+\.zip$/); assert.match(f.sha,/^[a-f0-9]{64}$/);
+ assert.ok(f.size<20_000_000);
+ const env=JSON.parse(source('delivery/'+f.key+'/envelope.json')),aad=f.key+':'+f.sha;
+ assert.equal(env.aad,aad);assert.ok(env.parts.length>0 && env.parts.length<=34);
+ const chunks=env.parts.map(c=>{assert.match(c.name,/^data-[0-9]{3}\.bin$/);const b=source('delivery/'+f.key+'/'+c.name);assert.equal(b.length,c.bytes);assert.equal(H(b),c.sha);return b});
+ const k=privateDecrypt({key:ticket.privateKey,padding:constants.RSA_PKCS1_OAEP_PADDING,oaepHash:'sha256'},Buffer.from(env.key,'base64'));
+ const dec=createDecipheriv('aes-256-gcm',k,Buffer.from(env.iv,'base64'));dec.setAAD(Buffer.from(aad));
+ const ct=Buffer.concat(chunks);dec.setAuthTag(ct.subarray(-16));
+ const b=Buffer.concat([dec.update(ct.subarray(0,-16)),dec.final()]);
+ assert.equal(b.length,f.size);assert.equal(H(b),f.sha);assert.equal(b.subarray(0,4).toString('hex'),'504b0304');
+ if(!await stock.get(f.key,{type:'arrayBuffer'}))await stock.set(f.key,b,{onlyIfNew:true});
+ const got=await stock.get(f.key,{type:'arrayBuffer'});
+ assert.equal(H(Buffer.from(got)),f.sha);
+}
+console.log('OLDER_PRIVATE_BUYER_STOCK_VERIFIED '+M.packs.length+' '+expected.length);

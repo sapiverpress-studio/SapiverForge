@@ -1,0 +1,79 @@
+name: Check private Hen and Bea colouring pages
+on:
+  push:
+    branches: [checks/colouring-stock-audit-20261219]
+    paths: [.github/workflows/colouring-stock-audit-20261219.yml]
+permissions:
+  contents: read
+concurrency: colouring-stock-audit-20261219
+jobs:
+  inspect:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 26
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            colouring-audit
+            lib/phonics-live
+            release-transfer-20261217
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install read-only audit dependencies
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts --no-audit --no-fund
+          python -m pip install --disable-pip-version-check pymupdf==1.24.14 pillow==11.2.1
+          if ! command -v tesseract; then sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr; fi
+      - name: Verify the current private file inventory
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: node colouring-audit/export.mjs
+      - name: Render the reviewed pages and encrypt review artefacts
+        run: |
+          set -euo pipefail
+          python colouring-audit/render.py
+          node colouring-audit/envelope.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: colouring-review-encrypted
+          path: |
+            work/encrypted/
+            !work/encrypted/original-*
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: colouring-original-winter-canal-walk-encrypted
+          path: work/encrypted/original-winter-canal-walk-*
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: colouring-original-winter-library-visit-encrypted
+          path: work/encrypted/original-winter-library-visit-*
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: colouring-original-make-it-again-encrypted
+          path: work/encrypted/original-make-it-again-*
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: colouring-original-robot-building-encrypted
+          path: work/encrypted/original-robot-building-*
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error

@@ -101,7 +101,8 @@ ${header()}
     <p class="eyebrow">Explore</p>
     <h2>Start with what interests you.</h2>
     <div class="trust-grid">
-      <article class="trust-card"><h3>Shop prints &amp; books</h3><p>Explore Sapiver Prints educational posters on Etsy and our children’s books on Amazon.</p><a class="text-link" href="/shop/">Browse our shop</a></article>
+      <article class="trust-card"><h3>Hen &amp; Bea’s interactive music books</h3><p>Read an illustrated story together, with notes for grown-ups and four online music activities in each book. £5 per download or £25 for all seven.</p><a class="text-link" href="/shop/books/">Browse the books</a></article>
+      <article class="trust-card"><h3>Shop prints &amp; books</h3><p>Visit the Hen &amp; Bea shop for activity packs, phonics and more. Find Sapiver Prints posters on Etsy and our paperbacks on Amazon.</p><a class="text-link" href="/shop/">Browse our shop</a></article>
       <article class="trust-card"><h3>Daily Brief</h3><p>Checked AI stories, practical context and a deeper daily story without the hype.</p><a class="text-link" href="/daily-brief/">Open the Daily Brief</a></article>
       <article class="trust-card"><h3>Sapiver Forge AI Briefing</h3><p>Short audio episodes for when reading is not convenient.</p><a class="text-link" href="/podcast/">Open the podcast</a></article>
       <article class="trust-card"><h3>Sapiver Resonates</h3><p>Make a quiet listening session with choir, piano, nature sounds and adjustable frequencies.</p><a class="text-link" href="/sapiver-resonates/">Open Sapiver Resonates</a></article>
@@ -124,7 +125,6 @@ ${header()}
     <h2>Some things are worth showing before they are worth selling.</h2>
     <p class="quiet-note">Some of our companion experiences and practical tools are still in development. Published books and available prints can be found in the shop.</p>
     <div class="wip-grid">
-      <article class="wip-card"><span class="status">Companion website developing</span><h3>Hen &amp; Bea’s Music House</h3><p>The book is available on Amazon; the interactive companion website continues to grow.</p><p><a class="text-link" href="/shop/#amazon">Browse the book</a></p></article>
       <article class="wip-card"><span class="status">In testing</span><h3>Drawing → DXF</h3><p>A practical manufacturing workflow for turning customer drawings into usable digital drawing and DXF packs.</p></article>
     </div>
   </section>
@@ -241,6 +241,7 @@ for (const required of [
   'href="/parents/"',
   'href="/puzzles/"',
   'href="/shop/"',
+  'href="/shop/books/"',
   "SAPI_PUZZLES_START",
   "instagram.com/sapiverpress",
   "tiktok.com/@sapiver.press",

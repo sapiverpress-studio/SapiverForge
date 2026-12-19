@@ -1,0 +1,40 @@
+name: Read four exact winter colouring source files
+on:
+  push:
+    branches: [checks/colouring-stock-audit-20261219]
+    paths: [.github/workflows/colouring-winter-sources-20261219.yml]
+permissions:
+  contents: read
+concurrency: colouring-stock-audit-20261219
+jobs:
+  inspect:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 26
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            colouring-audit
+            lib/phonics-live
+            release-transfer-20261217
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify and encrypt only the four affected buyer parts
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          node colouring-audit/additional.mjs
+          node colouring-audit/additional-envelope.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: four-winter-colouring-parts-encrypted
+          path: work/encrypted/
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error

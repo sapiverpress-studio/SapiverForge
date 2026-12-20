@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "type": "sapiver_forge_news_intelligence",
+  "date": "2026-12-20",
+  "generated_at": "2026-12-20T12:02:05.821Z",
+  "source_set": [
+    "Techmeme",
+    "Reuters",
+    "Hacker News",
+    "Hugging Face",
+    "Sifted"
+  ],
+  "source_status": [
+    {
+      "name": "Techmeme",
+      "ok": true,
+      "item_count": 12,
+      "elapsed_ms": 141,
+      "collection_mode": "rss",
+      "original_link_count": 12
+    },
+    {
+      "name": "Reuters",
+      "ok": false,
+      "item_count": 0,
+      "elapsed_ms": 103,
+      "error": "401 HTTP Forbidden"
+    },
+    {
+      "name": "Hacker News",
+      "ok": true,
+      "item_count": 10,
+      "elapsed_ms": 366,
+      "collection_mode": "api",
+      "original_link_count": 9
+    },
+    {
+      "name": "Hugging Face",
+      "ok": true,
+      "item_count": 12,
+      "elapsed_ms": 171,
+      "collection_mode": "api",
+      "original_link_count": 12
+    },
+    {
+      "name": "Sifted",
+      "ok": false,
+      "item_count": 0,
+      "elapsed_ms": 2282,
+      "error": "Sifted returned no usable articles: 404 Not Found"
+    }
+  ],
+  "healthy_source_count": 3,
+  "human_approval_required": true,
+  "approved_for_automatic_distribution": false,
+  "newsletter_ready_for_human_approval": true,
+  "quality_status": "ready_with_warnings",
+  "quality_warnings": [
+    "Reuters, Sifted unavailable during discovery; edition proceeded with 3/5 source families.",
+    "1 selected story uses a discovery fallback link because no direct publisher URL was resolved."
+  ],
+  "release_blockers": [],
+  "newsletter_subject": "Sapiver Forge Daily Brief — 2026-12-20",
+  "overall_confidence": 0.875,
+  "stories": [
+    {
+      "category": "ai",
+      "headline": "Researchers report Claude Opus 5.5 blocking bio-adjacent code",
+      "confirmed_fact": "Biomedical researchers report that Anthropic’s Claude Opus 5.5 model has begun routinely refusing computational biology and bioinformatics code, triggering a [bio] safeguard error. These reports are anecdotal user complaints from a public forum rather than a formal audit.",
+      "why_it_matters": "When safety guardrails become over-sensitive, they can inadvertently hinder legitimate scientific workflows, leading to frustration among researchers who rely on these tools for daily data analysis.",
+      "interpretation": "The situation highlights the ongoing tension between preventing potential misuse of AI in sensitive fields and maintaining the utility of models for professional scientific research. The emergence of satirical projects like 'Claudn't' underscores the community's growing impatience with these restrictive, often opaque, safety filters.",
+      "confidence": 0.95,
+      "source": "news.ycombinator.com",
+      "discovered_via": "Hacker News",
+      "source_title": "Tell HN: Opus 5.5 refuses to work on any “biology-adjacent” code",
+      "url": "https://news.ycombinator.com/item?id=50968353",
+      "discovery_url": "https://news.ycombinator.com/item?id=50968353",
+      "link_quality": "discussion_fallback",
+      "published_at": "2026-12-19T18:29:30.000Z",
+      "discovery_score": 8.06
+    },
+    {
+      "category": "business",
+      "headline": "Palo Alto Networks to acquire Clutch Security",
+      "confirmed_fact": "Palo Alto Networks has agreed to acquire Israeli startup Clutch Security to integrate its AI agent credential tracking and non-human identity lineage graph into its security platforms. While media reports estimate the deal at approximately $500 million, the company has not disclosed official financial terms.",
+      "why_it_matters": "As businesses deploy more autonomous AI agents, managing the credentials and access permissions of these non-human entities becomes a critical security priority.",
+      "interpretation": "This acquisition signals a shift in enterprise security, moving from protecting human users to securing the complex, often invisible, web of identities and permissions required by agentic AI systems.",
+      "confidence": 0.9,
+      "source": "Meir Orbach/CTech",
+      "discovered_via": "Techmeme",
+      "source_title": "Palo Alto Networks agrees to acquire Israeli startup Clutch Security, which develops tech for mapping and securing AI agents' credentials, reportedly for ~$500M (Meir Orbach/CTech)",
+      "url": "https://www.calcalistech.com/ctechnews/article/46krmv61s",
+      "discovery_url": "https://www.techmeme.com/261220/p3",
+      "link_quality": "original",
+      "published_at": "2026-12-20T06:05:02.000Z",
+      "discovery_score": 7.293
+    },
+    {
+      "category": "technology",
+      "headline": "Data centers in India face mounting water stress",
+      "confirmed_fact": "An S&P Global report projects that 60% to 80% of data center capacity in India could face high water stress by 2030. The report cites heavy cooling demands and increasing public resistance in major hubs like Bengaluru and Hyderabad.",
+      "why_it_matters": "The physical infrastructure required to support AI growth is increasingly colliding with environmental constraints, potentially creating significant operational bottlenecks in key global markets.",
+      "interpretation": "The reliance on water-intensive cooling methods is becoming a liability for the tech industry. Future expansion may depend heavily on the successful adoption of dry-cooling or closed-loop technologies to mitigate local resource conflicts.",
+      "confidence": 0.85,
+      "source": "Financial Times",
+      "discovered_via": "Techmeme",
+      "source_title": "S&P Global: 60% to 80% of data centers in India, Asia's second-largest data center market, could face high water stress this decade, as public backlash grows (Financial Times)",
+      "url": "https://www.ft.com/content/5657c186-1397-478a-9a56-86d09ea0ecbf?sharetype=gift",
+      "discovery_url": "https://www.techmeme.com/261220/p9",
+      "link_quality": "original",
+      "published_at": "2026-12-20T07:00:42.000Z",
+      "discovery_score": 7.811
+    },
+    {
+      "category": "research",
+      "headline": "OpenAI repository hosts unverified BSD conjecture proof",
+      "confirmed_fact": "OpenAI has added un-peer-reviewed research manuscripts to its public GitHub math repository, claiming an AI-generated proof for the rank equality portion of the Birch and Swinnerton-Dyer conjecture. The Clay Mathematics Institute still lists the problem as unsolved.",
+      "why_it_matters": "While AI is increasingly being applied to complex mathematical problems, these claims remain unverified by human experts and should be treated as experimental preprints rather than established mathematical breakthroughs.",
+      "interpretation": "This release demonstrates the speed at which AI is being used to tackle long-standing academic challenges, but it also serves as a reminder that AI-generated output requires rigorous human verification before it can be considered valid.",
+      "confidence": 0.8,
+      "source": "alphaxiv.org",
+      "discovered_via": "Hacker News",
+      "source_title": "The rank conjecture of Birch and Swinnerton-Dyer for elliptic curves over Q",
+      "url": "https://www.alphaxiv.org/abs/2612.birch-and-swinnerton-dyer-rank-conjecture",
+      "discovery_url": "https://news.ycombinator.com/item?id=50972208",
+      "link_quality": "original",
+      "published_at": "2026-12-20T00:59:15.000Z",
+      "discovery_score": 7.75
+    }
+  ],
+  "practical_takeaway": "If your team relies on AI for specialised research, be prepared for potential 'false-positive' refusals from safety filters; keep alternative models or local tools on standby. For those managing AI infrastructure or agent deployments, prioritise auditing non-human identity access and consider the long-term environmental sustainability of your cooling and compute strategies.",
+  "watch_next": "Monitor the peer-review process for the BSD conjecture claim and observe whether Anthropic adjusts its safety guardrails in response to the growing backlash from the scientific community.",
+  "daily_email_extras": {
+    "learn": {
+      "label": "Sapiver Learn · Day 034",
+      "title": "Fallbacks and Graceful Degradation",
+      "summary": "Learn how to design AI fallbacks and graceful degradation so workflows remain useful and safe when models, tools, data or external services fail.",
+      "url": "https://suite.sapiverpress.co.uk/learn/lessons/day-034/"
+    },
+    "parents": {
+      "label": "AI Inquisitive Parents · Day 110",
+      "title": "Our Family Air Hockey",
+      "summary": "Play a fast two-player shared-device air-hockey game with personalised names and colours, simultaneous touch controls, first-to-seven scoring and a private winner history.",
+      "url": "https://suite.sapiverpress.co.uk/parents/projects/day-110/",
+      "image": "https://suite.sapiverpress.co.uk/parents/projects/day-110/poster.png"
+    }
+  },
+  "social": {
+    "date": "2026-12-20",
+    "lead_headline": "Researchers report Claude Opus 5.5 blocking bio-adjacent code",
+    "facebook_post": "Researchers report Claude Opus 5.5 blocking bio-adjacent code\n\nWhen safety guardrails become over-sensitive, they can inadvertently hinder legitimate scientific workflows, leading to frustration among researchers who rely on these tools for daily data analysis.\n\nToday's Sapiver Forge Daily Brief covers 4 developments across AI, technology and business.\n\nhttps://suite.sapiverpress.co.uk/daily-brief/",
+    "pinterest_title": "Researchers report Claude Opus 5.5 blocking bio-adjacent code",
+    "pinterest_description": "When safety guardrails become over-sensitive, they can inadvertently hinder legitimate scientific workflows, leading to frustration among researchers who rely on these tools for daily data analysis.\n\nRead today's Sapiver Forge Daily Brief: https://suite.sapiverpress.co.uk/daily-brief/",
+    "tiktok_caption": "Researchers report Claude Opus 5.5 blocking bio-adjacent code. Today's Sapiver Forge Daily Brief separates what is confirmed from what it might mean. #SapiverForge #AI #Technology #Business",
+    "spoken_script": "Researchers report Claude Opus 5.5 blocking bio-adjacent code. Biomedical researchers report that Anthropic’s Claude Opus 5.5 model has begun routinely refusing computational biology and bioinformatics code, triggering a [bio] safeguard error. Read the Sapiver Forge Daily Brief."
+  },
+  "candidate_id": "eb841aa0058a452e84d397b0afa03f385005e4eeb1dbe4d9f9917da6f2931e28"
+}

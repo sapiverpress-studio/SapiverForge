@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const file=process.argv[2],s=fs.readFileSync(file,'utf8');
+const oldShop=s.split('\n').find(x=>x.includes('<h3>Shop prints &amp; books</h3>'));
+const oldWip=s.split('\n').find(x=>x.includes('Companion website developing'));
+if(s.includes('Hen &amp; Bea’s interactive music books')&&s.includes('href="/shop/books/"'))process.exit(0);
+assert.ok(oldShop&&oldWip);
+const info='      <article class="trust-card"><h3>Hen &amp; Bea’s interactive music books</h3><p>Read an illustrated story together, with notes for grown-ups and four online music activities in each book. £5 per download or £25 for all seven.</p><a class="text-link" href="/shop/books/">Browse the books</a></article>';
+const shop=oldShop.replace('Explore Sapiver Prints educational posters on Etsy and our children’s books on Amazon.','Visit the Hen &amp; Bea shop for activity packs, phonics and more. Find Sapiver Prints posters on Etsy and our paperbacks on Amazon.');
+assert.notEqual(shop,oldShop);
+const out=s.replace(oldShop,info+'\n'+shop).replace(oldWip+'\n','');
+assert.ok(out.includes('href="/shop/books/"')&&!out.includes('/shop/#amazon'));
+fs.writeFileSync(file,out);

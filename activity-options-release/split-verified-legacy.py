@@ -32,7 +32,7 @@ for slug, archives in src.items():
     assert not item.flag_bits&1 and item.file_size<20000000,slug
     data=z.read(item)
     count=pdf_info(data,slug+'/'+age)
-    part=re.search(r'\bpart[\s_-]*(\d+)',item.filename,re.I)
+    part=re.search(r'(?:^|[\s_/-])part[\s_-]*(\d+)',item.filename,re.I)
     pn=int(part.group(1)) if part else 0
     pg=re.search(r'pages?[\s_-]*(\d+)[\s_-]+(\d+)',item.filename,re.I)
     page_interval=tuple(map(int,pg.groups())) if pg else None

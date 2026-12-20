@@ -53,7 +53,7 @@ if(mode==='--preflight'){
   }else{
    direct[slug]={};
    for(const a of ages){
-    const group=p.files.filter(f=>f.kind==='pdf'&&f.name.match(/\bAges[ _-]*([456]-[567])\b/i)?.[1]===a);
+    const group=p.files.filter(f=>f.kind==='pdf'&&f.name.replaceAll('_',' ').match(/\bAges[ -]*([456]-[567])\b/i)?.[1]===a);
     const expect=['float-or-sink','woodland-tracks'].includes(slug)?2:1;
     assert.equal(group.length,expect,slug+' '+a);
     if(expect===2)assert.deepEqual(group.map(f=>f.name.match(/Part (\d+)\.pdf$/i)?.[1]),['1','2']);

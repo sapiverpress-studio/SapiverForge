@@ -1,0 +1,138 @@
+name: Release Activity Pack buying choices
+on:
+  push:
+    branches: [stage/music-books-homepage-link]
+    paths: [.github/workflows/release-activity-age-options.yml]
+permissions:
+  contents: read
+concurrency:
+  group: sapiver-direct-shop-production
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.run_attempt == 1 && github.repository == 'sapiverpress-studio/SapiverForge'
+    runs-on: ubuntu-latest
+    timeout-minutes: 48
+    env:
+      MUSIC_BASELINE: '6b26c14141e1536c6c74c19a'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: release-source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /activity-options-release/
+            /music-book-release/
+            /scripts/repair-activity-shelf.mjs
+            /scripts/apply-activity-previews.mjs
+      - uses: actions/checkout@v4
+        with:
+          ref: 55759a7584aff534f04d67d254ccb19e7099d653
+          path: production
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 708e0023fb5831ee37a329aa71e3609fa8ab8e4d
+          path: current-source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lib/phonics-live/
+            /netlify/functions/phonics-live.mjs
+            /netlify/functions/first-sounds-operations.mjs
+            /netlify/functions/shop-sales.mjs
+            /netlify/functions/shop-sales-refresh.mjs
+            /scripts/verify-companion-live-baseline.mjs
+            /release-transfer-20261217/release-catalog.json
+            /test/phonics-live/
+      - uses: actions/checkout@v4
+        with:
+          ref: 2c08345fd0c29ad4d53cf0bc78182d72b57a73c9
+          path: companion-source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lib/activity-house/
+            /lib/companion-book-route.mjs
+            /netlify/functions/companion-book.mjs
+      - uses: actions/checkout@v4
+        with:
+          ref: 11dbe5138ce739384b12bfa09e0e4ebecd941bcb
+          path: reviewed-listing
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /notes/route-library-bag-webhook.mjs
+      - uses: actions/checkout@v4
+        with:
+          ref: 1b622c97fcb9a9d5f11a9a2c707fd8145aee23f0
+          path: verified-colouring
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /dino-colouring-20261219/stock.json
+            /dino-colouring-20261219/old-stock.json
+            /final-colouring-20261219/*.mjs
+            /final-colouring-20261219/*.json
+            /lib/physical-shop/
+            /netlify/functions/library-bag.mjs
+            /test/physical-shop/
+            /notes/shop-navigation/isolate-navigation.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify exact production baseline and recover existing Music House options
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          STRIPE_CATALOG_WRITE_KEY: ${{ secrets.STRIPE_CATALOG_WRITE_KEY }}
+        run: |
+          set -euo pipefail
+          src="$GITHUB_WORKSPACE/release-source"
+          pro="$GITHUB_WORKSPACE/production"
+          sed s/6b26555ee71c800430dd0b25/6b26c14141e1536c6c74c19a/g "$src/music-book-release/release/reconcile-baseline.sh" > "$RUNNER_TEMP/activity-baseline.sh"
+          bash "$RUNNER_TEMP/activity-baseline.sh"
+          node "$src/activity-options-release/recover-music.mjs" "$src/music-book-release/shop" "$RUNNER_TEMP/activity-existing-music-offers.json"
+          node "$src/music-book-release/shop/patch-checkout.mjs" "$pro" "$RUNNER_TEMP/activity-existing-music-offers.json"
+      - name: Check every age file before requesting a new catalogue price
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          command -v pdfinfo >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y poppler-utils)
+          src="$GITHUB_WORKSPACE/release-source"
+          node "$src/activity-options-release/age-stock.mjs" "$GITHUB_WORKSPACE/production" "$src/activity-options-release" "$RUNNER_TEMP/age-stock" --preflight
+      - name: Prepare shelf and previews before touching Stripe
+        run: |
+          set -euo pipefail
+          src="$GITHUB_WORKSPACE/release-source"
+          pro="$GITHUB_WORKSPACE/production"
+          printf '%s  %s\n' 4c2e25285eb51a086c314c301f1c743979bb2780e4b19205033501e2cf87d72f "$src/activity-options-release/gallery-samples.zip" | sha256sum -c -
+          unzip -q "$src/activity-options-release/gallery-samples.zip" -d "$RUNNER_TEMP/age-gallery-assets"
+          node "$src/scripts/repair-activity-shelf.mjs" "$pro/public/shop/activity-packs/index.html"
+          node "$src/scripts/apply-activity-previews.mjs" "$pro/public" "$RUNNER_TEMP/age-gallery-assets"
+          node "$src/activity-options-release/update-homepage.mjs" "$pro/public/index.html"
+      - name: Provision only approved one-time age prices and connect exact private stock
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          STRIPE_CATALOG_WRITE_KEY: ${{ secrets.STRIPE_CATALOG_WRITE_KEY }}
+          ENABLE_APPROVED_AGE_RELEASE: individual-ages-199-keep-live-bundles
+        run: |
+          set -euo pipefail
+          src="$GITHUB_WORKSPACE/release-source"
+          pro="$GITHUB_WORKSPACE/production"
+          node "$src/activity-options-release/age-stock.mjs" "$pro" "$src/activity-options-release" "$RUNNER_TEMP/age-stock" --stage
+          node "$src/activity-options-release/patch-age-checkout.mjs" "$pro" "$RUNNER_TEMP/age-stock/activity-age-offers.json"
+          node "$src/activity-options-release/build-options.mjs" "$pro/public" "$RUNNER_TEMP/age-stock/activity-age-pages.json"
+          cd "$pro"
+          node --input-type=module -e "import {DIRECT_PACKS} from './lib/phonics-live/pack-catalog.mjs'; import {packPage,packFileIndex,packFiles} from './lib/phonics-live/seller-policy.mjs'; import assert from 'node:assert/strict'; assert.equal(DIRECT_PACKS.length,66); const singles=DIRECT_PACKS.filter(x=>x.baseActivitySlug); assert.equal(singles.length,33); for(const x of singles){assert.equal(packPage(x),'/shop/activity/'+x.baseActivitySlug+'/');const f=packFiles(x);assert.equal(packFileIndex(x,f,new URLSearchParams('file=1')),0);assert.equal(packFileIndex(x,f,new URLSearchParams('file='+(f.length+1))),-1);}"
+      - name: Publish the combined update once, then verify all buy options
+        working-directory: production
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          ENABLE_APPROVED_AGE_RELEASE: individual-ages-199-keep-live-bundles
+        run: |
+          install "$GITHUB_WORKSPACE/release-source/activity-options-release/verify-live.mjs" scripts/verify-activity-age-live.mjs
+          node scripts/verify-activity-age-live.mjs "$RUNNER_TEMP/age-stock/activity-age-offers.json"

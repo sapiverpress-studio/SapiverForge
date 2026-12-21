@@ -1,0 +1,155 @@
+name: Stage Hen and Bea single-PDF files (no deployment)
+on:
+  push:
+    branches: [stage/activity-single-pdf-20261221]
+    paths: [.github/workflows/stage-activity-single-pdf.yml]
+permissions:
+  contents: read
+concurrency:
+  group: sapiver-direct-shop-production
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.run_attempt == 1 && github.repository == 'sapiverpress-studio/SapiverForge'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      MUSIC_BASELINE: '6b28ca21c694ec2e32dbd0cc'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: release-source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /kite-release/
+            /legacy-pack-stage/
+            /activity-options-release/
+            /music-book-release/
+            /scripts/repair-activity-shelf.mjs
+            /scripts/apply-activity-previews.mjs
+      - uses: actions/checkout@v4
+        with:
+          ref: 55759a7584aff534f04d67d254ccb19e7099d653
+          path: production
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 708e0023fb5831ee37a329aa71e3609fa8ab8e4d
+          path: current-source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lib/phonics-live/
+            /netlify/functions/phonics-live.mjs
+            /netlify/functions/first-sounds-operations.mjs
+            /netlify/functions/shop-sales.mjs
+            /netlify/functions/shop-sales-refresh.mjs
+            /scripts/verify-companion-live-baseline.mjs
+            /release-transfer-20261217/release-catalog.json
+            /test/phonics-live/
+      - uses: actions/checkout@v4
+        with:
+          ref: 2c08345fd0c29ad4d53cf0bc78182d72b57a73c9
+          path: companion-source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lib/activity-house/
+            /lib/companion-book-route.mjs
+            /netlify/functions/companion-book.mjs
+      - uses: actions/checkout@v4
+        with:
+          ref: 11dbe5138ce739384b12bfa09e0e4ebecd941bcb
+          path: reviewed-listing
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /notes/route-library-bag-webhook.mjs
+      - uses: actions/checkout@v4
+        with:
+          ref: 1b622c97fcb9a9d5f11a9a2c707fd8145aee23f0
+          path: verified-colouring
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /dino-colouring-20261219/stock.json
+            /dino-colouring-20261219/old-stock.json
+            /final-colouring-20261219/*.mjs
+            /final-colouring-20261219/*.json
+            /lib/physical-shop/
+            /netlify/functions/library-bag.mjs
+            /test/physical-shop/
+            /notes/shop-navigation/isolate-navigation.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify and rebuild the exact existing production snapshot
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          STRIPE_CATALOG_WRITE_KEY: ${{ secrets.STRIPE_CATALOG_WRITE_KEY }}
+        run: |
+          set -euo pipefail
+          src="$GITHUB_WORKSPACE/release-source"
+          pro="$GITHUB_WORKSPACE/production"
+          sed "s/6b26555ee71c800430dd0b25/$MUSIC_BASELINE/g" "$src/music-book-release/release/reconcile-baseline.sh" > "$RUNNER_TEMP/kite-baseline.sh"
+          bash "$RUNNER_TEMP/kite-baseline.sh"
+          node "$src/activity-options-release/recover-music.mjs" "$src/music-book-release/shop" "$RUNNER_TEMP/existing-music.json"
+          node "$src/music-book-release/shop/patch-checkout.mjs" "$pro" "$RUNNER_TEMP/existing-music.json"
+      - name: Recover 33 existing age prices without changing existing stock or prices
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          STRIPE_CATALOG_WRITE_KEY: ${{ secrets.STRIPE_CATALOG_WRITE_KEY }}
+          ENABLE_APPROVED_AGE_RELEASE: individual-ages-199-keep-live-bundles
+        run: |
+          set -euo pipefail
+          src="$GITHUB_WORKSPACE/release-source"
+          pro="$GITHUB_WORKSPACE/production"
+          age="$src/activity-options-release"
+          python3 - "$age/age-stock.mjs" "$RUNNER_TEMP/age-recovery.mjs" "$MUSIC_BASELINE" <<'PY'
+          import sys
+          from pathlib import Path
+          src, dst, base = sys.argv[1:]
+          p = Path(src).read_text().replace('6b26c14141e1536c6c74c19a',base)
+          a = " if(values){headers['Content-Type']='application/x-www-form-urlencoded';headers['Idempotency-Key']=id;}"
+          b = '    if(data===null)await stock.set(f.key,bytes,{onlyIfNew:true,metadata:{sha256:f.sha,contentType:\'application/pdf\'}});'
+          assert p.count(a)==1 and p.count(b)==1
+          p=p.replace(a," assert.equal(values,undefined,'Existing price is absent; do not recreate it');")
+          p=p.replace(b,"    assert.ok(data,'Existing individual-edition stock missing');")
+          Path(dst).write_text(p)
+          PY
+          node "$RUNNER_TEMP/age-recovery.mjs" "$pro" "$age" "$RUNNER_TEMP/age-stock" --preflight
+          node "$RUNNER_TEMP/age-recovery.mjs" "$pro" "$age" "$RUNNER_TEMP/age-stock" --stage
+          node "$age/patch-age-checkout.mjs" "$pro" "$RUNNER_TEMP/age-stock/activity-age-offers.json"
+      - name: Replay the existing Kite offers without writing Stripe or changing the site
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          STRIPE_CATALOG_WRITE_KEY: ${{ secrets.STRIPE_CATALOG_WRITE_KEY }}
+        run: |
+          set -euo pipefail
+          src="$GITHUB_WORKSPACE/release-source/kite-release"
+          cp "$src/data.json" "$RUNNER_TEMP/data.json"
+          python3 - "$src/launch.mjs" "$RUNNER_TEMP/kite-read.mjs" "$MUSIC_BASELINE" <<'PY'
+          import sys
+          from pathlib import Path
+          a,b,base=sys.argv[1:]
+          s=Path(a).read_text().replace('6b277e66b59b0ab76eb61c49',base)
+          pos=s.index("if(mode==='publish')")
+          s=s[:pos]
+          s=s.replace("assert.ok(['acquire','stock','activate','publish'].includes(mode));","assert.equal(mode,'activate');")
+          mark="  if(form){headers['Content-Type']='application/x-www-form-urlencoded';headers['Idempotency-Key']=id;}"
+          assert s.count(mark)==1
+          s=s.replace(mark,"  assert.equal(form,undefined,'No catalogue writes allowed');")
+          Path(b).write_text(s)
+          PY
+          mkdir -p "$RUNNER_TEMP/kite-private"
+          node "$RUNNER_TEMP/kite-read.mjs" "$GITHUB_WORKSPACE/production" "$RUNNER_TEMP/kite-private" activate
+      - name: Prepare and verify private assets; do not deploy
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          python -m pip install 'PyMuPDF==1.26.6' 'Pillow==13.0.0'
+          node "$GITHUB_WORKSPACE/release-source/legacy-pack-stage/stage.mjs" "$GITHUB_WORKSPACE/production" "$RUNNER_TEMP/direct-pdf"

@@ -128,16 +128,12 @@ const ef='pack.musicBook===true?(pack.bundle?';
 assert.equal(fulfill.split(ef).length,3);
 fulfill=fulfill.replaceAll(ef,"pack.musicCompanion===true?(pack.musicPair?'interactive storybook and printable activity pack':'printable Music Activity Pack'):"+ef);
 write('fulfillment',fulfill);
-for(const f of ['phonics-live.mjs','first-sounds-operations.mjs']){
- const fp=join(root,'netlify/functions',f);
- if(fs.existsSync(fp)){
-  let s=fs.readFileSync(fp,'utf8');
-  const guards=[...s.matchAll(/DIRECT_PACKS\.length===\d+/g)];
-  if(guards.length){
-   assert.equal(guards.length,1); assert.equal(guards[0][0],'DIRECT_PACKS.length==='+before.length);
-   fs.writeFileSync(fp,s.replace(guards[0][0],'DIRECT_PACKS.length==='+(before.length+14)));
-  }else assert.notEqual(f,'phonics-live.mjs');
- }
-}
+// Only the multi-pack checkout needs a new count. The isolated First Sounds monitor has its own fixed guard.
+const adapter=join(root,'netlify/functions/phonics-live.mjs');
+const a=fs.readFileSync(adapter,'utf8');
+const guards=[...a.matchAll(/DIRECT_PACKS\.length===\d+/g)];
+assert.equal(guards.length,1);
+assert.equal(guards[0][0],'DIRECT_PACKS.length==='+before.length);
+fs.writeFileSync(adapter,a.replace(guards[0][0],'DIRECT_PACKS.length==='+(before.length+14)));
 fs.writeFileSync(join(work,'offers.json'),JSON.stringify([...current,...added]),{mode:0o600});
 console.log('COMPANION_PRICES_VERIFIED 7 x £1.99, 7 x £6.99; existing prices unchanged');

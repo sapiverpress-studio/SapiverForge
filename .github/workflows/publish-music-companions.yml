@@ -176,7 +176,7 @@ jobs:
           p.with_name('replay-only.mjs').write_text(s)
           PY
           node "$src/legacy-pack-stage/replay-only.mjs" "$pro"
-      - name: Stage private PDFs and exact approved offer prices
+      - name: Stage verified PDFs, prices and the direct checkout only
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           STRIPE_CATALOG_WRITE_KEY: ${{ secrets.STRIPE_CATALOG_WRITE_KEY }}

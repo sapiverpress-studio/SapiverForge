@@ -11,10 +11,12 @@ const src=dirname(fileURLToPath(import.meta.url));
 const site='47bda30e-4698-4cf5-bcd4-d59785e1f399',base='6b28ca21c694ec2e32dbd0cc';
 const token=process.env.NETLIFY_AUTH_TOKEN;
 assert.ok(token);
-const confirm=async()=>{
- const r=await fetch('https://api.netlify.com/api/v1/sites/'+site,{headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(15000)});
- assert.ok(r.ok);assert.equal((await r.json()).published_deploy?.id,base,'Production baseline changed');
-};
+const confirm=async()=>storageRetry('Live baseline check',async()=>{
+ // Open a fresh HTTPS connection; the conversion can outlive a pooled socket.
+ const check=spawnSync('curl',['--silent','--show-error','--fail','--max-time','15','--header','@-','https://api.netlify.com/api/v1/sites/'+site],{input:'Authorization: Bearer '+token+'\n',encoding:'utf8',timeout:17000,maxBuffer:2_000_000});
+ if(check.error||check.status!==0)throw new Error('Could not verify the live site: curl '+check.status,{cause:check.error});
+ assert.equal(JSON.parse(check.stdout).published_deploy?.id,base,'Production baseline changed');
+});
 await confirm();
 const req=createRequire(join(pro,'package.json'));
 const {getStore}=await import(pathToFileURL(req.resolve('@netlify/blobs')).href);
@@ -90,7 +92,9 @@ async function storageRetry(label,fn){
   }
  }
 }
-console.log('All '+stats.editions+' PDFs and '+stats.offers+' offer mappings passed, starting private storage readback.');
+console.log('All '+stats.editions+' PDFs and '+stats.offers+' offer mappings passed; checking live baseline before private storage readback.');
+await confirm();
+console.log('Live baseline unchanged; starting private stock upload.');
 let stored=0;
 for(const [title,g] of Object.entries(editions))for(const [age,{file:f}] of Object.entries(g)){
  const bytes=fs.readFileSync(join(tmp,f.key));safe(f);assert.equal(hash(bytes),f.sha);

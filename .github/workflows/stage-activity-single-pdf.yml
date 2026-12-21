@@ -98,6 +98,8 @@ jobs:
           bash "$RUNNER_TEMP/kite-baseline.sh"
           node "$src/activity-options-release/recover-music.mjs" "$src/music-book-release/shop" "$RUNNER_TEMP/existing-music.json"
           node "$src/music-book-release/shop/patch-checkout.mjs" "$pro" "$RUNNER_TEMP/existing-music.json"
+      - name: Install PDF inspection tooling
+        run: command -v pdfinfo >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y poppler-utils)
       - name: Recover 33 existing age prices without changing existing stock or prices
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}

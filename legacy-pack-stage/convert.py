@@ -73,6 +73,7 @@ def convert(raw):
   if len(raw)<MAX:return raw,0.0,0
   imgs.sort(key=lambda x:-len(x[1]))
   chosen={x:len(b) for x,b,_ in imgs}; overhead=len(raw)-sum(chosen.values()); estimate=len(raw)
+  target=MAX-90000
   for q in (87,83,79,75,71,67,63,59,55):
    for x,b,wh in imgs:
     with Image.open(io.BytesIO(b)) as im:
@@ -89,9 +90,10 @@ def convert(raw):
      d.update_stream(x,nb,compress=False)
      d.xref_set_key(x,'Filter','/DCTDecode')
      d.xref_set_key(x,'DecodeParms','null')
-    if estimate<MAX-90000:break
+    if estimate<target:break
    blob=d.tobytes(garbage=0,deflate=True,no_new_id=True)
    if len(blob)<MAX:break
+   target=MAX-90000-max(0,len(blob)-estimate)
   else: raise ValueError('Could not fit in 19.5 MB without lowering image dimensions or minimum quality')
   blob=d.tobytes(garbage=4,deflate=True,no_new_id=True)
   worst=0

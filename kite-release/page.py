@@ -1,0 +1,24 @@
+import re,sys,subprocess
+from pathlib import Path
+pub, stock = map(Path,sys.argv[1:])
+slug='make-a-kite'
+dest=pub/'shop/activity'/slug
+dest.mkdir(parents=True,exist_ok=True)
+for name,p in [('cover',1),('maze',7),('counting',5),('colouring',8),('word-search',14),('handwriting',4),('addition',13),('spelling',16),('bsl',11),('sequence',19),('subtraction',26)]:
+ args=['pdftoppm','-f',str(p),'-l',str(p),'-scale-to','820','-singlefile','-png']
+ if p!=1: args+=['-x','64','-y','105','-W','455','-H','302']
+ subprocess.run(args+[str(stock/'kite-5-6-1.pdf'),str(dest/name)],check=True)
+title='Hen &amp; Bea Make a Kite'
+href='/shop/activity/make-a-kite/'
+options=[('All three ages · Bundle','make-a-kite','3.99'), *[(f'Ages {a.replace("-", "–")}',f'make-a-kite-ages-{a}','1.99') for a in ('4-5','5-6','6-7')]]
+links=''.join(f'<a class="choice" href="/api/phonics-live?action=review&amp;pack={s}"><span>{label}</span> <strong>£{price}</strong></a>' for label,s,price in options)
+gallery=''.join(f'<figure><img src="{name}.png" alt="{label} sample" loading="lazy"><figcaption>{label}</figcaption></figure>' for name,label in [('maze','Maze'),('counting','Counting'),('colouring','Colouring'),('word-search','Word search'),('handwriting','Handwriting'),('addition','Addition'),('spelling','Word jumble'),('bsl','Fingerspelling'),('sequence','Missing numbers'),('subtraction','Subtraction')])
+html=f'''<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{title} | Hen &amp; Bea Shop</title><meta name="description" content="Three printable kite-themed activity editions for ages 4–7. Choose a single age or buy the bundle."><link rel="canonical" href="https://suite.sapiverpress.co.uk{href}"><style>
+@font-face{{font-family:Andika;src:url('/shop/merch/library-bag/Andika-Regular.woff2') format('woff2');font-display:swap}}*{{box-sizing:border-box}}body{{margin:0;background:#fffaf0;color:#243d31;font:1.06rem/1.5 Andika,sans-serif}}main,header,footer{{max-width:880px;margin:auto;padding:1rem}}a{{color:#23533e}}header{{border-bottom:1px solid #c4c8ae;display:flex;flex-wrap:wrap;gap:1rem}}h1{{line-height:1.1;margin:.25rem 0;font-size:clamp(1.65rem,5vw,2.8rem)}}h2{{margin:0 0 .4rem;font-size:1.23rem}}.intro{{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,34%);gap:1rem;align-items:center}}.intro img{{max-width:100%;width:auto;max-height:260px;border-radius:7px}}.intro p{{margin:.45rem 0}}.buy{{display:grid;gap:.45rem;margin:1rem 0 1.25rem;max-width:38rem}}.choice{{display:flex;justify-content:space-between;align-items:center;gap:.5rem;min-height:46px;padding:.4rem .8rem;background:#fff;border:1px solid #5d7b63;border-radius:.55rem;text-decoration:none}}.choice:first-of-type{{background:#244f3b;color:#fff}}.choice:focus-visible,.choice:hover{{outline:2px solid #9e542a;outline-offset:2px}}.choice strong{{white-space:nowrap}}.gallery{{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.65rem}}figure{{margin:0;background:#fff;border:1px solid #dcd9c7;border-radius:7px;overflow:hidden}}figure img{{width:100%;display:block}}figcaption{{padding:.25rem .5rem;text-align:center}}footer{{margin-top:1rem;border-top:1px solid #c4c8ae}}@media(max-width:520px){{.intro img{{max-height:158px}}.intro p{{font-size:.95rem}}}} 
+</style></head><body><header><a href="/shop/">Hen &amp; Bea Shop</a><a href="/shop/activity-packs/">Activity Packs</a></header><main><div class="intro"><div><h1>{title}</h1><p>Trace kite words, find your way to the kite and try a new sail design.</p><p><strong>From £1.99</strong> · A4 printable PDFs</p></div><img src="cover.png" alt="Hen and Bea Make a Kite front cover, ages 5–6 edition"></div><section class="buy" aria-labelledby="buy"><h2 id="buy">Choose an edition</h2>{links}</section><section><h2>Look inside</h2><p>Samples from the ages 5–6 edition. Activities vary by age.</p><div class="gallery">{gallery}</div></section><section><h2>What you get</h2><p>Each age edition has a cover and 40 numbered pages, including answers. Each edition arrives in two downloadable files. Nothing is posted.</p></section></main><footer><a href="/shop/phonics/privacy/">Order privacy</a> · <a href="mailto:support@sapiverpress.co.uk">Order help</a></footer></body></html>'''
+(dest/'index.html').write_text(html)
+shelf=pub/'shop/activity-packs/index.html'
+html=shelf.read_text()
+card=f'<li class="stock-card"><a href="{href}"><img src="{href}cover.png" alt="Hen and Bea Make a Kite cover" loading="lazy"><section><h3>{title}</h3><p>Ages 4–7 · Single editions or bundle</p><strong>From £1.99</strong></section></a></li>'
+assert href not in html and html.count('<ul class="stock-grid ">')>=1
+shelf.write_text(html.replace('<ul class="stock-grid ">','<ul class="stock-grid ">'+card,1))

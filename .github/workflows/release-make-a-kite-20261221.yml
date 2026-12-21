@@ -27,6 +27,10 @@ jobs:
             /music-book-release/
             /scripts/repair-activity-shelf.mjs
             /scripts/apply-activity-previews.mjs
+      - name: Fetch the expiring private transfer
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: node "$GITHUB_WORKSPACE/release-source/kite-release/launch.mjs" "$GITHUB_WORKSPACE/production" "$RUNNER_TEMP/kite-private" acquire
       - uses: actions/checkout@v4
         with:
           ref: 55759a7584aff534f04d67d254ccb19e7099d653
@@ -97,7 +101,7 @@ jobs:
           bash "$RUNNER_TEMP/kite-baseline.sh"
           node "$src/activity-options-release/recover-music.mjs" "$src/music-book-release/shop" "$RUNNER_TEMP/existing-music.json"
           node "$src/music-book-release/shop/patch-checkout.mjs" "$pro" "$RUNNER_TEMP/existing-music.json"
-      - name: Recheck the six approved PDFs already in private storage
+      - name: Stage three complete, print-resolution PDFs in private storage
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
         run: |

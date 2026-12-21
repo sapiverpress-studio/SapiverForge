@@ -37,15 +37,13 @@ if(mode==='acquire'){
 
 const {getStore}=await import(pathToFileURL(createRequire(join(root,'package.json')).resolve('@netlify/blobs')).href);
 const stock=getStore({siteID:site,token:process.env.NETLIFY_AUTH_TOKEN,consistency:'strong',name:'private-phonics-downloads'});
-const trusted=f=>({...f,key:'make-a-kite-'+f.age+'-part-'+f.part+'-'+f.sha+'.pdf',kind:'pdf',name:'Hen and Bea Make a Kite Ages '+f.age+' Part '+f.part+'.pdf'});
+const trusted=f=>({...f,key:'make-a-kite-'+f.age+'-complete-'+f.sha+'.pdf',kind:'pdf',name:'Hen and Bea Make a Kite Ages '+f.age+'.pdf'});
 const descriptors=data.files.map(trusted);
 if(mode==='stock'){
- fs.mkdirSync(input,{recursive:true,mode:0o700});
- for(const [i,d] of descriptors.entries()){
-  const value=await stock.get(d.key,{type:'arrayBuffer'});assert.ok(value,'Verified private stock absent');
-  const bytes=Buffer.from(value);assert.equal(bytes.length,d.size);assert.equal(H(bytes),d.sha);
-  fs.writeFileSync(join(input,data.files[i].name),bytes,{mode:0o600});
- }
+ const filename=join(input,'transfer.zip');
+ assert.equal(H(fs.readFileSync(filename)),data.zipSha);
+ const list=execFileSync('unzip',['-Z1',filename],{encoding:'utf8'}).trim().split('\n');
+ assert.deepEqual(list,data.files.map(f=>f.name));execFileSync('unzip',['-q',filename,'-d',input]);
  for(const age of ['4-5','5-6','6-7']){
   let count=0;
   for(const f of data.files.filter(f=>f.age===age)){
@@ -60,16 +58,11 @@ if(mode==='stock'){
   if(!old)await stock.set(g.key,fs.readFileSync(join(input,f.name)),{onlyIfNew:true,metadata:{sha256:g.sha,contentType:'application/pdf'}});
   const checked=await stock.get(g.key,{type:'arrayBuffer'});assert.ok(checked);assert.equal(H(Buffer.from(checked)),g.sha);
  }
- console.log('KITE_SIX_PRIVATE_PDFS_AND_PAGE_VERIFIED');
+ console.log('KITE_THREE_PRIVATE_COMPLETE_PDFS_AND_PAGE_VERIFIED');
 }
 if(mode==='activate'){
  const checkout=join(root,'lib/phonics-live');
  const imported=await import(pathToFileURL(join(checkout,'pack-catalog.mjs')).href);
- const policyPath=join(checkout,'seller-policy.mjs');
- const oldPolicy=fs.readFileSync(policyPath,'utf8');
- const exact="'hen-bea-woodland-tracks-direct-v1']);";
- assert.equal(oldPolicy.split(exact).length,2);
- fs.writeFileSync(policyPath,oldPolicy.replace(exact,"'hen-bea-woodland-tracks-direct-v1','hen-bea-make-a-kite-direct-v1']);"));
  const policy=await import(pathToFileURL(join(checkout,'seller-policy.mjs')).href);
  assert.equal(imported.DIRECT_PACKS.length,66);
  for(const d of descriptors){const b=await stock.get(d.key,{type:'arrayBuffer'});assert.ok(b);assert.equal(H(Buffer.from(b)),d.sha);}
@@ -94,10 +87,10 @@ if(mode==='activate'){
   const price=hits[0]??await stripeAPI('prices',{product:productId,currency:'gbp',unit_amount:String(pence),'metadata[sku]':sku},sku+'-'+pence);
   assert.ok(match(price)&&/^price_[A-Za-z0-9]+$/.test(price.id));
   const files=descriptors.filter(f=>!age||f.age===age).map(({name,key,size,kind,sha})=>({name,key,size,kind,sha}));
-  const entry={name,slug,productId,priceId:price.id,pence,sku,bundle:!age,baseActivitySlug:'make-a-kite',...(age?{ageBand:age}:{}),legacy:[],legacyRoute:false,version:slug+'-2026-12-21-v1',size:files.reduce((n,f)=>n+f.size,0),sha:H(JSON.stringify(files)),files};
+  const entry={name,slug,productId,priceId:price.id,pence,sku,bundle:!age,baseActivitySlug:'make-a-kite',...(age?{ageBand:age}:{}),legacy:[],legacyRoute:false,version:slug+'-2026-12-21-v2',size:files.reduce((n,f)=>n+f.size,0),sha:H(JSON.stringify(files)),files};
   assert.equal(policy.packPage(entry),'/shop/activity/make-a-kite/');
   const stockFiles=policy.packFiles(entry);
-  assert.equal(stockFiles.length,age?2:6);
+  assert.equal(stockFiles.length,age?1:3);
   for(let i=0;i<stockFiles.length;i++)assert.equal(policy.packFileIndex(entry,stockFiles,new URLSearchParams('file='+(i+1))),i);
   assert.equal(policy.packFileIndex(entry,stockFiles,new URLSearchParams('file='+(stockFiles.length+1))),-1);
   offers.push(entry);

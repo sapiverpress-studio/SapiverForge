@@ -1,0 +1,24 @@
+name: Pause split-file Kite release before production
+on:
+  push:
+    branches: [release/make-a-kite-20261221]
+    paths: [.github/workflows/hold-split-kite.yml]
+permissions:
+  actions: write
+  contents: read
+jobs:
+  hold:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Cancel only the superseded Kite release, before Netlify starts
+        run: |
+          set -euo pipefail
+          target=50743732419
+          base=repos/sapiverpress-studio/SapiverForge/actions/runs
+          gh api "$base/$target" | jq -e '.head_sha=="2a12cba7d0c3843c29e392e0453bebb6393af37a" and .head_branch=="release/make-a-kite-20261221" and .status!="completed"' >/dev/null
+          gh api "$base/$target/jobs" | jq -e '.jobs|length==1 and .[0].id==156584634290 and any(.[0].steps[]; .name=="Publish once and verify the site and checkout choices" and (.status=="pending" or .status=="queued"))' >/dev/null
+          gh api -X POST "$base/$target/cancel" --silent
+          echo KITE_SUPERSEDED_RUN_CANCELLATION_REQUESTED

@@ -64,20 +64,13 @@ for(const [slug,p] of Object.entries(titles)){
 assert.deepEqual(Object.keys(guides),stats.guideTitles);
 assert.deepEqual(replacements(P,editions,guides),changes);
 let checkedCount=0;
-const remember=new Map();
 for(const [slug,ages] of Object.entries(editions))for(const [age,g] of Object.entries(ages)){
  assert.equal(g.pageCount,41);assert.ok(g.worstMse<=stats.maxMse);
  const f=g.file;assert.equal(f.kind,'pdf');assert.ok(f.size<19_500_000);assert.ok(f.key.startsWith(slug+'-ages-'+age+'-complete-'));
  const b=await storageRetry('Verify '+slug+' '+age,()=>checked(f));
  assert.equal(b.subarray(0,5).toString(),'%PDF-');checkedCount++;
- if(slug==='float-or-sink')remember.set(f.key,b);
 }
 assert.equal(checkedCount,41);
-const previous=map.get('float-or-sink');
-assert.equal(previous.files.length,6);
-for(const f of previous.files)remember.set(f.key,await storageRetry('Verify previous Float or Sink delivery',()=>checked(f)));
-const oldZip=map.get('robot-building');
-for(const f of oldZip.files)remember.set(f.key,await storageRetry('Verify previous Robot Building delivery',()=>checked(f)));
 for(const f of Object.values(guides).flat())await storageRetry('Verify existing guide',()=>checked(f));
 apply(pro,changes);
 const downloads=updatePackDescriptions(join(pro,'public'),editions,guides);
@@ -98,53 +91,8 @@ for(const [i,n] of NP.entries()){
  n.files.forEach((_,k)=>assert.equal(packFileIndex(n,n.files,new URLSearchParams('file='+(k+1))),k));
  assert.ok(packFormat(n).includes('PDF'));
 }
-// Full checkout receipt and download handler tested with synthetic paid records and
-// verified private files. Test fetch never reaches Stripe and never sends email.
-const {liveHandler}=await fresh('phonics-live.mjs');
-const {priceBinding,recoveryLink}=await fresh('fulfillment.mjs');
-const browser='b'.repeat(64), secret='a'.repeat(64), terms='Synthetic paid receipt for release regression';
-const id='cs_live_'+'A'.repeat(24), pi='pi_'+'B'.repeat(24);
-const packBySlug=slug=>NP.find(x=>x.slug===slug);
-async function receiptTest(slug,older,expectCount){
- const pack=packBySlug(slug), prior=map.get(slug), paid=older?prior:pack;
- assert.equal(paid.files.length,expectCount);
- const meta={terms_version:paid.version,asset_sha256:paid.sha,sku:pack.sku,instant_download:'yes',instant_download_at:new Date().toISOString(),terms_digest:hash(terms),browser_hash:hash(browser)};
- const priceId=paid.priceId??'price_FIXTUREEXAMPLE';
- const price={id:priceId,product:pack.productId,livemode:true,unit_amount:pack.pence,currency:'gbp',type:'one_time'};
- if(!paid.priceId)meta.price_binding=priceBinding(secret,paid,priceId,meta);
- const country={country:'GB'};
- const session={id,livemode:true,mode:'payment',status:'complete',payment_status:'paid',currency:'gbp',amount_total:pack.pence,payment_intent:pi,customer_details:{email:'buyer@example.com',address:country},metadata:meta,line_items:{has_more:false,data:[{quantity:1,price,amount_total:pack.pence,currency:'gbp'}]}};
- const payment={id:pi,livemode:true,currency:'gbp',amount:pack.pence,amount_received:pack.pence,capture_method:'manual',status:'succeeded',latest_charge:{payment_method_details:{type:'card'},billing_details:{address:country},paid:true,captured:true,amount_refunded:0,disputed:false}};
- const env=k=>({STRIPE_PHONICS_LIVE_KEY:'sk_'+'live_'+'Z'.repeat(24),STRIPE_PHONICS_LIVE_WEBHOOK_SECRET:'whsec_'+'T'.repeat(24),PHONICS_LIVE_RECOVERY_KEY:secret,PHONICS_LIVE_MAILERSEND_API_KEY:'mock-only',PHONICS_LIVE_FULFILLMENT_READY:'true',PHONICS_MULTI_PACK_CHECKOUT:'enabled',PHONICS_LIVE_CHECKOUT:'enabled'})[k];
- const fn=liveHandler({pack,env,makeStore:()=>({loadTerms:async x=>x===hash(terms)?terms:null,outbox:{read:async()=>null},readPdf:async key=>remember.get(key)??null}),fetcher:async (value,opts)=>{
-  assert.equal(opts.method,'GET');const u=new URL(value);
-  assert.equal(u.origin,'https://api.stripe.com');
-  if(u.pathname==='/v1/checkout/sessions/'+id)return Response.json(session);
-  if(u.pathname==='/v1/payment_intents/'+pi)return Response.json(payment);
-  throw Error('Unexpected synthetic provider path');
- }});
- const baseUrl=origin+'/api/phonics-live?pack='+slug+'&session_id='+id;
- const headers={cookie:'__Host-phonics_live_order_'+slug+'='+browser};
- const receipt=await fn(new Request(baseUrl+'&action=receipt',{headers}));
- assert.equal(receipt.status,200,slug+' receipt '+older);
- const text=await receipt.text();assert.match(text,/Payment confirmed/);
- for(const [i,f] of paid.files.entries()){
-  assert.ok(text.includes(f.name),slug+' file name');
-  const path=baseUrl+'&action=download&file='+(i+1);
-  const resp=await fn(new Request(path,{headers:{...headers,range:'bytes=0-7'}}));
-  assert.equal(resp.status,206,slug+' download '+older+' #'+i);
-  assert.equal(resp.headers.get('content-type'),f.kind==='zip'?'application/zip':'application/pdf');
-  assert.deepEqual(Buffer.from(await resp.arrayBuffer()),remember.get(f.key).subarray(0,8));
- }
- const denied=await fn(new Request(baseUrl+'&action=download&file=1'));assert.equal(denied.status,403);
- const recovery=new URL(recoveryLink(id,secret,Date.now(),pack));
- const recovered=await fn(new Request(recovery,{method:'POST',headers:{origin,'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({proof:recovery.hash.slice(1)})}));
- assert.equal(recovered.status,303);
-}
-await receiptTest('float-or-sink',true,6);
-await receiptTest('float-or-sink',false,3);
-await receiptTest('float-or-sink-ages-4-5',false,1);
-await receiptTest('robot-building',true,5);
+// Use a fresh Node process so the original catalog imports cannot be cached.
+execFileSync(process.execPath,[join(src,'receipt-replay.mjs'),pro],{input:JSON.stringify([map.get('float-or-sink'),map.get('robot-building'),map.get('float-or-sink-ages-4-5')]),stdio:['pipe','inherit','inherit'],timeout:180000});
 console.log('PREDEPLOY_APPROVED_ACTIVITY_STOCK_AND_RECEIPTS_VERIFIED '+checkedCount+' files; '+Object.keys(changes).length+' offer mappings');
 const keep=['/shop/','/shop/activity-packs/','/shop/books/','/shop/phonics-packs/','/shop/accessories/','/shop/for-grown-ups/','/shop/merch/library-bag/','/shop/activity/make-a-kite/'];
 const html=async p=>storageRetry('Public GET '+p,async()=>{

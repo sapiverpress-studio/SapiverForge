@@ -165,6 +165,8 @@ jobs:
           s=s.replace("base='6b28ca21c694ec2e32dbd0cc'","base='6b28da4b9ae1a7748eb41bef',activitySourceBase='6b28ca21c694ec2e32dbd0cc'")
           s=s.replace("'/'+source+'.json'","'/'+source+'.json'").replace("'activity-single-pdf/'+base","'activity-single-pdf/'+activitySourceBase")
           s=s.replace('assert.equal(stats.base,base);','assert.equal(stats.base,activitySourceBase);')
+          assert s.count('assert.equal(downloads.length,stats.copyUpdated);')==1
+          s=s.replace('assert.equal(downloads.length,stats.copyUpdated);','assert.equal(downloads.length,0,\'Current live Activity Pack wording must not be modified\');')
           s=s[:s.index("const keep=['/shop/'")]
           p.with_name('replay-only.mjs').write_text(s)
           PY

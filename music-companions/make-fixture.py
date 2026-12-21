@@ -21,7 +21,7 @@ swap("assert.equal((await h(request(p,'download','&session_id='+sess+'&file=1',r
  }
  if(p.musicCompanion){
   const f=p.files.at(-1),save=storeFiles.get(f.key);storeFiles.delete(f.key);
-  assert.deepEqual(await (await h(request(p,'status'))).json(),{ready:false});
+  assert.equal((await start('yes')).status,503);assert.equal(writes.length,1);
   storeFiles.set(f.key,save);
   const savedSku=meta.sku;meta.sku='unmatched';assert.equal((await h(request(p,'download','&session_id='+sess+'&file=1',auth))).status,403);meta.sku=savedSku;
  }""")

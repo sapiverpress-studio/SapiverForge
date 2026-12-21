@@ -184,7 +184,7 @@ jobs:
           pro="$GITHUB_WORKSPACE/production"
           node "$src/stock.mjs" "$pro" "$RUNNER_TEMP/companion-input" "$RUNNER_TEMP/companion-fixtures"
           python "$src/patch-pages.py" "$pro/public" "$RUNNER_TEMP/companion-input"
-      - name: Verify booked prices, receipts and protected downloads without any charge
+      - name: Verify offers, recovered receipts and incomplete stock without charging
         run: |
           set -euo pipefail
           src="$GITHUB_WORKSPACE/release-source"

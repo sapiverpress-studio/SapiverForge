@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {readFileSync,readdirSync} from 'node:fs';
+import {join} from 'node:path';
+const [work]=process.argv.slice(2);
+const site='47bda30e-4698-4cf5-bcd4-d59785e1f399',base='6b2916f5ca37bae2b8b86a75',token=process.env.NETLIFY_AUTH_TOKEN;
+assert.ok(token&&process.env.GITHUB_REPOSITORY==='sapiverpress-studio/SapiverForge'&&process.env.RELEASE_INTENT==='seven-companions-matching-pair-199');
+const offers=JSON.parse(readFileSync(join(work,'offers.json')));
+assert.equal(offers.length,22);
+const home='https://suite.sapiverpress.co.uk';
+const retry=async fn=>{for(let i=0;;i++)try{return await fn()}catch(e){if(i>=3||e instanceof assert.AssertionError)throw e;await new Promise(r=>setTimeout(r,600*(2**i)));}};
+const get=async url=>fetch(url,{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(40_000)});
+const api=async p=>retry(async()=>{const r=await fetch('https://api.netlify.com/api/v1/'+p,{headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(30_000)});if(!r.ok)throw Error('Netlify HTTP '+r.status);return r.json()});
+const txt=async p=>retry(async()=>{const r=await get(home+p);if(!r.ok)throw Error('Shop HTTP '+r.status+' at '+p);return r.text()});
+const H=x=>createHash('sha256').update(x).digest('hex');
+const keep=['/shop/','/shop/activity-packs/','/shop/phonics-packs/','/shop/accessories/','/shop/for-grown-ups/','/shop/merch/library-bag/','/shop/activity/make-a-kite/','/shop/books/music-house-bundle/'];
+const original=await Promise.all(keep.map(async u=>H(await txt(u))));
+const paths=['/shop/books/','/shop/books/activity-packs/'];
+for(const p of offers.filter(o=>o.musicCompanion&&!o.musicPair))paths.push('/shop/books/'+p.storySlug+'/','/shop/books/activity-packs/'+p.storySlug+'/');
+for(const path of paths){
+ const fsPath=join('public',path);
+ const html=readFileSync(join(fsPath,'index.html'),'utf8');
+ assert.ok(!/href="[^"]*\.(pdf|zip)/i.test(html),path);
+ assert.ok(!readdirSync(fsPath).some(f=>/\.(pdf|zip)$/i.test(f)),path);
+}
+const names=d=>d.available_functions.map(f=>f.n+':'+f.r).sort();
+const before=names(await api('deploys/'+base));
+assert.equal((await api('sites/'+site)).published_deploy.id,base,'Site has changed; do not overwrite');
+console.log('COMPANION_DEPLOY_STARTING');
+const raw=execFileSync('npx',['--yes','netlify-cli@27.5.2','deploy','--prod','--no-build','--dir=public','--site='+site,'--json','--message=Hen and Bea book companion packs'],{encoding:'utf8',maxBuffer:4_000_000,timeout:600_000});
+const id=JSON.parse(raw.slice(raw.indexOf('{'),raw.lastIndexOf('}')+1)).deploy_id;
+assert.match(id,/^[a-f0-9]{24}$/);assert.notEqual(id,base);
+console.log('COMPANION_DEPLOY_CREATED '+id);
+assert.deepEqual(names(await api('deploys/'+id)),before);
+assert.equal((await api('sites/'+site)).published_deploy.id,id);
+assert.deepEqual(await Promise.all(keep.map(async u=>H(await txt(u)))),original);
+for(const path of paths)assert.equal(H(await txt(path)),H(readFileSync(join('public',path,'index.html'))));
+for(let i=0;i<offers.length;i+=3)await Promise.all(offers.slice(i,i+3).map(async o=>{
+ const u='/api/phonics-live?pack='+o.slug;
+ assert.deepEqual(JSON.parse(await txt(u+'&action=status')),{ready:true},o.slug);
+ const review=await txt(u+'&action=review');
+ assert.ok(review.includes('£'+(o.pence/100).toFixed(2))&&review.includes('instant_download'),o.slug);
+ assert.equal((await get(home+u+'&action=download&file=1')).status,403,o.slug);
+}));
+console.log('COMPANION_DEPLOY_LIVE_VERIFIED '+id);

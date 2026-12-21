@@ -1,0 +1,216 @@
+name: Publish corrected Music House book downloads
+on:
+  push:
+    branches: [release/music-accuracy-20261221]
+    paths: [.github/workflows/publish-music-accuracy.yml]
+permissions:
+  contents: read
+concurrency:
+  group: sapiver-direct-shop-production
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.run_attempt == 1 && github.repository == 'sapiverpress-studio/SapiverForge'
+    runs-on: ubuntu-latest
+    timeout-minutes: 42
+    env:
+      MUSIC_BASELINE: '6b28da4b9ae1a7748eb41bef'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: release-source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /music-accuracy/
+            /kite-release/
+            /legacy-pack-stage/
+            /activity-options-release/
+            /music-book-release/
+            /scripts/repair-activity-shelf.mjs
+            /scripts/apply-activity-previews.mjs
+      - uses: actions/checkout@v4
+        with:
+          ref: 55759a7584aff534f04d67d254ccb19e7099d653
+          path: production
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 708e0023fb5831ee37a329aa71e3609fa8ab8e4d
+          path: current-source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lib/phonics-live/
+            /netlify/functions/phonics-live.mjs
+            /netlify/functions/first-sounds-operations.mjs
+            /netlify/functions/shop-sales.mjs
+            /netlify/functions/shop-sales-refresh.mjs
+            /scripts/verify-companion-live-baseline.mjs
+            /release-transfer-20261217/release-catalog.json
+            /test/phonics-live/
+      - uses: actions/checkout@v4
+        with:
+          ref: 2c08345fd0c29ad4d53cf0bc78182d72b57a73c9
+          path: companion-source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lib/activity-house/
+            /lib/companion-book-route.mjs
+            /netlify/functions/companion-book.mjs
+      - uses: actions/checkout@v4
+        with:
+          ref: 11dbe5138ce739384b12bfa09e0e4ebecd941bcb
+          path: reviewed-listing
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /notes/route-library-bag-webhook.mjs
+      - uses: actions/checkout@v4
+        with:
+          ref: 1b622c97fcb9a9d5f11a9a2c707fd8145aee23f0
+          path: verified-colouring
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /dino-colouring-20261219/stock.json
+            /dino-colouring-20261219/old-stock.json
+            /final-colouring-20261219/*.mjs
+            /final-colouring-20261219/*.json
+            /lib/physical-shop/
+            /netlify/functions/library-bag.mjs
+            /test/physical-shop/
+            /notes/shop-navigation/isolate-navigation.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify and rebuild the exact existing production snapshot
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          STRIPE_CATALOG_WRITE_KEY: ${{ secrets.STRIPE_CATALOG_WRITE_KEY }}
+        run: |
+          set -euo pipefail
+          src="$GITHUB_WORKSPACE/release-source"
+          pro="$GITHUB_WORKSPACE/production"
+          sed "s/6b26555ee71c800430dd0b25/$MUSIC_BASELINE/g" "$src/music-book-release/release/reconcile-baseline.sh" > "$RUNNER_TEMP/kite-baseline.sh"
+          bash "$RUNNER_TEMP/kite-baseline.sh"
+          node "$src/activity-options-release/recover-music.mjs" "$src/music-book-release/shop" "$RUNNER_TEMP/existing-music.json"
+          node "$src/music-book-release/shop/patch-checkout.mjs" "$pro" "$RUNNER_TEMP/existing-music.json"
+      - name: Install PDF inspection tooling
+        run: command -v pdfinfo >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y poppler-utils)
+      - name: Recover 33 existing age prices without changing existing stock or prices
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          STRIPE_CATALOG_WRITE_KEY: ${{ secrets.STRIPE_CATALOG_WRITE_KEY }}
+          ENABLE_APPROVED_AGE_RELEASE: individual-ages-199-keep-live-bundles
+        run: |
+          set -euo pipefail
+          src="$GITHUB_WORKSPACE/release-source"
+          pro="$GITHUB_WORKSPACE/production"
+          age="$src/activity-options-release"
+          python3 - "$age/age-stock.mjs" "$RUNNER_TEMP/age-recovery.mjs" "$MUSIC_BASELINE" <<'PY'
+          import sys
+          from pathlib import Path
+          src, dst, base = sys.argv[1:]
+          p = Path(src).read_text().replace('6b26c14141e1536c6c74c19a',base)
+          a = " if(values){headers['Content-Type']='application/x-www-form-urlencoded';headers['Idempotency-Key']=id;}"
+          b = '    if(data===null)await stock.set(f.key,bytes,{onlyIfNew:true,metadata:{sha256:f.sha,contentType:\'application/pdf\'}});'
+          assert p.count(a)==1 and p.count(b)==1
+          p=p.replace(a," assert.equal(values,undefined,'Existing price is absent; do not recreate it');")
+          p=p.replace(b,"    assert.ok(data,'Existing individual-edition stock missing');")
+          Path(dst).write_text(p)
+          PY
+          node "$RUNNER_TEMP/age-recovery.mjs" "$pro" "$age" "$RUNNER_TEMP/age-stock" --preflight
+          node "$RUNNER_TEMP/age-recovery.mjs" "$pro" "$age" "$RUNNER_TEMP/age-stock" --stage
+          node "$age/patch-age-checkout.mjs" "$pro" "$RUNNER_TEMP/age-stock/activity-age-offers.json"
+      - name: Replay the existing Kite offers without writing Stripe or changing the site
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          STRIPE_CATALOG_WRITE_KEY: ${{ secrets.STRIPE_CATALOG_WRITE_KEY }}
+        run: |
+          set -euo pipefail
+          src="$GITHUB_WORKSPACE/release-source/kite-release"
+          cp "$src/data.json" "$RUNNER_TEMP/data.json"
+          python3 - "$src/launch.mjs" "$RUNNER_TEMP/kite-read.mjs" "$MUSIC_BASELINE" <<'PY'
+          import sys
+          from pathlib import Path
+          a,b,base=sys.argv[1:]
+          s=Path(a).read_text().replace('6b277e66b59b0ab76eb61c49',base)
+          pos=s.index("if(mode==='publish')")
+          s=s[:pos]
+          s=s.replace("assert.ok(['acquire','stock','activate','publish'].includes(mode));","assert.equal(mode,'activate');")
+          mark="  if(form){headers['Content-Type']='application/x-www-form-urlencoded';headers['Idempotency-Key']=id;}"
+          assert s.count(mark)==1
+          s=s.replace(mark,"  assert.equal(form,undefined,'No catalogue writes allowed');")
+          Path(b).write_text(s)
+          PY
+          mkdir -p "$RUNNER_TEMP/kite-private"
+          node "$RUNNER_TEMP/kite-read.mjs" "$GITHUB_WORKSPACE/production" "$RUNNER_TEMP/kite-private" activate
+      - name: Rebuild the same approved activity delivery mappings without changing them
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          src="$GITHUB_WORKSPACE/release-source"
+          pro="$GITHUB_WORKSPACE/production"
+          python - "$src/legacy-pack-stage/publish.mjs" <<'PY'
+          from pathlib import Path
+          import sys
+          p=Path(sys.argv[1])
+          s=p.read_text()
+          assert s.count("base='6b28ca21c694ec2e32dbd0cc'")==1
+          s=s.replace("base='6b28ca21c694ec2e32dbd0cc'","base='6b28da4b9ae1a7748eb41bef',activitySourceBase='6b28ca21c694ec2e32dbd0cc'")
+          s=s.replace("'/'+source+'.json'","'/'+source+'.json'").replace("'activity-single-pdf/'+base","'activity-single-pdf/'+activitySourceBase")
+          s=s.replace('assert.equal(stats.base,base);','assert.equal(stats.base,activitySourceBase);')
+          s=s[:s.index("const keep=['/shop/'")]
+          p.with_name('replay-only.mjs').write_text(s)
+          PY
+          node "$src/legacy-pack-stage/replay-only.mjs" "$pro"
+      - name: Install the exact fonts and PDF libraries
+        run: |
+          set -euo pipefail
+          w="$RUNNER_TEMP/music-accuracy"
+          mkdir -p "$w/maze-revision"
+          curl -fsSL --retry 4 https://software.sil.org/downloads/r/andika/Andika-7.000.zip -o "$w/and.zip"
+          unzip -jo "$w/and.zip" '*/Andika-Regular.ttf' '*/Andika-Bold.ttf' '*/Andika-Italic.ttf' -d "$w/maze-revision"
+          cd "$w/maze-revision"
+          printf '%s\n' '3ad43a77a29ea060528be69a9e0e81c9dbbe8dff894a26ae1818d3c472393319  Andika-Bold.ttf' 'b5a2d47f6205a6b885e5a8ff6a29b5430c35222dc4dfe27158a0da3e9f853580  Andika-Italic.ttf' '27484fdc98d0d63f90407f8266e28295f6fb16d2b13c5024df0214f17152919a  Andika-Regular.ttf' | sha256sum -c
+          python -m pip install 'PyMuPDF==1.26.6' 'numpy==2.3.5' 'Pillow==11.3.0'
+      - name: Rebuild corrected books from exact paid stock and verify private replacements
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          src="$GITHUB_WORKSPACE/release-source"
+          pro="$GITHUB_WORKSPACE/production"
+          node "$src/music-accuracy/stage-stock.mjs" "$pro" "$RUNNER_TEMP/music-accuracy"
+      - name: Verify new and older receipts without making a charge or sending mail
+        run: |
+          set -euo pipefail
+          src="$GITHUB_WORKSPACE/release-source"
+          pro="$GITHUB_WORKSPACE/production"
+          wrk="$RUNNER_TEMP/music-accuracy"
+          cp "$src/music-book-release/shop/test-book-checkout.mjs" "$wrk/test-book.mjs"
+          node "$wrk/test-book.mjs" "$pro" "$wrk/fixture-pdf"
+          python - "$wrk/test-book.mjs" <<'PY'
+          from pathlib import Path
+          import sys
+          p=Path(sys.argv[1])
+          s=p.read_text()
+          marker="const meta={sku:p.sku, browser_hash:H(browser), asset_sha256:p.sha,"
+          assert s.count(marker)==1
+          s=s.replace(marker,"const before=JSON.parse(readFileSync(new URL('./before-music.json',import.meta.url))).find(x=>x.slug===p.slug);\n const meta={sku:p.sku, browser_hash:H(browser), asset_sha256:before.sha,")
+          p.with_name('test-old-receipt.mjs').write_text(s)
+          PY
+          node "$wrk/test-old-receipt.mjs" "$pro" "$wrk/fixture-pdf"
+          echo MUSIC_ALL_NEW_AND_OLDER_RECEIPTS_CHECKED
+      - name: Publish once and verify revised download routes
+        working-directory: production
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          node "$GITHUB_WORKSPACE/release-source/music-accuracy/publish.mjs"

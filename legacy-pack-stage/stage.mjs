@@ -80,16 +80,36 @@ for(const [i,n] of NP.entries()){
  n.files.forEach((_,k)=>assert.equal(packFileIndex(n,n.files,new URLSearchParams('file='+(k+1))),k));
 }
 await confirm();
-for(const g of Object.values(editions))for(const {file:f} of Object.values(g)){
- const bytes=fs.readFileSync(join(tmp,f.key));safe(f);assert.equal(hash(bytes),f.sha);
- const old=await stock.get(f.key,{type:'arrayBuffer'});
- if(!old)await stock.set(f.key,bytes,{onlyIfNew:true,metadata:{sha256:f.sha,contentType:'application/pdf'}});
- await checked(f);
+async function storageRetry(label,fn){
+ for(let attempt=1;;attempt++){
+  try{return await fn();}
+  catch(e){
+   if(attempt===5||e instanceof assert.AssertionError)throw new Error(label+' failed after '+attempt+' attempt(s): '+(e.cause?.code??e.code??e.name),{cause:e});
+   console.log(label+' retry '+attempt+': '+(e.cause?.code??e.code??e.name));
+   await new Promise(resolve=>setTimeout(resolve,500*2**attempt));
+  }
+ }
 }
+console.log('All '+stats.editions+' PDFs and '+stats.offers+' offer mappings passed, starting private storage readback.');
+let stored=0;
+for(const [title,g] of Object.entries(editions))for(const [age,{file:f}] of Object.entries(g)){
+ const bytes=fs.readFileSync(join(tmp,f.key));safe(f);assert.equal(hash(bytes),f.sha);
+ await storageRetry('Private PDF '+title+' '+age,async()=>{
+  const old=await stock.get(f.key,{type:'arrayBuffer'});
+  if(!old)await stock.set(f.key,new Uint8Array(bytes),{onlyIfNew:true,metadata:{sha256:f.sha,contentType:'application/pdf'}});
+  await checked(f);
+ });
+ stored++;
+ if(stored%5===0||stored===stats.editions)console.log('Private PDF readback verified '+stored+'/'+stats.editions);
+}
+assert.equal(stored,stats.editions);
 await confirm();
 const manifest={stats,editions,changes,sourceCommit:process.env.GITHUB_SHA};
 const manifestId='activity-single-pdf/'+base+'/'+process.env.GITHUB_SHA+'.json';
 const body=JSON.stringify(manifest);
-await audit.set(manifestId,body,{onlyIfNew:true});
-assert.equal(await audit.get(manifestId,{type:'text'}),body);
+await storageRetry('Private release manifest',async()=>{
+ const existing=await audit.get(manifestId,{type:'text'});
+ if(existing===null)await audit.set(manifestId,body,{onlyIfNew:true});
+ assert.equal(await audit.get(manifestId,{type:'text'}),body);
+});
 console.log('ACTIVITY_SINGLE_PDF_READY_NOT_DEPLOYED '+JSON.stringify(stats));

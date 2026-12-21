@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
 const site='47bda30e-4698-4cf5-bcd4-d59785e1f399',account='68fe379a6eae166922e06395';
 const baseline='6b2916f5ca37bae2b8b86a75',token=process.env.NETLIFY_AUTH_TOKEN;
-const key='MUSIC_COMPANION_RELEASE_TRANSFER_20261221';
+const key='MUSIC_COMPANION_RELEASE_TRANSFER_FINAL_20261221';
 const input=process.argv[2];
 const src=dirname(fileURLToPath(import.meta.url));
 const manifest=JSON.parse(fs.readFileSync(join(src,'release-integrity.json')));

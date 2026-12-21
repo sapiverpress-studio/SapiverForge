@@ -153,3 +153,5 @@ jobs:
           set -euo pipefail
           python -m pip install 'PyMuPDF==1.26.6' 'Pillow==13.0.0'
           node "$GITHUB_WORKSPACE/release-source/legacy-pack-stage/stage.mjs" "$GITHUB_WORKSPACE/production" "$RUNNER_TEMP/direct-pdf"
+
+# Explicit staging entry point: no Netlify deploy and no Stripe writes.

@@ -5,6 +5,7 @@ import {pathToFileURL,fileURLToPath} from 'node:url';
 import {createRequire} from 'node:module';
 import {spawnSync} from 'node:child_process';
 import {apply,hash,replacements} from './apply.mjs';
+import {updatePackDescriptions} from './mark-single-pdf.mjs';
 const [pro,tmp]=process.argv.slice(2).map(x=>resolve(x));
 const src=dirname(fileURLToPath(import.meta.url));
 const site='47bda30e-4698-4cf5-bcd4-d59785e1f399',base='6b28ca21c694ec2e32dbd0cc';
@@ -63,8 +64,9 @@ for(const g of Object.values(changes)){
  assert.equal(g.sha,hash(JSON.stringify(g.files)));
 }
 apply(pro,changes);
+stats.copyUpdated=updatePackDescriptions(join(pro,'public'),editions,guides).length;
 const {DIRECT_PACKS:NP}=await import(pathToFileURL(join(root,'pack-catalog.mjs')).href+'?staged');
-const {packFileLimit,packPage,packFileIndex,deliveryPackForOrder,packFiles}=await import(pathToFileURL(join(root,'seller-policy.mjs')).href);
+const {packFileLimit,packPage,packFileIndex,deliveryPackForOrder,packFiles}=await import(pathToFileURL(join(root,'seller-policy.mjs')).href+'?staged');
 assert.equal(NP.length,70);
 for(const [i,n] of NP.entries()){
  const p=P[i];

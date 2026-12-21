@@ -33,7 +33,7 @@ export function apply(root, changes) {
  fs.writeFileSync(join(lib,'single-pdf-catalog.mjs'),'export const DELIVERY_UPDATES=Object.freeze('+JSON.stringify(changes,null,2)+');\n');
  edit('seller-policy.mjs',[
   ['export const validPackHash=', 'export function deliveryPackForOrder(pack, metadata){\n const p=pack.previousDelivery;\n if(!p||metadata?.terms_version!==p.version)return pack;\n if(metadata.asset_sha256!==p.sha&&!p.legacy.includes(metadata.asset_sha256))return pack;\n return {...pack,...p,previousDelivery:undefined,singlePdfPerAge:false};\n}\nexport const validPackHash='],
-  ["export const packFormat=pack=>pack.phonicsBundle?", "export const packFormat=pack=>pack.singlePdfPerAge?(pack.bundle?'Three A4 PDFs, one per age (4–5, 5–6 and 6–7)'+(pack.files.length>3?' + Start Here guide':''):'One complete 41-page A4 PDF'):pack.phonicsBundle?"],
+  ["export const packFormat=pack=>", "export const packFormat=pack=>pack.singlePdfPerAge?(pack.bundle?'Three A4 PDFs, one per age (4–5, 5–6 and 6–7)'+(pack.files.length>3?' + Start Here guide':''):'One complete 41-page A4 PDF'):"],
   ["pack.phonicsBundle?'':' (printable activities in PDF/ZIP format)'", "pack.phonicsBundle||pack.singlePdfPerAge?'':' (printable activities in PDF/ZIP format)'"],
   ["pack.files&&!pack.phonicsBundle?' Extract any ZIP", "pack.files&&!pack.phonicsBundle&&!pack.singlePdfPerAge?' Extract any ZIP"]
  ]);

@@ -69,13 +69,23 @@ def convert(raw):
     seen.add(x[0])
     im=d.extract_image(x[0])
     if im and im['ext'] in ('jpeg','png') and im.get('colorspace') in (1,3):
-     imgs.append((x[0],im['image'],(x[2],x[3])))
+     raw_length=len(d.xref_stream_raw(x[0]))
+     if im['ext']=='png':
+      # extract_image can silently convert single-component ICC images to RGB.
+      # Preserve actual PDF sample components, including the unchanged ICC profile.
+      if d.xref_get_key(x[0],'Filter')[1]!='/FlateDecode' or d.xref_get_key(x[0],'DecodeParms')[1] not in ('null','<<>>') or x[4]!=8:continue
+      sample=d.xref_stream(x[0]); channels=im['colorspace']
+      if len(sample)!=x[2]*x[3]*channels:continue
+      raster=Image.frombytes('L' if channels==1 else 'RGB',(x[2],x[3]),sample)
+      data=io.BytesIO();raster.save(data,format='PNG')
+      im['image']=data.getvalue()
+     imgs.append((x[0],im['image'],(x[2],x[3]),raw_length))
   if len(raw)<MAX:return raw,0.0,0
-  imgs.sort(key=lambda x:-len(x[1]))
-  chosen={x:len(b) for x,b,_ in imgs}; overhead=len(raw)-sum(chosen.values()); estimate=len(raw)
+  imgs.sort(key=lambda x:-x[3])
+  chosen={x:n for x,b,_,n in imgs}; overhead=len(raw)-sum(chosen.values()); estimate=len(raw)
   target=MAX-90000
-  for q in (87,83,79,75,71,67,63,59,55):
-   for x,b,wh in imgs:
+  for q in (87,83,79,75,71,67,63,59,55,51,47):
+   for x,b,wh,_ in imgs:
     with Image.open(io.BytesIO(b)) as im:
      assert im.size==wh
      if im.mode not in ('L','RGB'):continue

@@ -40,10 +40,12 @@ const stock=getStore({siteID:site,token:process.env.NETLIFY_AUTH_TOKEN,consisten
 const trusted=f=>({...f,key:'make-a-kite-'+f.age+'-part-'+f.part+'-'+f.sha+'.pdf',kind:'pdf',name:'Hen and Bea Make a Kite Ages '+f.age+' Part '+f.part+'.pdf'});
 const descriptors=data.files.map(trusted);
 if(mode==='stock'){
- const filename=join(input,'transfer.zip');
- assert.equal(H(fs.readFileSync(filename)),data.zipSha);
- const list=execFileSync('unzip',['-Z1',filename],{encoding:'utf8'}).trim().split('\n');
- assert.deepEqual(list,data.files.map(f=>f.name));execFileSync('unzip',['-q',filename,'-d',input]);
+ fs.mkdirSync(input,{recursive:true,mode:0o700});
+ for(const [i,d] of descriptors.entries()){
+  const value=await stock.get(d.key,{type:'arrayBuffer'});assert.ok(value,'Verified private stock absent');
+  const bytes=Buffer.from(value);assert.equal(bytes.length,d.size);assert.equal(H(bytes),d.sha);
+  fs.writeFileSync(join(input,data.files[i].name),bytes,{mode:0o600});
+ }
  for(const age of ['4-5','5-6','6-7']){
   let count=0;
   for(const f of data.files.filter(f=>f.age===age)){
@@ -63,6 +65,11 @@ if(mode==='stock'){
 if(mode==='activate'){
  const checkout=join(root,'lib/phonics-live');
  const imported=await import(pathToFileURL(join(checkout,'pack-catalog.mjs')).href);
+ const policyPath=join(checkout,'seller-policy.mjs');
+ const oldPolicy=fs.readFileSync(policyPath,'utf8');
+ const exact="'hen-bea-woodland-tracks-direct-v1']);";
+ assert.equal(oldPolicy.split(exact).length,2);
+ fs.writeFileSync(policyPath,oldPolicy.replace(exact,"'hen-bea-woodland-tracks-direct-v1','hen-bea-make-a-kite-direct-v1']);"));
  const policy=await import(pathToFileURL(join(checkout,'seller-policy.mjs')).href);
  assert.equal(imported.DIRECT_PACKS.length,66);
  for(const d of descriptors){const b=await stock.get(d.key,{type:'arrayBuffer'});assert.ok(b);assert.equal(H(Buffer.from(b)),d.sha);}

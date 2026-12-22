@@ -1,0 +1,367 @@
+{
+  "searchEntryPoint": {
+    "renderedContent": "<style>\n.container {\n  align-items: center;\n  border-radius: 8px;\n  display: flex;\n  font-family: Google Sans, Roboto, sans-serif;\n  font-size: 14px;\n  line-height: 20px;\n  padding: 8px 12px;\n}\n.chip {\n  display: inline-block;\n  border: solid 1px;\n  border-radius: 16px;\n  min-width: 14px;\n  padding: 5px 16px;\n  text-align: center;\n  user-select: none;\n  margin: 0 8px;\n  -webkit-tap-highlight-color: transparent;\n}\n.carousel {\n  overflow: auto;\n  scrollbar-width: none;\n  white-space: nowrap;\n  margin-right: -12px;\n}\n.headline {\n  display: flex;\n  margin-right: 4px;\n}\n.gradient-container {\n  position: relative;\n}\n.gradient {\n  position: absolute;\n  transform: translate(3px, -9px);\n  height: 36px;\n  width: 9px;\n}\n@media (prefers-color-scheme: light) {\n  .container {\n    background-color: #fafafa;\n    box-shadow: 0 0 0 1px #0000000f;\n  }\n  .headline-label {\n    color: #1f1f1f;\n  }\n  .chip {\n    background-color: #ffffff;\n    border-color: #d2d2d2;\n    color: #5e5e5e;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #f2f2f2;\n  }\n  .chip:focus {\n    background-color: #f2f2f2;\n  }\n  .chip:active {\n    background-color: #d8d8d8;\n    border-color: #b6b6b6;\n  }\n  .logo-dark {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #fafafa 15%, #fafafa00 100%);\n  }\n}\n@media (prefers-color-scheme: dark) {\n  .container {\n    background-color: #1f1f1f;\n    box-shadow: 0 0 0 1px #ffffff26;\n  }\n  .headline-label {\n    color: #fff;\n  }\n  .chip {\n    background-color: #2c2c2c;\n    border-color: #3c4043;\n    color: #fff;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #353536;\n  }\n  .chip:focus {\n    background-color: #353536;\n  }\n  .chip:active {\n    background-color: #464849;\n    border-color: #53575b;\n  }\n  .logo-light {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #1f1f1f 15%, #1f1f1f00 100%);\n  }\n}\n</style>\n<div class=\"container\">\n  <div class=\"headline\">\n    <svg class=\"logo-light\" width=\"18\" height=\"18\" viewBox=\"9 9 35 35\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M42.8622 27.0064C42.8622 25.7839 42.7525 24.6084 42.5487 23.4799H26.3109V30.1568H35.5897C35.1821 32.3041 33.9596 34.1222 32.1258 35.3448V39.6864H37.7213C40.9814 36.677 42.8622 32.2571 42.8622 27.0064V27.0064Z\" fill=\"#4285F4\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 43.8555C30.9659 43.8555 34.8687 42.3195 37.7213 39.6863L32.1258 35.3447C30.5898 36.3792 28.6306 37.0061 26.3109 37.0061C21.8282 37.0061 18.0195 33.9811 16.6559 29.906H10.9194V34.3573C13.7563 39.9841 19.5712 43.8555 26.3109 43.8555V43.8555Z\" fill=\"#34A853\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M16.6559 29.8904C16.3111 28.8559 16.1074 27.7588 16.1074 26.6146C16.1074 25.4704 16.3111 24.3733 16.6559 23.3388V18.8875H10.9194C9.74388 21.2072 9.06992 23.8247 9.06992 26.6146C9.06992 29.4045 9.74388 32.022 10.9194 34.3417L15.3864 30.8621L16.6559 29.8904V29.8904Z\" fill=\"#FBBC05\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 16.2386C28.85 16.2386 31.107 17.1164 32.9095 18.8091L37.8466 13.8719C34.853 11.082 30.9659 9.3736 26.3109 9.3736C19.5712 9.3736 13.7563 13.245 10.9194 18.8875L16.6559 23.3388C18.0195 19.2636 21.8282 16.2386 26.3109 16.2386V16.2386Z\" fill=\"#EA4335\"/>\n    </svg>\n    <svg class=\"logo-dark\" width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" xmlns=\"http://www.w3.org/2000/svg\">\n      <circle cx=\"24\" cy=\"23\" fill=\"#FFF\" r=\"22\"/>\n      <path d=\"M33.76 34.26c2.75-2.56 4.49-6.37 4.49-11.26 0-.89-.08-1.84-.29-3H24.01v5.99h8.03c-.4 2.02-1.5 3.56-3.07 4.56v.75l3.91 2.97h.88z\" fill=\"#4285F4\"/>\n      <path d=\"M15.58 25.77A8.845 8.845 0 0 0 24 31.86c1.92 0 3.62-.46 4.97-1.31l4.79 3.71C31.14 36.7 27.65 38 24 38c-5.93 0-11.01-3.4-13.45-8.36l.17-1.01 4.06-2.85h.8z\" fill=\"#34A853\"/>\n      <path d=\"M15.59 20.21a8.864 8.864 0 0 0 0 5.58l-5.03 3.86c-.98-2-1.53-4.25-1.53-6.64 0-2.39.55-4.64 1.53-6.64l1-.22 3.81 2.98.22 1.08z\" fill=\"#FBBC05\"/>\n      <path d=\"M24 14.14c2.11 0 4.02.75 5.52 1.98l4.36-4.36C31.22 9.43 27.81 8 24 8c-5.93 0-11.01 3.4-13.45 8.36l5.03 3.85A8.86 8.86 0 0 1 24 14.14z\" fill=\"#EA4335\"/>\n    </svg>\n    <div class=\"gradient-container\"><div class=\"gradient\"></div></div>\n  </div>\n  <div class=\"carousel\">\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22AI+model+costs+push+startups+like+Sierra%22+Bloomberg+2026&client=app-vertex-grounding&safesearch=active\">&quot;AI model costs push startups like Sierra&quot; Bloomberg 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Arc+browser%22+%22cybersecurity+arms+race%22+OR+%22bug+fixes+to+spike%22+2026&client=app-vertex-grounding&safesearch=active\">&quot;Arc browser&quot; &quot;cybersecurity arms race&quot; OR &quot;bug fixes to spike&quot; 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Opus+5.6%22+%22Sonnet+5.6%22+Anthropic+2026&client=app-vertex-grounding&safesearch=active\">&quot;Opus 5.6&quot; &quot;Sonnet 5.6&quot; Anthropic 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22The+Browser+Company+shuts+down+its+Arc+browser%22+OR+%22Arc+browser%22+%22David+Pierce%22+2026&client=app-vertex-grounding&safesearch=active\">&quot;The Browser Company shuts down its Arc browser&quot; OR &quot;Arc browser&quot; &quot;David Pierce&quot; 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Loch+Ericht%22+%22Geby+Jaff%22+%22GPT-Ada%22+2026&client=app-vertex-grounding&safesearch=active\">&quot;Loch Ericht&quot; &quot;Geby Jaff&quot; &quot;GPT-Ada&quot; 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22chip+stocks+fall+after+the+House+passes+new+chip+curbs%22+2026&client=app-vertex-grounding&safesearch=active\">&quot;chip stocks fall after the House passes new chip curbs&quot; 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Palo+Alto+Networks%22+%22LevelBlue%22+%22TeamT5%22+%22hitting+capacity%22+2026&client=app-vertex-grounding&safesearch=active\">&quot;Palo Alto Networks&quot; &quot;LevelBlue&quot; &quot;TeamT5&quot; &quot;hitting capacity&quot; 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Pickle%22+%22six-person+startup%22+%22Altos+Ventures%22+2026&client=app-vertex-grounding&safesearch=active\">&quot;Pickle&quot; &quot;six-person startup&quot; &quot;Altos Ventures&quot; 2026</a>\n  </div>\n</div>"
+  },
+  "groundingChunks": [
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH13JK2Av46GKYo9-V1aZdIAPDBYdl0bjRy0jVFoQAmy39vPyhqjFZNwXFEHJlz9q3A63vkd4GtWPJwz3wjxIwhMTFBWZLWZ9PRjtLwUBqj13Q-UCF-mMoMSTUnCl-7yC_7KrK09_uPUYk=",
+        "title": "mashable.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQETHGIlpppHYwyZ2vUp6XV2bBTqwri-ubRs0RdFG93J_4FIz5URSl-0QBmbJvtYpzxLN47Clk7ZmGCwFOpktpEn82BgX7Y2_ZzQNdZpLRl_YKG1QZ8dU7c9-K6p-fU7RqgGVKptxQVxNYZb74u1gAfWCEDSwTYde-yjkX6q",
+        "title": "emergent.sh"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGiy1WDneRLdUMaOVRKnQVEYLYJscbqR2d9tjdumJWfgvLcDckM7llxRoJ2MgcaBMF_XNsDpmSDlHXoNBZMCdn9rGEpbOcjabfDOZ6lC9c8PEXPXIUnP1uQOdG1rjmkn6lXeedkANZWeA==",
+        "title": "biggo.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFsupN4ixURqElHYdWpHW1kSiNPKETtQ05koceZMuxufJCYIVLaQsZm9R2DkSV6i9J0M565FgKCsYWGAd-d9Xe_CXjW4q5oz0g9d2kxX_Sas-TCDpXzoeoQhQ==",
+        "title": "techmeme.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF9soXMvPYWV8bHFjifxIG2H_8m1ZcpB5qDCRj4ZxzYxwJikBA-P2Qf8Okt-9QqshjZGbKTVpZDZNNkbIhwX8Vv2fFH95cWh-dZQrj57YHIK2ixSA9XGbrfRj7CVsqScZrCmZrLNAO53sPslvye0y2mTZSrAW0kyg==",
+        "title": "inteldo.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFHU5ci6t5ZZoc1rVdphw5feOq08BjL0I4jcCYOrbzSMIpC5WBp4rtcPnP3YemjBXBR1XUHWaY9Xz5yrZ4SmkdZ8p_w_v1lf49eCsiCWg6rcLBPPWcHWxlpSMNEYxmaMk7QSpeBinsA2FDBqmJ5s78GVNoGPAX7",
+        "title": "mitchwagner.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG6F-QXoR3wE7tafsYrgUOmNJ4mhpXgVvHbdnzIaRw2rAf2MZq2nSUZItwKhHvLdKlhthjRqma4BNvk0cAgUOVS9UxKl0Mdg1Q77tCaSnZd50kGTRtzoPbu30vKGAvjSeZuZARDQqTeyZepwKF2mA==",
+        "title": "anthropic.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHxNEoPkQmQJNW48kL-nTwW4qQnN3DTrL7Wru9RjQms5Uyf7i3ETmB6OYcqOgUJCXprlqmq2FnrpZ4PDTLtUL6S8akkzqyZi1R_Ts-mdIHLWk7KMZ-nfcWYz662D0muF2HSXafPqCgUtRSLz3gQs1Nba9u6D7y-JcAwX8HEvcmzmKT9Vtg=",
+        "title": "amazon.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHYvODXXYYwSHt5Z-wuN4RCZdtKnztmPueTETRx1X7vxTXwL9KFtrClHMOoKGaqWBq6q2ipc5nZtK_TGd9KroJuiRwcSL_7ZBSQxPtd-nKdASZ99bl2XYNLAbvNQ-9mJpx-X39_ICGeJgHeH3qMOQdZe5Sx2R6Ycrp7G9UV",
+        "title": "claude.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGWQdVgVPVoCsu33WEHwkIPU-e65hoUwNSOt-aRRzrAUgtzsDOV4-m-NYOPPPAqU08pLCu8uvhlhaZ2KA_xlp1bDXJ8bjV1YFnXavjlRa1la3u1OraNKJYN7g==",
+        "title": "techmeme.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGDukGrXo69lGLb_HywjyMFNUqnQUoZ34iIVsnoOtU7eLPDhg2sYPwOiM8CRD_p1B7VdHr590htQmhRILPdHYt7UTqHsRjgU68UVl3e2ZdlPiOo9AmkBtAhWJsCA684VlkuN976o34eQiQOPDwZZpQ91wnU8uof9ypnEyFodOdKAAklbvcsPf8MH6x4KLxHIr6AfnQpEHsWlrPOkw==",
+        "title": "dealroom.co"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGi_N1HyRIhxJGtz31-jQA1-hIJf-ag6rqL7Iz8mICk4GerdpifKbFSIn_3yhw275uR_deXcrRoOhUgUsUma0r-ZLynLICGoyN-gNFWCEWY-H-YBQzRL4hu2qDVXNoaXcnI_oe_cNkQF6GSMgY=",
+        "title": "vals.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEwCvpefHAf2SPiEl8yNgdZhi1YrtLayb3uR5CmlUUwwvoTq20pYu9nY3UwohDuZkEm5vSeBsi5Sj9O01zOZQ6duJrZC2EHq1xqvlH9KKekvDw508W6234PTxpzVV1rOBA=",
+        "title": "kingy.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF6pH4K_9gaNFA-hSTMc1mFqbm7skvgSRPKuh88OzW7o4rQGpn2VB01DNMQeZ0Kkkb71_a7Ng00PEjNNmGp9x69RKWSG3_BPX3v0lvYsXBehBdJcn_iuAcaAA==",
+        "title": "techmeme.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGWQdVgVPVoCsu33WEHwkIPU-e65hoUwNSOt-aRRzrAUgtzsDOV4-m-NYOPPPAqU08pLCu8uvhlhaZ2KA_xlp1bDXJ8bjV1YFnXavjlRa1la3u1OraNKJYN7g==",
+        "title": "techmeme.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEFAy8Ry1umpCR29zGm7sAgH2hBUV7CUzGU4ZjS-mL4qDjm4ZxlPc3UZCmTJxbonss-NKmV3cgbkXJICtU1Y2Gk_Ke9beUGyo0jsEaOWOWqUYrFdjaH",
+        "title": "techmeme.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGbRFaNazaAHoW9TBmyNlbuGhXD1ysOcV_b6z3RMDqEqRFZcxTWszeq1QmXamPOd3ZgMJ6avlAVCm63nr6GFnQDvfsft2qdbb-kiSkIceng7tfJRmo3QLTeIw==",
+        "title": "techmeme.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEmx-pdOu0viygkXtjAylOJxm_nTa5GtEtcsLWooRpR-VlNQbEDl5QUr_uDMWL302UL8NvntY5ffkgclR19D_CFziuxXjkeKQORQKNuojaNtwRW0f5b92Osah4=",
+        "title": "toolify.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGftbjytdzvhDJjmnXaC-EM6gN4XEKX59ONLfUBogOam478R3W-r6lZ8l2UC4_Vf_MHieruFb6AJlYA5cpe1GBo91wy1pXBKbqOPDdXg3CBBQ==",
+        "title": "freshnews.org"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG4HEMm0F0NHPmGRPlRHbZm9aQhf8JWeiLt7X-3xWCCwEQekjIjCXN_cbEZlpC3LnrTO7M00QF7RKb67xMs_RnQh4mmB_dHSAWPL7ymw7fnJfeHnaf8k7B1tcvOlCiQ04C-zWm46jg2ZvO7b9nwBB_upWuh1J3O",
+        "title": "aiparabellum.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG4HEMm0F0NHPmGRPlRHbZm9aQhf8JWeiLt7X-3xWCCwEQekjIjCXN_cbEZlpC3LnrTO7M00QF7RKb67xMs_RnQh4mmB_dHSAWPL7ymw7fnJfeHnaf8k7B1tcvOlCiQ04C-zWm46jg2ZvO7b9nwBB_upWuh1J3O",
+        "title": "aiparabellum.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG4HEMm0F0NHPmGRPlRHbZm9aQhf8JWeiLt7X-3xWCCwEQekjIjCXN_cbEZlpC3LnrTO7M00QF7RKb67xMs_RnQh4mmB_dHSAWPL7ymw7fnJfeHnaf8k7B1tcvOlCiQ04C-zWm46jg2ZvO7b9nwBB_upWuh1J3O",
+        "title": "aiparabellum.com"
+      }
+    }
+  ],
+  "groundingSupports": [
+    {
+      "segment": {
+        "startIndex": 1376,
+        "endIndex": 1521,
+        "text": "**Confirmed:** A Hacker News forum thread capturing individual developer reactions and sentiment regarding new guardrails introduced by Anthropic"
+      },
+      "groundingChunkIndices": [
+        0,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1881,
+        "endIndex": 2137,
+        "text": "**Confirmed:** *The Verge* (David Pierce) reported that The Browser Company is officially ending support for its flagship Arc browser after five years, attributing the shutdown to a spike in maintenance and bug fixes driven by an AI cybersecurity arms race"
+      },
+      "groundingChunkIndices": [
+        2,
+        3
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2141,
+        "endIndex": 2253,
+        "text": "**Caveats:** Sunsetting follows the company's previously announced shift toward simpler AI-native browsing tools"
+      },
+      "groundingChunkIndices": [
+        4,
+        5
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3047,
+        "endIndex": 3150,
+        "text": "**Confirmed:** Anthropic officially launched Claude Opus 5.6 and Claude Sonnet 5.6 on December 21, 2026"
+      },
+      "groundingChunkIndices": [
+        6,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3152,
+        "endIndex": 3284,
+        "text": "The models maintain the same per-token pricing as version 5.5 while delivering enhanced coding, 3D/visual, and reasoning performance"
+      },
+      "groundingChunkIndices": [
+        6,
+        1,
+        7
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3286,
+        "endIndex": 3501,
+        "text": "System cards confirm Opus 5.6 crossed the Chemical and Biological (CB-2) risk evaluation threshold, leading Anthropic to implement strict guardrails that restrict certain dual-use biology, security, and math queries"
+      },
+      "groundingChunkIndices": [
+        8,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3505,
+        "endIndex": 3630,
+        "text": "**Caveats:** The new safety guardrails have sparked user pushback regarding access restrictions on technical research queries"
+      },
+      "groundingChunkIndices": [
+        0,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3865,
+        "endIndex": 4191,
+        "text": "**Confirmed:** Bloomberg reported on internal financial documents showing that high API inference costs from model providers (OpenAI, Anthropic) pushed AI startups including Sierra, Harvey, Perplexity, and Rogo into negative gross margins in 2026, though Sierra, Harvey, and Perplexity have since turned positive gross margins"
+      },
+      "groundingChunkIndices": [
+        9
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4556,
+        "endIndex": 4830,
+        "text": "**Confirmed:** Evaluator Vals AI (Geby Jaff) published a technical report detailing an experiment where 200 GPT-Ada Codex agents collaborated over 73 hours to directly assign weights for a 100M-parameter model (\"Loch Ericht\") without gradient descent or traditional training"
+      },
+      "groundingChunkIndices": [
+        10,
+        11
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4834,
+        "endIndex": 5012,
+        "text": "**Caveats:** The claim is self-reported by the author/evaluator; the model was built relying on an existing frontier model (GPT-Ada) and has not undergone third-party peer review"
+      },
+      "groundingChunkIndices": [
+        12,
+        10
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5193,
+        "endIndex": 5390,
+        "text": "**Confirmed:** Moonshot AI officially announced Kimi K3.2 Flash, its first Flash-class model emphasizing lower latency, reduced inference cost, and improved long-context document and video handling"
+      },
+      "groundingChunkIndices": [
+        13
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5694,
+        "endIndex": 5907,
+        "text": "**Confirmed:** The *Financial Times* reported global semiconductor stocks (Nvidia, AMD, Broadcom, TSMC, ASML, SK Hynix, Samsung) dropped following the US House passing stricter export control legislation on Monday"
+      },
+      "groundingChunkIndices": [
+        14
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5909,
+        "endIndex": 5954,
+        "text": "Nvidia is down over 40% from its October peak"
+      },
+      "groundingChunkIndices": [
+        14
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5958,
+        "endIndex": 6036,
+        "text": "**Caveats:** Market reaction precedes final presidential signature on the bill"
+      },
+      "groundingChunkIndices": [
+        1,
+        14
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6258,
+        "endIndex": 6499,
+        "text": "**Confirmed:** *The New York Times* reported formal diplomatic pushback from the EU, Japan, and China over the US chip export legislation, with European Commission President Ursula von der Leyen calling for US-EU alignment before enforcement"
+      },
+      "groundingChunkIndices": [
+        14,
+        15
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6503,
+        "endIndex": 6601,
+        "text": "**Caveats:** Directly linked to Candidate [11]; policy remains subject to final executive approval"
+      },
+      "groundingChunkIndices": [
+        1,
+        14
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6879,
+        "endIndex": 7148,
+        "text": "**Confirmed:** Bloomberg reported that major incident response providers (including Palo Alto Networks, LevelBlue, and TeamT5) are reaching maximum operational capacity and turning away clients due to a massive surge in the volume and velocity of AI-driven cyberattacks"
+      },
+      "groundingChunkIndices": [
+        16,
+        17
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 7512,
+        "endIndex": 7751,
+        "text": "**Confirmed:** Axios reported that industry insiders view Anthropic’s public commitment to pause frontier pre-training as largely symbolic, given that its internal recursive self-improvement (RSI) research and post-training work continue"
+      },
+      "groundingChunkIndices": [
+        18
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 8072,
+        "endIndex": 8300,
+        "text": "**Confirmed:** Bloomberg reported that South Korean personal AI agent startup Pickle Inc. raised a $73 million Series A led by Altos Ventures and HongShan, reaching 1 million MAUs in under two months with a team of six employees"
+      },
+      "groundingChunkIndices": [
+        19,
+        20
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 8304,
+        "endIndex": 8470,
+        "text": "**Caveats:** Early-stage metrics (MAUs) reflect rapid launch traction in South Korea; long-term platform defensibility against incumbent carriers remains to be proven"
+      },
+      "groundingChunkIndices": [
+        19,
+        21
+      ]
+    }
+  ],
+  "webSearchQueries": [
+    "\"AI model costs push startups like Sierra\" Bloomberg 2026",
+    "\"Arc browser\" \"cybersecurity arms race\" OR \"bug fixes to spike\" 2026",
+    "\"Opus 5.6\" \"Sonnet 5.6\" Anthropic 2026",
+    "\"The Browser Company shuts down its Arc browser\" OR \"Arc browser\" \"David Pierce\" 2026",
+    "\"Loch Ericht\" \"Geby Jaff\" \"GPT-Ada\" 2026",
+    "\"chip stocks fall after the House passes new chip curbs\" 2026",
+    "\"Palo Alto Networks\" \"LevelBlue\" \"TeamT5\" \"hitting capacity\" 2026",
+    "\"Pickle\" \"six-person startup\" \"Altos Ventures\" 2026"
+  ]
+}

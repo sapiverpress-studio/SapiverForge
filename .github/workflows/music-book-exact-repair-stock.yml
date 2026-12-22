@@ -1,0 +1,120 @@
+name: Retrieve exact paid music books for audits
+on:
+  push:
+    branches: [audit/retail-verify-20261222]
+    paths: [.github/workflows/music-book-exact-repair-stock.yml]
+permissions:
+  contents: read
+concurrency:
+  group: sapiver-music-book-stock-readonly
+  cancel-in-progress: false
+jobs:
+  selected:
+    if: github.run_attempt == 1 && github.repository == 'sapiverpress-studio/SapiverForge'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: audit-fix-shop/export-recipient.pem
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned blob reader
+        run: npm install --prefix "$RUNNER_TEMP/reader" --no-audit --no-fund --ignore-scripts @netlify/blobs@10.7.13
+      - name: Read and verify exact selected stock; encrypt locally
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p "$RUNNER_TEMP/encrypted"
+          cat > "$RUNNER_TEMP/reader/read.mjs" <<'JS'
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          import {getStore} from '@netlify/blobs';
+          import fs from 'node:fs';
+          import {spawnSync} from 'node:child_process';
+          import path from 'node:path';
+          const rows=[{"slug":"musical-trip-to-the-zoo","key":"musical-trip-to-the-zoo-456d0899cfb50505b450b1a82f2e7088947d3267dc7f712342b922bf55d10e54.pdf","size":9011561,"sha":"456d0899cfb50505b450b1a82f2e7088947d3267dc7f712342b922bf55d10e54"},{"slug":"the-penguins-missing-beat","key":"the-penguins-missing-beat-8b4dff2323144726a068ab36be6bedd91aea5b7d6969ccaa05567db630dfe2fe.pdf","size":8010677,"sha":"8b4dff2323144726a068ab36be6bedd91aea5b7d6969ccaa05567db630dfe2fe"},{"slug":"the-lost-note","key":"the-lost-note-869acc6f67693cc7ce96fdc3c845b08d984d21e90208918da87d2b077516db2d.pdf","size":9278757,"sha":"869acc6f67693cc7ce96fdc3c845b08d984d21e90208918da87d2b077516db2d"},{"slug":"the-kite-that-kept-time","key":"the-kite-that-kept-time-2a3450fa6e894e71451edc4c510210e8f6091c7a30738ab00fc5cbe4e1d6bce3.pdf","size":9868045,"sha":"2a3450fa6e894e71451edc4c510210e8f6091c7a30738ab00fc5cbe4e1d6bce3"},{"slug":"four-ways-home","key":"four-ways-home-f516b2bc3cb095f5b22aa22fc47f7b049eb8f0a0b3333e1028b0f0891001ecc9.pdf","size":9528549,"sha":"f516b2bc3cb095f5b22aa22fc47f7b049eb8f0a0b3333e1028b0f0891001ecc9"},{"slug":"the-chord-that-brought-them-home","key":"the-chord-that-brought-them-home-f7b9c2fb7280fa8ad775174781179c5ac557ad909beada9cc437a0c238912528.pdf","size":8944575,"sha":"f7b9c2fb7280fa8ad775174781179c5ac557ad909beada9cc437a0c238912528"},{"slug":"the-curtain-wont-wait","key":"the-curtain-wont-wait-ddd36a93e776e2eba6ba300ad816224338a7b62debc801bc8ddca6b3db4f00b0.pdf","size":8110786,"sha":"ddd36a93e776e2eba6ba300ad816224338a7b62debc801bc8ddca6b3db4f00b0"}];
+          const site='47bda30e-4698-4cf5-bcd4-d59785e1f399';
+          const token=process.env.NETLIFY_AUTH_TOKEN;
+          const res=await fetch('https://api.netlify.com/api/v1/sites/'+site,{headers:{Authorization:'Bearer '+token}});
+          assert.equal(res.status,200);
+          const live=await res.json();
+          assert.equal(live.published_deploy.id,'6b293fa59d15a9758a8e6883');
+          const store=getStore({siteID:site,token,consistency:'strong',name:'private-phonics-downloads'});
+          const cert=path.join(process.env.GITHUB_WORKSPACE,'audit-fix-shop/export-recipient.pem');
+          for (const row of rows) {
+            const bytes=Buffer.from(await store.get(row.key,{type:'arrayBuffer'}));
+            assert.equal(bytes.length,row.size,row.slug);
+            assert.equal(createHash('sha256').update(bytes).digest('hex'),row.sha,row.slug);
+            assert.equal(bytes.subarray(0,5).toString(),'%PDF-');
+            const output=path.join(process.env.RUNNER_TEMP,'encrypted',row.slug+'.cms');
+            const p=spawnSync('openssl',['cms','-encrypt','-binary','-stream','-aes-256-gcm','-outform','DER','-out',output,cert],{input:bytes,maxBuffer:1024*1024});
+            assert.equal(p.status,0,row.slug); assert.ok(fs.statSync(output).size>row.size);
+            console.log('EXACT_ENCRYPTED',row.slug,bytes.length);
+          }
+          JS
+          node "$RUNNER_TEMP/reader/read.mjs"
+      - name: Deliver encrypted musical-trip-to-the-zoo
+        uses: actions/upload-artifact@v4
+        with:
+          name: exact-book-musical-trip-to-the-zoo
+          path: ${{ runner.temp }}/encrypted/musical-trip-to-the-zoo.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted the-penguins-missing-beat
+        uses: actions/upload-artifact@v4
+        with:
+          name: exact-book-the-penguins-missing-beat
+          path: ${{ runner.temp }}/encrypted/the-penguins-missing-beat.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted the-lost-note
+        uses: actions/upload-artifact@v4
+        with:
+          name: exact-book-the-lost-note
+          path: ${{ runner.temp }}/encrypted/the-lost-note.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted the-kite-that-kept-time
+        uses: actions/upload-artifact@v4
+        with:
+          name: exact-book-the-kite-that-kept-time
+          path: ${{ runner.temp }}/encrypted/the-kite-that-kept-time.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted four-ways-home
+        uses: actions/upload-artifact@v4
+        with:
+          name: exact-book-four-ways-home
+          path: ${{ runner.temp }}/encrypted/four-ways-home.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted the-chord-that-brought-them-home
+        uses: actions/upload-artifact@v4
+        with:
+          name: exact-book-the-chord-that-brought-them-home
+          path: ${{ runner.temp }}/encrypted/the-chord-that-brought-them-home.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted the-curtain-wont-wait
+        uses: actions/upload-artifact@v4
+        with:
+          name: exact-book-the-curtain-wont-wait
+          path: ${{ runner.temp }}/encrypted/the-curtain-wont-wait.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Clean temporary stock
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/encrypted" "$RUNNER_TEMP/reader"

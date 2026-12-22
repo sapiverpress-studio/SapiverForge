@@ -1,0 +1,144 @@
+name: Retrieve exact selected paid PDFs for repairs
+on:
+  push:
+    branches: [audit/retail-verify-20261222]
+    paths: [.github/workflows/daily-selected-repair-stock.yml]
+permissions:
+  contents: read
+concurrency:
+  group: sapiver-daily-selected-stock-readonly
+  cancel-in-progress: false
+jobs:
+  selected:
+    if: github.run_attempt == 1 && github.repository == 'sapiverpress-studio/SapiverForge'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: audit-fix-shop/export-recipient.pem
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned blob reader
+        run: npm install --prefix "$RUNNER_TEMP/reader" --no-audit --no-fund --ignore-scripts @netlify/blobs@10.7.13
+      - name: Read and verify exact selected stock; encrypt locally
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p "$RUNNER_TEMP/encrypted"
+          cat > "$RUNNER_TEMP/reader/read.mjs" <<'JS'
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          import {getStore} from '@netlify/blobs';
+          import fs from 'node:fs';
+          import {spawnSync} from 'node:child_process';
+          import path from 'node:path';
+          const rows=[{"slug":"woodland-adventure","key":"woodland-adventure-ages-5-6-complete-83eeb45acf9fe1303b4a893c070512fc12022d7e9a152216541f47035dacb9da.pdf","size":19389697,"sha":"83eeb45acf9fe1303b4a893c070512fc12022d7e9a152216541f47035dacb9da"},{"slug":"christmas-adventure","key":"christmas-adventure-ages-5-6-complete-dc61a46656023f7b06b098d660364a3fd25881818f6b5edc4741c7efb4483818.pdf","size":19349749,"sha":"dc61a46656023f7b06b098d660364a3fd25881818f6b5edc4741c7efb4483818"},{"slug":"catch-the-bus-ages-4-5","key":"catch-the-bus-download-1-956c789c557a31f05d37b19579f49da43ae3f1ec8c81855818413220b2327168.pdf","size":17447388,"sha":"956c789c557a31f05d37b19579f49da43ae3f1ec8c81855818413220b2327168"},{"slug":"catch-the-bus-ages-5-6","key":"catch-the-bus-download-2-82cbfbe55b1d6264ab9ddd991a26f365b2c1ca7d622487e669d4016b2954eed7.pdf","size":18303398,"sha":"82cbfbe55b1d6264ab9ddd991a26f365b2c1ca7d622487e669d4016b2954eed7"},{"slug":"catch-the-bus-ages-6-7","key":"catch-the-bus-download-3-233b9c72fe1e6ff72eeb0f5d3b4e8caff1a3b777c7e4a70413a7d6b94af7a29b.pdf","size":18766013,"sha":"233b9c72fe1e6ff72eeb0f5d3b4e8caff1a3b777c7e4a70413a7d6b94af7a29b"},{"slug":"pond-dipping-adventure-ages-4-5","key":"pond-dipping-adventure-download-1-2e898da6e00bfcd73256ad4e8e05f5230931c02ec7fb1571977c09cdd4029667.pdf","size":16491380,"sha":"2e898da6e00bfcd73256ad4e8e05f5230931c02ec7fb1571977c09cdd4029667"},{"slug":"pond-dipping-adventure-ages-6-7","key":"pond-dipping-adventure-download-3-d3c28e4c8bcf7ab7f3036ee5e9943e5dbb7c0a16385727d81f55e00457f48184.pdf","size":17676801,"sha":"d3c28e4c8bcf7ab7f3036ee5e9943e5dbb7c0a16385727d81f55e00457f48184"},{"slug":"make-a-kite-ages-4-5","key":"make-a-kite-4-5-complete-bff46081c60ce38f7fa9432c7e31fa7939d4084bf7b26db0852e3757cd0fb6e8.pdf","size":17867203,"sha":"bff46081c60ce38f7fa9432c7e31fa7939d4084bf7b26db0852e3757cd0fb6e8"},{"slug":"make-a-kite-ages-5-6","key":"make-a-kite-5-6-complete-40ae872c125a5ce23f87b10393a6fefbdfcca16eb1e387cc7e716ec75fcfcb6a.pdf","size":18816118,"sha":"40ae872c125a5ce23f87b10393a6fefbdfcca16eb1e387cc7e716ec75fcfcb6a"},{"slug":"make-a-kite-ages-6-7","key":"make-a-kite-6-7-complete-621acbe84c11b1f1644b8172ad19043389b8dbb602032322ad1f5c371cea846c.pdf","size":19329476,"sha":"621acbe84c11b1f1644b8172ad19043389b8dbb602032322ad1f5c371cea846c"}];
+          const site='47bda30e-4698-4cf5-bcd4-d59785e1f399';
+          const token=process.env.NETLIFY_AUTH_TOKEN;
+          const res=await fetch('https://api.netlify.com/api/v1/sites/'+site,{headers:{Authorization:'Bearer '+token}});
+          assert.equal(res.status,200);
+          const live=await res.json();
+          assert.equal(live.published_deploy.id,'6b293fa59d15a9758a8e6883');
+          const store=getStore({siteID:site,token,consistency:'strong',name:'private-phonics-downloads'});
+          const cert=path.join(process.env.GITHUB_WORKSPACE,'audit-fix-shop/export-recipient.pem');
+          for (const row of rows) {
+            const bytes=Buffer.from(await store.get(row.key,{type:'arrayBuffer'}));
+            assert.equal(bytes.length,row.size,row.slug);
+            assert.equal(createHash('sha256').update(bytes).digest('hex'),row.sha,row.slug);
+            assert.equal(bytes.subarray(0,5).toString(),'%PDF-');
+            const output=path.join(process.env.RUNNER_TEMP,'encrypted',row.slug+'.cms');
+            const p=spawnSync('openssl',['cms','-encrypt','-binary','-stream','-aes-256-gcm','-outform','DER','-out',output,cert],{input:bytes,maxBuffer:1024*1024});
+            assert.equal(p.status,0,row.slug); assert.ok(fs.statSync(output).size>row.size);
+            console.log('EXACT_ENCRYPTED',row.slug,bytes.length);
+          }
+          JS
+          node "$RUNNER_TEMP/reader/read.mjs"
+      - name: Deliver encrypted woodland-adventure
+        uses: actions/upload-artifact@v4
+        with:
+          name: exact-repair-woodland-adventure
+          path: ${{ runner.temp }}/encrypted/woodland-adventure.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted christmas-adventure
+        uses: actions/upload-artifact@v4
+        with:
+          name: exact-repair-christmas-adventure
+          path: ${{ runner.temp }}/encrypted/christmas-adventure.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted catch-the-bus-ages-4-5
+        uses: actions/upload-artifact@v4
+        with:
+          name: exact-repair-catch-the-bus-ages-4-5
+          path: ${{ runner.temp }}/encrypted/catch-the-bus-ages-4-5.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted catch-the-bus-ages-5-6
+        uses: actions/upload-artifact@v4
+        with:
+          name: exact-repair-catch-the-bus-ages-5-6
+          path: ${{ runner.temp }}/encrypted/catch-the-bus-ages-5-6.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted catch-the-bus-ages-6-7
+        uses: actions/upload-artifact@v4
+        with:
+          name: exact-repair-catch-the-bus-ages-6-7
+          path: ${{ runner.temp }}/encrypted/catch-the-bus-ages-6-7.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted pond-dipping-adventure-ages-4-5
+        uses: actions/upload-artifact@v4
+        with:
+          name: exact-repair-pond-dipping-adventure-ages-4-5
+          path: ${{ runner.temp }}/encrypted/pond-dipping-adventure-ages-4-5.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted pond-dipping-adventure-ages-6-7
+        uses: actions/upload-artifact@v4
+        with:
+          name: exact-repair-pond-dipping-adventure-ages-6-7
+          path: ${{ runner.temp }}/encrypted/pond-dipping-adventure-ages-6-7.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted make-a-kite-ages-4-5
+        uses: actions/upload-artifact@v4
+        with:
+          name: exact-repair-make-a-kite-ages-4-5
+          path: ${{ runner.temp }}/encrypted/make-a-kite-ages-4-5.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted make-a-kite-ages-5-6
+        uses: actions/upload-artifact@v4
+        with:
+          name: exact-repair-make-a-kite-ages-5-6
+          path: ${{ runner.temp }}/encrypted/make-a-kite-ages-5-6.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted make-a-kite-ages-6-7
+        uses: actions/upload-artifact@v4
+        with:
+          name: exact-repair-make-a-kite-ages-6-7
+          path: ${{ runner.temp }}/encrypted/make-a-kite-ages-6-7.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Clean temporary stock
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/encrypted" "$RUNNER_TEMP/reader"

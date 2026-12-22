@@ -213,6 +213,31 @@ jobs:
         run: |
           set -euo pipefail
           audit="$GITHUB_WORKSPACE/release-source/audit-fix-shop"
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {setTimeout as pause} from 'node:timers/promises';
+          const token=process.env.NETLIFY_AUTH_TOKEN;
+          const ep='https://api.netlify.com/api/v1/accounts/68fe379a6eae166922e06395/env/SHOP_AUDIT_RELEASE_TRANSFER_20261222?site_id=47bda30e-4698-4cf5-bcd4-d59785e1f399';
+          let ready=false;
+          for(let i=0;i<90;i++){
+            const r=await fetch(ep,{headers:{Authorization:'Bearer '+token},signal:AbortSignal.timeout(30000)});
+            if(r.ok){
+              const x=await r.json();
+              try{
+                const vals=JSON.parse(x.values.find(v=>v.context==='dev').value);
+                ready=Array.isArray(vals)&&vals.length===3&&vals.every(v=>{
+                  const u=new URL(v);
+                  return /^sdmnt[a-z0-9]+\.oaiusercontent\.com$/.test(u.hostname)&&Date.parse(u.searchParams.get('se'))>Date.now()+120000;
+                });
+              }catch{}
+            }
+            if(ready)break;
+            if(i%5===0)console.log('WAITING_FOR_FRESH_PRIVATE_TRANSFER');
+            await pause(20000);
+          }
+          assert.ok(ready,'Fresh private transfer not provided within 30 minutes');
+          console.log('FRESH_PRIVATE_TRANSFER_READY');
+          JS
           node "$audit/retail-corrections-transfer.mjs" "$RUNNER_TEMP/audit-replacement"
       - name: Stage approved new immutable PDF versions and public previews
         env:

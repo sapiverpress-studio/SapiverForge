@@ -1,0 +1,228 @@
+name: Reconstruct current shop for round four audit improvements
+on:
+  push:
+    branches: [audit/round4-reconstruct-20261222]
+    paths: [.github/workflows/round4-reconstruct-20261222.yml]
+permissions:
+  contents: read
+concurrency:
+  group: sapiver-direct-shop-production
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.run_attempt == 1 && github.repository == 'sapiverpress-studio/SapiverForge'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      MUSIC_BASELINE: '6b2a81d4b280277c699a9a0b'
+      RELEASE_INTENT: seven-companions-matching-pair-199
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: release-source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /audit-fix-shop/
+            /music-companions/
+            /kite-release/
+            /legacy-pack-stage/
+            /activity-options-release/
+            /music-book-release/
+            /scripts/repair-activity-shelf.mjs
+            /scripts/apply-activity-previews.mjs
+      - uses: actions/checkout@v4
+        with:
+          ref: 55759a7584aff534f04d67d254ccb19e7099d653
+          path: production
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 708e0023fb5831ee37a329aa71e3609fa8ab8e4d
+          path: current-source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lib/phonics-live/
+            /netlify/functions/phonics-live.mjs
+            /netlify/functions/first-sounds-operations.mjs
+            /netlify/functions/shop-sales.mjs
+            /netlify/functions/shop-sales-refresh.mjs
+            /scripts/verify-companion-live-baseline.mjs
+            /release-transfer-20261217/release-catalog.json
+            /test/phonics-live/
+      - uses: actions/checkout@v4
+        with:
+          ref: 2c08345fd0c29ad4d53cf0bc78182d72b57a73c9
+          path: companion-source
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /lib/activity-house/
+            /lib/companion-book-route.mjs
+            /netlify/functions/companion-book.mjs
+      - uses: actions/checkout@v4
+        with:
+          ref: 11dbe5138ce739384b12bfa09e0e4ebecd941bcb
+          path: reviewed-listing
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /notes/route-library-bag-webhook.mjs
+      - uses: actions/checkout@v4
+        with:
+          ref: 1b622c97fcb9a9d5f11a9a2c707fd8145aee23f0
+          path: verified-colouring
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /dino-colouring-20261219/stock.json
+            /dino-colouring-20261219/old-stock.json
+            /final-colouring-20261219/*.mjs
+            /final-colouring-20261219/*.json
+            /lib/physical-shop/
+            /netlify/functions/library-bag.mjs
+            /test/physical-shop/
+            /notes/shop-navigation/isolate-navigation.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Reconstruct exact live static snapshot and release mappings
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          STRIPE_CATALOG_WRITE_KEY: ${{ secrets.STRIPE_CATALOG_WRITE_KEY }}
+        run: |
+          set -euo pipefail
+          src="$GITHUB_WORKSPACE/release-source"
+          pro="$GITHUB_WORKSPACE/production"
+          sed "s/6b26555ee71c800430dd0b25/$MUSIC_BASELINE/g" "$src/music-book-release/release/reconcile-baseline.sh" > "$RUNNER_TEMP/kite-baseline.sh"
+          bash "$RUNNER_TEMP/kite-baseline.sh"
+          node "$src/activity-options-release/recover-music.mjs" "$src/music-book-release/shop" "$RUNNER_TEMP/existing-music.json"
+          node "$src/music-book-release/shop/patch-checkout.mjs" "$pro" "$RUNNER_TEMP/existing-music.json"
+      - name: Install PDF inspection tooling
+        run: command -v pdfinfo >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y poppler-utils)
+      - name: Recover 33 existing age prices without changing existing stock or prices
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          STRIPE_CATALOG_WRITE_KEY: ${{ secrets.STRIPE_CATALOG_WRITE_KEY }}
+          ENABLE_APPROVED_AGE_RELEASE: individual-ages-199-keep-live-bundles
+        run: |
+          set -euo pipefail
+          src="$GITHUB_WORKSPACE/release-source"
+          pro="$GITHUB_WORKSPACE/production"
+          age="$src/activity-options-release"
+          python3 - "$age/age-stock.mjs" "$RUNNER_TEMP/age-recovery.mjs" "$MUSIC_BASELINE" <<'PY'
+          import sys
+          from pathlib import Path
+          src, dst, base = sys.argv[1:]
+          p = Path(src).read_text().replace('6b26c14141e1536c6c74c19a',base)
+          a = " if(values){headers['Content-Type']='application/x-www-form-urlencoded';headers['Idempotency-Key']=id;}"
+          b = '    if(data===null)await stock.set(f.key,bytes,{onlyIfNew:true,metadata:{sha256:f.sha,contentType:\'application/pdf\'}});'
+          assert p.count(a)==1 and p.count(b)==1
+          p=p.replace(a," assert.equal(values,undefined,'Existing price is absent; do not recreate it');")
+          p=p.replace(b,"    assert.ok(data,'Existing individual-edition stock missing');")
+          Path(dst).write_text(p)
+          PY
+          node "$RUNNER_TEMP/age-recovery.mjs" "$pro" "$age" "$RUNNER_TEMP/age-stock" --preflight
+          node "$RUNNER_TEMP/age-recovery.mjs" "$pro" "$age" "$RUNNER_TEMP/age-stock" --stage
+          node "$age/patch-age-checkout.mjs" "$pro" "$RUNNER_TEMP/age-stock/activity-age-offers.json"
+      - name: Replay the existing Kite offers without writing Stripe or changing the site
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          STRIPE_CATALOG_WRITE_KEY: ${{ secrets.STRIPE_CATALOG_WRITE_KEY }}
+        run: |
+          set -euo pipefail
+          src="$GITHUB_WORKSPACE/release-source/kite-release"
+          cp "$src/data.json" "$RUNNER_TEMP/data.json"
+          python3 - "$src/launch.mjs" "$RUNNER_TEMP/kite-read.mjs" "$MUSIC_BASELINE" <<'PY'
+          import sys
+          from pathlib import Path
+          a,b,base=sys.argv[1:]
+          s=Path(a).read_text().replace('6b277e66b59b0ab76eb61c49',base)
+          pos=s.index("if(mode==='publish')")
+          s=s[:pos]
+          start=s.index("if(mode==='acquire')")
+          end=s.index("const {getStore}",start)
+          s=s[:start]+s[end:]
+          start=s.index("if(mode==='stock')")
+          end=s.index("if(mode==='activate')",start)
+          s=s[:start]+s[end:]
+          assert 'stock.set(' not in s and "net(ep,'DELETE')" not in s
+          s=s.replace("assert.ok(['acquire','stock','activate','publish'].includes(mode));","assert.equal(mode,'activate');")
+          mark="  if(form){headers['Content-Type']='application/x-www-form-urlencoded';headers['Idempotency-Key']=id;}"
+          assert s.count(mark)==1
+          s=s.replace(mark,"  assert.equal(form,undefined,'No catalogue writes allowed');")
+          Path(b).write_text(s)
+          PY
+          mkdir -p "$RUNNER_TEMP/kite-private"
+          node "$RUNNER_TEMP/kite-read.mjs" "$GITHUB_WORKSPACE/production" "$RUNNER_TEMP/kite-private" activate
+      - name: Rebuild the same approved activity delivery mappings without changing them
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          src="$GITHUB_WORKSPACE/release-source"
+          pro="$GITHUB_WORKSPACE/production"
+          python - "$src/legacy-pack-stage/publish.mjs" <<'PY'
+          from pathlib import Path
+          import sys
+          p=Path(sys.argv[1])
+          s=p.read_text()
+          assert s.count("base='6b28ca21c694ec2e32dbd0cc'")==1
+          s=s.replace("base='6b28ca21c694ec2e32dbd0cc'","base='6b2a81d4b280277c699a9a0b',activitySourceBase='6b28ca21c694ec2e32dbd0cc'")
+          s=s.replace("'/'+source+'.json'","'/'+source+'.json'").replace("'activity-single-pdf/'+base","'activity-single-pdf/'+activitySourceBase")
+          s=s.replace('assert.equal(stats.base,base);','assert.equal(stats.base,activitySourceBase);')
+          assert s.count('assert.equal(downloads.length,stats.copyUpdated);')==1
+          s=s.replace('assert.equal(downloads.length,stats.copyUpdated);','assert.equal(downloads.length,0,"Existing live Activity Pack wording must not be modified");')
+          s=s[:s.index("const keep=['/shop/'")]
+          p.with_name('replay-only.mjs').write_text(s)
+          PY
+          node "$src/legacy-pack-stage/replay-only.mjs" "$pro"
+      - name: Reconstruct music companions using existing stock and prices only
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          STRIPE_CATALOG_WRITE_KEY: ${{ secrets.STRIPE_CATALOG_WRITE_KEY }}
+        run: |
+          set -euo pipefail
+          src="$GITHUB_WORKSPACE/release-source/music-companions"
+          pro="$GITHUB_WORKSPACE/production"
+          python - "$src/stock.mjs" "$src/stock-readonly.mjs" <<'PY'
+          import sys
+          from pathlib import Path
+          s=Path(sys.argv[1]).read_text()
+          old=" const src=join(input,p.slug+'.pdf'), b=fs.readFileSync(src);\n const m=inputs.files[p.slug+'.pdf'];assert.equal(b.length,m.size);assert.equal(H(b),m.sha);"
+          new=" const m=inputs.files[p.slug+'.pdf'];\n const src=join(work,p.slug+'-original-stock.pdf');\n const b=await get({name:p.slug+'.pdf',key:p.slug+'-activity-pack-'+m.sha+'.pdf',sha:m.sha,size:m.size});\n fs.writeFileSync(src,b,{mode:0o600});assert.equal(b.length,m.size);assert.equal(H(b),m.sha);"
+          assert s.count(old)==1
+          s=s.replace(old,new)
+          old=" if(!await stock.get(f.key,{type:'arrayBuffer'}))await stock.set(f.key,b,{onlyIfNew:true,metadata:{sha256:f.sha,contentType:'application/pdf'}});"
+          assert s.count(old)==1
+          s=s.replace(old," assert.ok(await stock.get(f.key,{type:'arrayBuffer'}),'Existing companion stock is missing');")
+          old=" if(form){headers['Content-Type']='application/x-www-form-urlencoded';headers['Idempotency-Key']=key;}"
+          assert s.count(old)==1
+          s=s.replace(old," assert.equal(form,undefined,'No Stripe writes allowed');")
+          assert 'stock.set(' not in s
+          Path(sys.argv[2]).write_text(s)
+          PY
+          mkdir -p "$RUNNER_TEMP/unused-input"
+          node "$src/stock-readonly.mjs" "$pro" "$RUNNER_TEMP/unused-input" "$RUNNER_TEMP/companion-fixtures"
+
+      - name: Reconcile all 84 current catalogue records read-only
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          printf '%s' 'W3sia2V5IjoibXVzaWNhbC10cmlwLXRvLXRoZS16b28tYWN0aXZpdHktcGFjay1iNmNmZjc2NmM1ODJiNzJhOGU4NWY0ODAyOTNjYzAyZmQ4ZDQ5NzI0MzJlN2Y4ODc4OTgwYTAxZjlmM2M5MWI1LnBkZiIsIm9sZHNoYSI6ImI2Y2ZmNzY2YzU4MmI3MmE4ZTg1ZjQ4MDI5M2NjMDJmZDhkNDk3MjQzMmU3Zjg4Nzg5ODBhMDFmOWYzYzkxYjUiLCJuZXdzaGEiOiIwZjE2ZDcyMmQxNDM2ZGRlMDYxNTEyMDc2NDE1OGVjMDU0NjQxNmQwZWFlYzQ4ZjMxY2FkMDViNzc4MjgyZmU0Iiwic2l6ZSI6MTI3OTIwNDB9LHsia2V5IjoidGhlLXBlbmd1aW5zLW1pc3NpbmctYmVhdC1hY3Rpdml0eS1wYWNrLWVlY2M3YjE4ODIxMDAyNzlkN2Q2MThmOGE2MDQ0ZDZkODFkNGFkODNjY2I2ZGVhMDMyYWNlMTFiOTMwM2Q4MmYucGRmIiwib2xkc2hhIjoiZWVjYzdiMTg4MjEwMDI3OWQ3ZDYxOGY4YTYwNDRkNmQ4MWQ0YWQ4M2NjYjZkZWEwMzJhY2UxMWI5MzAzZDgyZiIsIm5ld3NoYSI6Ijk1YzViNDBhNjI3NDgxODVmNmI1ZjFiNWY5N2ZmYzA3NDVkOThkOWUzNTU2N2EwNDI1ZTVlYjgwMGNjNDc0NzQiLCJzaXplIjoxMDg3NDc1M30seyJrZXkiOiJ0aGUtbG9zdC1ub3RlLWFjdGl2aXR5LXBhY2stYjMwYzcxN2MxMjU3ZTczMTVmMDg5NDk1ZjE1OTU4ODFkZGIxNjFhM2ViYzQ4MGQwZTdkMTBmNjlhNTQ2OGVkMy5wZGYiLCJvbGRzaGEiOiJiMzBjNzE3YzEyNTdlNzMxNWYwODk0OTVmMTU5NTg4MWRkYjE2MWEzZWJjNDgwZDBlN2QxMGY2OWE1NDY4ZWQzIiwibmV3c2hhIjoiYjA3ODE0MTc4ZTcyNDA4ZGQwZTJmOTk2NmZkN2M4MGVmNDJjNjA5NjJjYmU3N2RmODZlNzBmN2IxMjc0MWM0NCIsInNpemUiOjkxNjU0OTd9LHsia2V5IjoidGhlLWtpdGUtdGhhdC1rZXB0LXRpbWUtYWN0aXZpdHktcGFjay1hYjE3OThhNWM5YjE1MjAwYTIwNWZjNTM1NjE3ODA2NjYwMmM5OTY5NTZiOTE3ZmY4ODgxMWU5MzA5OWQ5MDMzLnBkZiIsIm9sZHNoYSI6ImFiMTc5OGE1YzliMTUyMDBhMjA1ZmM1MzU2MTc4MDY2NjAyYzk5Njk1NmI5MTdmZjg4ODExZTkzMDk5ZDkwMzMiLCJuZXdzaGEiOiI2NGFiNmRiMDFmMjA2ZGU5NzAyNjA0ZGQxOWUyN2ZmMDJiZTRkMDU5OTAzYjJiMmEyYjIzZmFlNmVmMzM3YjQwIiwic2l6ZSI6MTIzOTU1NjV9LHsia2V5IjoiZm91ci13YXlzLWhvbWUtYWN0aXZpdHktcGFjay1hODk4MDRjMTYzMGQ5ZDE5MGUwZjFjNjhkNDk2NmNiZGQ3MjU4MzU5NzFkOThkNzc2Yzg5YTA2MDFkNDJiM2YzLnBkZiIsIm9sZHNoYSI6ImE4OTgwNGMxNjMwZDlkMTkwZTBmMWM2OGQ0OTY2Y2JkZDcyNTgzNTk3MWQ5OGQ3NzZjODlhMDYwMWQ0MmIzZjMiLCJuZXdzaGEiOiJmZjE3OTAzZjc5YTA3MWMxMDM5MDJkNzM0NjBkYTk5ZmYxZWQwZjg5ZTY3MzNkMmYyZDhkNTUxYTNlNGZjNDM4Iiwic2l6ZSI6MTE2OTM0Mzl9LHsia2V5IjoidGhlLWNob3JkLXRoYXQtYnJvdWdodC10aGVtLWhvbWUtYWN0aXZpdHktcGFjay02MTU2ZWQyZTUwNjUzNTkwMzg5Nzg4NWVjZmE5ODBjOTFlMGYwMzIyN2JjMjdmMzQ5Y2NkZjEwY2NhYmVjZDBlLnBkZiIsIm9sZHNoYSI6IjYxNTZlZDJlNTA2NTM1OTAzODk3ODg1ZWNmYTk4MGM5MWUwZjAzMjI3YmMyN2YzNDljY2RmMTBjY2FiZWNkMGUiLCJuZXdzaGEiOiIzYTIzMDZkMDkwZGE1ODU2ODM0ODcxNTY3NTI5MDMzMmM1YWViYjdlOThiMjA5YTg4NzIwMzEyY2ZiMTg2YTZkIiwic2l6ZSI6MTAzNTA4NjN9LHsia2V5IjoidGhlLWN1cnRhaW4td29udC13YWl0LWFjdGl2aXR5LXBhY2stYWMzMTZkM2FiOTMyYTVjMmQ3NzM5YmEyNzQ5NWJiODI1MmNhMDkwYmVmZmNkZGQxMmM5ZGY5MTRmNTQ0NWI1ZS5wZGYiLCJvbGRzaGEiOiJhYzMxNmQzYWI5MzJhNWMyZDc3MzliYTI3NDk1YmI4MjUyY2EwOTBiZWZmY2RkZDEyYzlkZjkxNGY1NDQ1YjVlIiwibmV3c2hhIjoiM2VjYTQ5NzFjZjYyZmJhYjBlZDY4ZDM5YmY3MmQxZGJiNThhZjRkNjdhZDk0NTdlZTg2M2VjNTQ1ZGQ1MTQzNCIsInNpemUiOjEwNzU0OTM2fSx7ImtleSI6InRoZS1sb3N0LW5vdGUtODY5YWNjNmY2NzY5M2NjN2NlOTZmZGMzYzg0NWIwOGQ5ODRkMjFlOTAyMDg5MThkYTg3ZDJiMDc3NTE2ZGIyZC5wZGYiLCJvbGRzaGEiOiI4NjlhY2M2ZjY3NjkzY2M3Y2U5NmZkYzNjODQ1YjA4ZDk4NGQyMWU5MDIwODkxOGRhODdkMmIwNzc1MTZkYjJkIiwibmV3c2hhIjoiMjE3NmVhNjc0YThiY2NjYzNkNzAyZjU2Nzk2ZDRkMDk4NTBlN2JmYTNjYzgxZWJiZWFkN2FiN2ZjNDJjYmI0MCIsInNpemUiOjkzMTM5ODR9LHsia2V5IjoibWFrZS1hLWtpdGUtNC01LWNvbXBsZXRlLWJmZjQ2MDgxYzYwY2UzOGY3ZmE5NDMyYzdlMzFmYTc5MzlkNDA4NGJmN2IyNmRiMDg1MmUzNzU3Y2QwZmI2ZTgucGRmIiwib2xkc2hhIjoiYmZmNDYwODFjNjBjZTM4ZjdmYTk0MzJjN2UzMWZhNzkzOWQ0MDg0YmY3YjI2ZGIwODUyZTM3NTdjZDBmYjZlOCIsIm5ld3NoYSI6ImIyNTQyNmJkOGFlNjI4YWFhNDNjNjU4ZjJlNjM0OWM4NDc2YTJjOGNjNDlkY2M3Njg1NjljN2U2Y2Y4NzRlMDAiLCJzaXplIjoxNzc4NzkyOX0seyJrZXkiOiJtYWtlLWEta2l0ZS01LTYtY29tcGxldGUtNDBhZTg3MmMxMjVhNWNlMjNmODdiMTAzOTNhNmZlZmJkZmNjYTE2ZWIxZTM4N2NjN2U3MTZlYzc1ZmNmY2I2YS5wZGYiLCJvbGRzaGEiOiI0MGFlODcyYzEyNWE1Y2UyM2Y4N2IxMDM5M2E2ZmVmYmRmY2NhMTZlYjFlMzg3Y2M3ZTcxNmVjNzVmY2ZjYjZhIiwibmV3c2hhIjoiYzhkNDRkYTk1ZDY1OTgzY2IxMDZlMTU1MjE3NTc5YmJmYmIwNzE1MjFkOGQzYWUyOGUyMGJjMTVlZGUyZDcwMyIsInNpemUiOjE4NzM2ODY0fSx7ImtleSI6Im1ha2UtYS1raXRlLTYtNy1jb21wbGV0ZS02MjFhY2JlODRjMTFiMWYxNjQ0YjgxNzJhZDE5MDQzMzg5YjhkYmI2MDIwMzIzMjJhZDFmNWMzNzFjZWE4NDZjLnBkZiIsIm9sZHNoYSI6IjYyMWFjYmU4NGMxMWIxZjE2NDRiODE3MmFkMTkwNDMzODliOGRiYjYwMjAzMjMyMmFkMWY1YzM3MWNlYTg0NmMiLCJuZXdzaGEiOiJhNjJjYzRlYzliYWJmMjM1M2I3YmI4NGVlM2YxZTI0YmQ2NzZlZDI2ZThiZWJlYTIyZWUwYTJmMTkzZjIzOGYxIiwic2l6ZSI6MTkyNDg0ODh9LHsia2V5IjoicG9uZC1kaXBwaW5nLWFkdmVudHVyZS1kb3dubG9hZC0xLTJlODk4ZGE2ZTAwYmZjZDczMjU2YWQ0ZThlMDVmNTIzMDkzMWMwMmVjN2ZiMTU3MTk3N2MwOWNkZDQwMjk2NjcucGRmIiwib2xkc2hhIjoiMmU4OThkYTZlMDBiZmNkNzMyNTZhZDRlOGUwNWY1MjMwOTMxYzAyZWM3ZmIxNTcxOTc3YzA5Y2RkNDAyOTY2NyIsIm5ld3NoYSI6ImUyYjkzZDc1ODZjMTUzYjU5YjQzMmRmY2ZhZmQxNWQ5YzdmNjE4MGJiY2YxYjRlZjI4ZGE5MzUwYWIyZWVlODAiLCJzaXplIjoxNjUxNzUzNn0seyJrZXkiOiJwb25kLWRpcHBpbmctYWR2ZW50dXJlLWRvd25sb2FkLTMtZDNjMjhlNGM4YmNmN2FiN2YzMDM2ZWU1ZTk5NDNlNWRiYjdjMGExNjM4NTcyN2Q4MWY1NWUwMDQ1N2Y0ODE4NC5wZGYiLCJvbGRzaGEiOiJkM2MyOGU0YzhiY2Y3YWI3ZjMwMzZlZTVlOTk0M2U1ZGJiN2MwYTE2Mzg1NzI3ZDgxZjU1ZTAwNDU3ZjQ4MTg0IiwibmV3c2hhIjoiOWE4YWRiZTg3NWM2MWRhYWU0NjgwMjIxNDJmNDFmZTRiNGY4YjMyOGI1OTQxNTFjYTdiNzczZTk0ZTg5ODlhZiIsInNpemUiOjE3Njk4MjcyfSx7ImtleSI6Indvb2RsYW5kLWFkdmVudHVyZS1hZ2VzLTUtNi1jb21wbGV0ZS04M2VlYjQ1YWNmOWZlMTMwM2I0YTg5M2MwNzA1MTJmYzEyMDIyZDdlOWExNTIyMTY1NDFmNDcwMzVkYWNiOWRhLnBkZiIsIm9sZHNoYSI6IjgzZWViNDVhY2Y5ZmUxMzAzYjRhODkzYzA3MDUxMmZjMTIwMjJkN2U5YTE1MjIxNjU0MWY0NzAzNWRhY2I5ZGEiLCJuZXdzaGEiOiJiNzI4YmQ4NGE4ZmZlOGU2YzczNGUyMWM0NDc5ZWFlNDU5ODM3ZDQ2NzViMDM2MzViNDdlOGNkY2FkMjZiZGIwIiwic2l6ZSI6MTk0MzAxMzl9LHsia2V5IjoiY2hyaXN0bWFzLWFkdmVudHVyZS1hZ2VzLTUtNi1jb21wbGV0ZS1kYzYxYTQ2NjU2MDIzZjdiMDZiMDk4ZDY2MDM2NGEzZmQyNTg4MTgxOGY2YjVlZGM0NzQxYzdlZmI0NDgzODE4LnBkZiIsIm9sZHNoYSI6ImRjNjFhNDY2NTYwMjNmN2IwNmIwOThkNjYwMzY0YTNmZDI1ODgxODE4ZjZiNWVkYzQ3NDFjN2VmYjQ0ODM4MTgiLCJuZXdzaGEiOiJlYmMwYTBkMGU4MDM5MzAwZTQ2NTdhNjViOTEwZDI1ZGE3ODkzNzk4YmFjOTE3N2FmZjYzZDk1YTg4N2QxYjM1Iiwic2l6ZSI6MTkzOTAxOTF9XQ==' | base64 -d > "$RUNNER_TEMP/prior-mapping.json"
+          printf '%s' 'aW1wb3J0IGFzc2VydCBmcm9tICdub2RlOmFzc2VydC9zdHJpY3QnOwppbXBvcnQgZnMgZnJvbSAnbm9kZTpmcyc7CmltcG9ydCB7cmVzb2x2ZSxqb2lufSBmcm9tICdub2RlOnBhdGgnOwppbXBvcnQge2NyZWF0ZUhhc2h9IGZyb20gJ25vZGU6Y3J5cHRvJzsKaW1wb3J0IHtjcmVhdGVSZXF1aXJlfSBmcm9tICdub2RlOm1vZHVsZSc7CmltcG9ydCB7cGF0aFRvRmlsZVVSTH0gZnJvbSAnbm9kZTp1cmwnOwppbXBvcnQge2V4ZWNGaWxlU3luY30gZnJvbSAnbm9kZTpjaGlsZF9wcm9jZXNzJzsKY29uc3QgW3Jvb3QsbWFwRmlsZSxvdXRwdXRdPXByb2Nlc3MuYXJndi5zbGljZSgyKS5tYXAoeD0+cmVzb2x2ZSh4KSk7CmNvbnN0IHNpdGVJRD0nNDdiZGEzMGUtNDY5OC00Y2Y1LWJjZDQtZDU5Nzg1ZTFmMzk5JywgdG9rZW49cHJvY2Vzcy5lbnYuTkVUTElGWV9BVVRIX1RPS0VOOwphc3NlcnQuZXF1YWwocHJvY2Vzcy5lbnYuR0lUSFVCX1JFUE9TSVRPUlksJ3NhcGl2ZXJwcmVzcy1zdHVkaW8vU2FwaXZlckZvcmdlJyk7CmFzc2VydC5vayh0b2tlbik7CmNvbnN0IEg9eD0+Y3JlYXRlSGFzaCgnc2hhMjU2JykudXBkYXRlKHgpLmRpZ2VzdCgnaGV4Jyk7CmNvbnN0IGRpcj1qb2luKHJvb3QsJ2xpYi9waG9uaWNzLWxpdmUnKSwgbG9hZD14PT5pbXBvcnQocGF0aFRvRmlsZVVSTChqb2luKGRpcix4KycubWpzJykpLmhyZWYpOwpjb25zdCB7TVVTSUNfQk9PS1N9PWF3YWl0IGxvYWQoJ211c2ljLWJvb2stY2F0YWxvZycpLHtNVVNJQ19DT01QQU5JT05TfT1hd2FpdCBsb2FkKCdtdXNpYy1jb21wYW5pb24tY2F0YWxvZycpLHtESVJFQ1RfUEFDS1N9PWF3YWl0IGxvYWQoJ3BhY2stY2F0YWxvZycpOwphc3NlcnQuZXF1YWwoRElSRUNUX1BBQ0tTLmxlbmd0aCw4NCk7CmNvbnN0IHtnZXRTdG9yZX09YXdhaXQgaW1wb3J0KHBhdGhUb0ZpbGVVUkwoY3JlYXRlUmVxdWlyZShqb2luKHJvb3QsJ3BhY2thZ2UuanNvbicpKS5yZXNvbHZlKCdAbmV0bGlmeS9ibG9icycpKS5ocmVmKTsKY29uc3Qgc3RvcmU9Z2V0U3RvcmUoe3NpdGVJRCx0b2tlbixjb25zaXN0ZW5jeTonc3Ryb25nJyxuYW1lOidwcml2YXRlLXBob25pY3MtZG93bmxvYWRzJ30pOwpjb25zdCBwYWlycz1KU09OLnBhcnNlKGZzLnJlYWRGaWxlU3luYyhtYXBGaWxlKSk7YXNzZXJ0LmVxdWFsKHBhaXJzLmxlbmd0aCwxNSk7CmNvbnN0IHVwZGF0ZXM9bmV3IE1hcCgpOwpmb3IoY29uc3QgeCBvZiBwYWlycyl7CiBjb25zdCBvd25lcnM9RElSRUNUX1BBQ0tTLmZpbHRlcihvPT5vLmZpbGVzPy5zb21lKGY9PmYua2V5PT09eC5rZXkpKTthc3NlcnQub2sob3duZXJzLmxlbmd0aCk7CiBjb25zdCBvbGQ9b3duZXJzWzBdLmZpbGVzLmZpbmQoZj0+Zi5rZXk9PT14LmtleSk7YXNzZXJ0LmVxdWFsKG9sZC5zaGEseC5vbGRzaGEpOwogY29uc3Qga2V5PW9sZC5rZXkucmVwbGFjZShvbGQuc2hhLHgubmV3c2hhKTthc3NlcnQubm90RXF1YWwoa2V5LG9sZC5rZXkpOwogY29uc3QgYWN0dWFsPWF3YWl0IHN0b3JlLmdldChrZXkse3R5cGU6J2FycmF5QnVmZmVyJ30pO2Fzc2VydC5vayhhY3R1YWwpO2Fzc2VydC5lcXVhbChhY3R1YWwuYnl0ZUxlbmd0aCx4LnNpemUpO2Fzc2VydC5lcXVhbChIKEJ1ZmZlci5mcm9tKGFjdHVhbCkpLHgubmV3c2hhKTsKIHVwZGF0ZXMuc2V0KG9sZC5rZXksey4uLm9sZCxrZXksc2hhOngubmV3c2hhLHNpemU6eC5zaXplfSk7Cn0KZnVuY3Rpb24gdXBkYXRlKG8pewogaWYoIW8uZmlsZXMpcmV0dXJuIG87CiBjb25zdCBmaWxlcz1vLmZpbGVzLm1hcChmPT57Y29uc3QgdT11cGRhdGVzLmdldChmLmtleSk7cmV0dXJuIHU/ey4uLmYsa2V5OnUua2V5LHNoYTp1LnNoYSxzaXplOnUuc2l6ZX06Zjt9KTsKIGlmKGZpbGVzLmV2ZXJ5KChmLGkpPT5mLnNoYT09PW8uZmlsZXNbaV0uc2hhKSlyZXR1cm4gbzsKIGNvbnN0IHNoYT1IKEpTT04uc3RyaW5naWZ5KGZpbGVzKSksc2l6ZT1maWxlcy5yZWR1Y2UoKG4sZik9Pm4rZi5zaXplLDApOwogcmV0dXJuIHsuLi5vLGZpbGVzLHNoYSxzaXplLGxlZ2FjeTpbLi4ubmV3IFNldChbLi4uKG8ubGVnYWN5Pz9bXSksby5zaGFdKV19Owp9CmNvbnN0IGJvb2tzPU1VU0lDX0JPT0tTLm1hcCh1cGRhdGUpLCBjb21wYW5pb25zPU1VU0lDX0NPTVBBTklPTlMubWFwKHVwZGF0ZSk7CmNvbnN0IGRhaWx5PURJUkVDVF9QQUNLUy5maWx0ZXIobz0+IW8ubXVzaWNDb21wYW5pb24mJiFvLm11c2ljQm9vayYmby5maWxlcz8uc29tZShmPT51cGRhdGVzLmhhcyhmLmtleSkpKS5tYXAodXBkYXRlKTsKY29uc3QgY2hhbmdlcz1bLi4uYm9va3MuZmlsdGVyKChwLGkpPT5wLnNoYSE9PU1VU0lDX0JPT0tTW2ldLnNoYSksLi4uY29tcGFuaW9ucy5maWx0ZXIoKHAsaSk9PnAuc2hhIT09TVVTSUNfQ09NUEFOSU9OU1tpXS5zaGEpLC4uLmRhaWx5XTsKYXNzZXJ0LmVxdWFsKGNoYW5nZXMubGVuZ3RoLDI1KTthc3NlcnQuZXF1YWwobmV3IFNldChjaGFuZ2VzLm1hcChvPT5vLnNrdSkpLnNpemUsMjUpOwpmb3IoY29uc3QgW25hbWUsZXhwb3J0TmFtZSx2XSBvZiBbWydtdXNpYy1ib29rLWNhdGFsb2cnLCdNVVNJQ19CT09LUycsYm9va3NdLFsnbXVzaWMtY29tcGFuaW9uLWNhdGFsb2cnLCdNVVNJQ19DT01QQU5JT05TJyxjb21wYW5pb25zXV0pewogZnMud3JpdGVGaWxlU3luYyhqb2luKGRpcixuYW1lKycubWpzJyksJ2V4cG9ydCBjb25zdCAnK2V4cG9ydE5hbWUrJz1PYmplY3QuZnJlZXplKCcrSlNPTi5zdHJpbmdpZnkodixudWxsLDIpKycubWFwKE9iamVjdC5mcmVlemUpKTtcbicpOwp9CmNvbnN0IGZpZWxkcz1wPT4oe2ZpbGVzOnAuZmlsZXMsc2hhOnAuc2hhLHNpemU6cC5zaXplLGxlZ2FjeTpwLmxlZ2FjeX0pOwpjb25zdCBvdmVybGF5PU9iamVjdC5mcm9tRW50cmllcyhkYWlseS5tYXAocD0+W3Auc2t1LGZpZWxkcyhwKV0pKTsKZnMud3JpdGVGaWxlU3luYyhqb2luKGRpciwnYXVkaXQtZGFpbHktY2F0YWxvZy5tanMnKSwnZXhwb3J0IGNvbnN0IEFVRElUX0RBSUxZX1VQREFURVM9T2JqZWN0LmZyZWV6ZSgnK0pTT04uc3RyaW5naWZ5KG92ZXJsYXksbnVsbCwyKSsnKTtcbicpOwpjb25zdCBjcD1qb2luKGRpciwncGFjay1jYXRhbG9nLm1qcycpO2xldCBzcmM9ZnMucmVhZEZpbGVTeW5jKGNwLCd1dGY4Jyk7YXNzZXJ0Lm9rKCFzcmMuaW5jbHVkZXMoJ2F1ZGl0LWRhaWx5LWNhdGFsb2cnKSk7CmNvbnN0IGE9J2V4cG9ydCBjb25zdCBESVJFQ1RfUEFDS1M9JyxiPSdleHBvcnQgY29uc3QgZmluZFBhY2s9Jzthc3NlcnQuZXF1YWwoc3JjLnNwbGl0KGEpLmxlbmd0aCwyKTthc3NlcnQuZXF1YWwoc3JjLnNwbGl0KGIpLmxlbmd0aCwyKTsKc3JjPSJpbXBvcnQge0FVRElUX0RBSUxZX1VQREFURVN9IGZyb20gJy4vYXVkaXQtZGFpbHktY2F0YWxvZy5tanMnO1xuIitzcmMucmVwbGFjZShhLCdjb25zdCBQUkVfQVVESVRfUEFDS1M9JykucmVwbGFjZShiLCdleHBvcnQgY29uc3QgRElSRUNUX1BBQ0tTPU9iamVjdC5mcmVlemUoUFJFX0FVRElUX1BBQ0tTLm1hcChwPT5PYmplY3QuaGFzT3duKEFVRElUX0RBSUxZX1VQREFURVMscC5za3UpP09iamVjdC5mcmVlemUoey4uLnAsLi4uQVVESVRfREFJTFlfVVBEQVRFU1twLnNrdV19KTpwKSk7XG4nK2IpOwpmcy53cml0ZUZpbGVTeW5jKGNwLHNyYyk7CmNvbnN0IGZyZXNoPUpTT04ucGFyc2UoZXhlY0ZpbGVTeW5jKHByb2Nlc3MuZXhlY1BhdGgsWyctLWlucHV0LXR5cGU9bW9kdWxlJywnLWUnLCdjb25zdCB7RElSRUNUX1BBQ0tTfT1hd2FpdCBpbXBvcnQocHJvY2Vzcy5hcmd2WzFdKTtjb25zb2xlLmxvZyhKU09OLnN0cmluZ2lmeShESVJFQ1RfUEFDS1MpKTsnLHBhdGhUb0ZpbGVVUkwoam9pbihkaXIsJ3BhY2stY2F0YWxvZy5tanMnKSkuaHJlZl0se2VuY29kaW5nOid1dGY4JyxtYXhCdWZmZXI6MjBfMDAwXzAwMH0pKTsKYXNzZXJ0LmRlZXBFcXVhbChmcmVzaCxKU09OLnBhcnNlKEpTT04uc3RyaW5naWZ5KERJUkVDVF9QQUNLUy5tYXAodXBkYXRlKSkpKTsKZnMud3JpdGVGaWxlU3luYyhvdXRwdXQsSlNPTi5zdHJpbmdpZnkoZnJlc2gpKTsKY29uc29sZS5sb2coJ0NVUlJFTlRfUlVOVElNRV9SRUNPVkVSRUQnLGZyZXNoLmxlbmd0aCxjaGFuZ2VzLmxlbmd0aCk7Cg==' | base64 -d > "$RUNNER_TEMP/reconstruct-current.mjs"
+          node "$RUNNER_TEMP/reconstruct-current.mjs" "$GITHUB_WORKSPACE/production" "$RUNNER_TEMP/prior-mapping.json" "$RUNNER_TEMP/current-runtime.json"
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          const rows=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+'/current-runtime.json')).map(o=>[o.slug,o.pence,o.files.map(f=>f.name),o.files.map(f=>f.sha),o.files.map(f=>f.size)]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);
+          assert.equal(rows.length,84);
+          const h=createHash('sha256').update(JSON.stringify(rows)).digest('hex');
+          assert.equal(h,'e58085d3a097ba17641bb40e8f13e10e1150495bfbf07f2ebc0bb8fa16a85f03');
+          console.log('READ_ONLY_CURRENT_CATALOGUE_MATCH',rows.length);
+          JS

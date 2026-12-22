@@ -1,0 +1,408 @@
+name: Export missing retail audit PDFs privately
+on:
+  push:
+    branches: [audit/retail-verify-20261222]
+    paths: [.github/workflows/export-missing-retail-pdfs-20261222.yml]
+permissions:
+  contents: read
+concurrency:
+  group: sapiver-missing-retail-stock-readonly
+  cancel-in-progress: false
+jobs:
+  selected:
+    if: github.run_attempt == 1 && github.repository == 'sapiverpress-studio/SapiverForge'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: audit-fix-shop/export-recipient.pem
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned blob reader
+        run: npm install --prefix "$RUNNER_TEMP/reader" --no-audit --no-fund --ignore-scripts @netlify/blobs@10.7.13
+      - name: Read and verify exact selected stock; encrypt locally
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p "$RUNNER_TEMP/encrypted"
+          cat > "$RUNNER_TEMP/reader/read.mjs" <<'JS'
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          import {getStore} from '@netlify/blobs';
+          import fs from 'node:fs';
+          import {spawnSync} from 'node:child_process';
+          import path from 'node:path';
+          const rows=[{"slug":"fed2e9f1e87200c5","key":"allotment-day-download-1-fed2e9f1e87200c5452ed913d4c1e5992f03dc825fea585b6628540bfa69f068.pdf","size":15197228,"sha":"fed2e9f1e87200c5452ed913d4c1e5992f03dc825fea585b6628540bfa69f068"},{"slug":"39155aecd27aeece","key":"allotment-day-download-2-39155aecd27aeecef0465555df31587882b0cebd311a094e13c4e9fd1f95707a.pdf","size":16061393,"sha":"39155aecd27aeecef0465555df31587882b0cebd311a094e13c4e9fd1f95707a"},{"slug":"f2e9983d42092420","key":"allotment-day-download-3-f2e9983d42092420f8ab444c96aff4dd8c695d70973f5df053c021d7cf34ba3a.pdf","size":16454019,"sha":"f2e9983d42092420f8ab444c96aff4dd8c695d70973f5df053c021d7cf34ba3a"},{"slug":"160ead2c178bf531","key":"allotment-day-download-4-160ead2c178bf531bde1a95df61c215281bf4582dce0f8a3f404265023fefad4.pdf","size":44995,"sha":"160ead2c178bf531bde1a95df61c215281bf4582dce0f8a3f404265023fefad4"},{"slug":"7b2e8ec6533ffd37","key":"catch-the-bus-download-4-7b2e8ec6533ffd37e9c9ed8e360019898fda047c82e65aa9c7b96b7dae4a72b1.pdf","size":44995,"sha":"7b2e8ec6533ffd37e9c9ed8e360019898fda047c82e65aa9c7b96b7dae4a72b1"},{"slug":"bbcc675bdd741721","key":"dinosaur-dig-4-5-bbcc675bdd74172149295f56bce2fa4c3cca692f333c6f515da04cb0c00367dd.pdf","size":17907136,"sha":"bbcc675bdd74172149295f56bce2fa4c3cca692f333c6f515da04cb0c00367dd"},{"slug":"e13b7a2050d1ab7a","key":"dinosaur-dig-5-6-e13b7a2050d1ab7a1194dbb86f9ee8507d360c29b03a0b0b347bc95574c87807.pdf","size":19165699,"sha":"e13b7a2050d1ab7a1194dbb86f9ee8507d360c29b03a0b0b347bc95574c87807"},{"slug":"90f1c82e72e37930","key":"dinosaur-dig-ages-6-7-complete-90f1c82e72e37930f53ce61441ac224303c23782c04f2ce3c18e1f2f0722bcd2.pdf","size":19394698,"sha":"90f1c82e72e37930f53ce61441ac224303c23782c04f2ce3c18e1f2f0722bcd2"},{"slug":"ff16fcf10ccd8c28","key":"first-sounds-ff16fcf10ccd8c28b081c146ca0aaa7d665ac9f37f16e4267915dca9e544dd78.pdf","size":17743968,"sha":"ff16fcf10ccd8c28b081c146ca0aaa7d665ac9f37f16e4267915dca9e544dd78"},{"slug":"d4bb2a5c3d720528","key":"float-or-sink-ages-4-5-complete-d4bb2a5c3d720528416706488169e04354d97a5a818b5894d6e82e9ca30240ee.pdf","size":19353412,"sha":"d4bb2a5c3d720528416706488169e04354d97a5a818b5894d6e82e9ca30240ee"},{"slug":"9c7f3594ed8e5e57","key":"float-or-sink-ages-5-6-complete-9c7f3594ed8e5e57b49c1bc93a7b184c1bd7a3846a51a4af3851f8d8128262b7.pdf","size":19361079,"sha":"9c7f3594ed8e5e57b49c1bc93a7b184c1bd7a3846a51a4af3851f8d8128262b7"},{"slug":"0d80d976ea9202db","key":"float-or-sink-ages-6-7-complete-0d80d976ea9202db4faaaff066c8c443565bab12b6cc9bc4168b8c8b1f61c590.pdf","size":19357657,"sha":"0d80d976ea9202db4faaaff066c8c443565bab12b6cc9bc4168b8c8b1f61c590"},{"slug":"c683cbb0734056eb","key":"kitchen-band-download-1-c683cbb0734056eb91cbc68e1698d3a692d624de4c9bf495d871ad7f60ae6c26.pdf","size":17236032,"sha":"c683cbb0734056eb91cbc68e1698d3a692d624de4c9bf495d871ad7f60ae6c26"},{"slug":"cc6e3bddc117afec","key":"kitchen-band-download-2-cc6e3bddc117afec2d06c7cc8122a7ad30381aba74443b3e72b6856bef07068f.pdf","size":18170688,"sha":"cc6e3bddc117afec2d06c7cc8122a7ad30381aba74443b3e72b6856bef07068f"},{"slug":"454d4a356f41c6ea","key":"kitchen-band-download-3-454d4a356f41c6ea6721636313394237f4f753a783ad71d95e41fdd9e958df9c.pdf","size":18529975,"sha":"454d4a356f41c6ea6721636313394237f4f753a783ad71d95e41fdd9e958df9c"},{"slug":"c96dab45331e1a0c","key":"kitchen-band-download-4-c96dab45331e1a0c09fca67941ed9daaabda9288e98ccdce5dbc6283134ef46e.pdf","size":44995,"sha":"c96dab45331e1a0c09fca67941ed9daaabda9288e98ccdce5dbc6283134ef46e"},{"slug":"287897408d47d61c","key":"make-it-again-ages-4-5-complete-287897408d47d61c8f382fda73c8a5dba98f7747caa1267619401f0b0186f535.pdf","size":19348521,"sha":"287897408d47d61c8f382fda73c8a5dba98f7747caa1267619401f0b0186f535"},{"slug":"6ecda275bd9530f6","key":"make-it-again-ages-5-6-complete-6ecda275bd9530f6b5f077d53331fa55e6c16c2b10aae00d8c6bf88836439025.pdf","size":19405151,"sha":"6ecda275bd9530f6b5f077d53331fa55e6c16c2b10aae00d8c6bf88836439025"},{"slug":"938f315c6ac61b9b","key":"make-it-again-ages-6-7-complete-938f315c6ac61b9b93469995d1200310d2773e0efe1a7f3de18e2715375dfe3f.pdf","size":19397184,"sha":"938f315c6ac61b9b93469995d1200310d2773e0efe1a7f3de18e2715375dfe3f"},{"slug":"efba7bce6b1838f5","key":"one-more-letter-efba7bce6b1838f5bb4d2bcbd920dbf7b6b3ffb37211235360d517c1f03b7841.pdf","size":14928848,"sha":"efba7bce6b1838f5bb4d2bcbd920dbf7b6b3ffb37211235360d517c1f03b7841"},{"slug":"9b43bbce5f1aee35","key":"pond-dipping-adventure-download-2-9b43bbce5f1aee358a7aa5411b32d67bcd753d57d3cf574f8ea0324957e1b504.pdf","size":17285562,"sha":"9b43bbce5f1aee358a7aa5411b32d67bcd753d57d3cf574f8ea0324957e1b504"},{"slug":"a2493ed5524e0348","key":"pond-dipping-adventure-download-4-a2493ed5524e0348c0cfe4cddce6c37d70d15598f4cd1dc885836d198a6fec03.pdf","size":45010,"sha":"a2493ed5524e0348c0cfe4cddce6c37d70d15598f4cd1dc885836d198a6fec03"},{"slug":"8d7af6a17617d6d8","key":"post-a-letter-download-1-8d7af6a17617d6d8418aeb9bcaf0c15ba0d00b37bad64fda729aaefde844cae1.pdf","size":16712086,"sha":"8d7af6a17617d6d8418aeb9bcaf0c15ba0d00b37bad64fda729aaefde844cae1"},{"slug":"b39453615fcfb7c9","key":"post-a-letter-download-2-b39453615fcfb7c9c00b0eb10ff84bdc16490903ff5df562b7c7c5ab72deda8b.pdf","size":17557600,"sha":"b39453615fcfb7c9c00b0eb10ff84bdc16490903ff5df562b7c7c5ab72deda8b"},{"slug":"c79be37c7bea5fb0","key":"post-a-letter-download-3-c79be37c7bea5fb0843d6d186a4968a00ad251008958ab6191b346db2658cb89.pdf","size":17993727,"sha":"c79be37c7bea5fb0843d6d186a4968a00ad251008958ab6191b346db2658cb89"},{"slug":"d94c7db90d1e644a","key":"post-a-letter-download-4-d94c7db90d1e644aab44be687a3ccce18a8bf78223b6ab0f404a4fc042ffc9b5.pdf","size":44995,"sha":"d94c7db90d1e644aab44be687a3ccce18a8bf78223b6ab0f404a4fc042ffc9b5"},{"slug":"6d860bb1829ae20f","key":"railway-station-adventure-ages-4-5-complete-6d860bb1829ae20fcc318ce441620074d27ed4937c7965d25de3e1460ca92cf9.pdf","size":19345535,"sha":"6d860bb1829ae20fcc318ce441620074d27ed4937c7965d25de3e1460ca92cf9"},{"slug":"16308365ee9527f5","key":"railway-station-adventure-ages-5-6-complete-16308365ee9527f5094104af2217c7c213abe8f920052bfe37b16d83caee9fe2.pdf","size":19375556,"sha":"16308365ee9527f5094104af2217c7c213abe8f920052bfe37b16d83caee9fe2"},{"slug":"d84cea84e110e269","key":"railway-station-adventure-ages-6-7-complete-d84cea84e110e2695f84b8948532e367ec0d866b8086f898787bb142e24f0e66.pdf","size":19395308,"sha":"d84cea84e110e2695f84b8948532e367ec0d866b8086f898787bb142e24f0e66"},{"slug":"db1ddf2937bb1c4b","key":"robot-building-ages-4-5-complete-db1ddf2937bb1c4b95685c051ec98e834c253dd6cd09a790720d04cf1eaa184e.pdf","size":19399282,"sha":"db1ddf2937bb1c4b95685c051ec98e834c253dd6cd09a790720d04cf1eaa184e"},{"slug":"78a9802da2948f55","key":"robot-building-ages-5-6-complete-78a9802da2948f55fff8b5c4edbe9bbebd8d9342dd8bd2d77c1aeb0c79e1ddf0.pdf","size":19370821,"sha":"78a9802da2948f55fff8b5c4edbe9bbebd8d9342dd8bd2d77c1aeb0c79e1ddf0"},{"slug":"1bc91ae67be48854","key":"robot-building-ages-6-7-complete-1bc91ae67be488547d9c34a1e9b3ea1f34ffa049e3aaa2ede9a2f739ee3d2263.pdf","size":19400132,"sha":"1bc91ae67be488547d9c34a1e9b3ea1f34ffa049e3aaa2ede9a2f739ee3d2263"},{"slug":"849344c731830ca2","key":"satpin-word-explorers-849344c731830ca27c180e519628fabb72403493901e0e8060cd31a97622ae85.pdf","size":16708750,"sha":"849344c731830ca27c180e519628fabb72403493901e0e8060cd31a97622ae85"},{"slug":"bcbd67268376a537","key":"sounds-side-by-side-bcbd67268376a537e524f051e2456e8f03d45c31e130b842eb995beee1861187.pdf","size":14965732,"sha":"bcbd67268376a537e524f051e2456e8f03d45c31e130b842eb995beee1861187"},{"slug":"7f179eb04e20a453","key":"winter-canal-walk-ages-5-6-complete-7f179eb04e20a4535140317698852a661e9cfb5cad321d8f08a05a821ec254aa.pdf","size":19372187,"sha":"7f179eb04e20a4535140317698852a661e9cfb5cad321d8f08a05a821ec254aa"},{"slug":"9de25a4adbfcd7c3","key":"winter-library-visit-ages-4-5-part-1-9de25a4adbfcd7c384d9b055456b8ac59c14cb98ba9ed931e0c9ef9dd0ed910f.pdf","size":18800008,"sha":"9de25a4adbfcd7c384d9b055456b8ac59c14cb98ba9ed931e0c9ef9dd0ed910f"},{"slug":"6b433a005b342954","key":"winter-library-visit-ages-5-6-complete-6b433a005b342954ef3e1dbd5ec2505d850d8c65ee25f7c757c30b753d17d51c.pdf","size":19404979,"sha":"6b433a005b342954ef3e1dbd5ec2505d850d8c65ee25f7c757c30b753d17d51c"},{"slug":"1010d66b1cd04148","key":"winter-library-visit-ages-6-7-complete-1010d66b1cd04148b58c13c9694ade207e83058c226aec934f87a7dd5f5d2c6d.pdf","size":19386401,"sha":"1010d66b1cd04148b58c13c9694ade207e83058c226aec934f87a7dd5f5d2c6d"},{"slug":"b1024640d26f37e4","key":"winter-music-parade-ages-5-6-complete-b1024640d26f37e463d65dfcaea812d90b3460b982356f55f0b3d872ee090692.pdf","size":19382439,"sha":"b1024640d26f37e463d65dfcaea812d90b3460b982356f55f0b3d872ee090692"},{"slug":"f69a1af7901bed28","key":"winter-star-hunt-ages-5-6-complete-f69a1af7901bed2850cbd4936fe0a837b3b5303f374a26a02c49a6addbe7f8a8.pdf","size":19389996,"sha":"f69a1af7901bed2850cbd4936fe0a837b3b5303f374a26a02c49a6addbe7f8a8"},{"slug":"848b98df55f44c62","key":"woodland-tracks-ages-4-5-complete-848b98df55f44c6253a5c65f033934b2dc60018ae0eb6cf83f46a84cf852f55d.pdf","size":19337513,"sha":"848b98df55f44c6253a5c65f033934b2dc60018ae0eb6cf83f46a84cf852f55d"},{"slug":"c2ed121ed79f88bf","key":"woodland-tracks-ages-5-6-complete-c2ed121ed79f88bfdaa6b38ca4085434715f5aab297ab2385f8b02ceb185833a.pdf","size":19372591,"sha":"c2ed121ed79f88bfdaa6b38ca4085434715f5aab297ab2385f8b02ceb185833a"},{"slug":"3cab708795f9da66","key":"woodland-tracks-ages-6-7-complete-3cab708795f9da6692c68b241761b29f5631a7f15c3ded5cbbea13f2ff3062f6.pdf","size":19373017,"sha":"3cab708795f9da6692c68b241761b29f5631a7f15c3ded5cbbea13f2ff3062f6"}];
+          const site='47bda30e-4698-4cf5-bcd4-d59785e1f399';
+          const token=process.env.NETLIFY_AUTH_TOKEN;
+          const res=await fetch('https://api.netlify.com/api/v1/sites/'+site,{headers:{Authorization:'Bearer '+token}});
+          assert.equal(res.status,200);
+          const live=await res.json();
+          assert.equal(live.published_deploy.id,'6b2a81d4b280277c699a9a0b');
+          const store=getStore({siteID:site,token,consistency:'strong',name:'private-phonics-downloads'});
+          const cert=path.join(process.env.GITHUB_WORKSPACE,'audit-fix-shop/export-recipient.pem');
+          for (const row of rows) {
+            const bytes=Buffer.from(await store.get(row.key,{type:'arrayBuffer'}));
+            assert.equal(bytes.length,row.size,row.slug);
+            assert.equal(createHash('sha256').update(bytes).digest('hex'),row.sha,row.slug);
+            assert.equal(bytes.subarray(0,5).toString(),'%PDF-');
+            const output=path.join(process.env.RUNNER_TEMP,'encrypted',row.slug+'.cms');
+            const p=spawnSync('openssl',['cms','-encrypt','-binary','-stream','-aes-256-gcm','-outform','DER','-out',output,cert],{input:bytes,maxBuffer:1024*1024});
+            assert.equal(p.status,0,row.slug); assert.ok(fs.statSync(output).size>row.size);
+            console.log('EXACT_ENCRYPTED',row.slug,bytes.length);
+          }
+          JS
+          node "$RUNNER_TEMP/reader/read.mjs"
+      - name: Deliver encrypted fed2e9f1e87200c5
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-fed2e9f1e87200c5
+          path: ${{ runner.temp }}/encrypted/fed2e9f1e87200c5.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted 39155aecd27aeece
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-39155aecd27aeece
+          path: ${{ runner.temp }}/encrypted/39155aecd27aeece.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted f2e9983d42092420
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-f2e9983d42092420
+          path: ${{ runner.temp }}/encrypted/f2e9983d42092420.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted 160ead2c178bf531
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-160ead2c178bf531
+          path: ${{ runner.temp }}/encrypted/160ead2c178bf531.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted 7b2e8ec6533ffd37
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-7b2e8ec6533ffd37
+          path: ${{ runner.temp }}/encrypted/7b2e8ec6533ffd37.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted bbcc675bdd741721
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-bbcc675bdd741721
+          path: ${{ runner.temp }}/encrypted/bbcc675bdd741721.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted e13b7a2050d1ab7a
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-e13b7a2050d1ab7a
+          path: ${{ runner.temp }}/encrypted/e13b7a2050d1ab7a.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted 90f1c82e72e37930
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-90f1c82e72e37930
+          path: ${{ runner.temp }}/encrypted/90f1c82e72e37930.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted ff16fcf10ccd8c28
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-ff16fcf10ccd8c28
+          path: ${{ runner.temp }}/encrypted/ff16fcf10ccd8c28.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted d4bb2a5c3d720528
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-d4bb2a5c3d720528
+          path: ${{ runner.temp }}/encrypted/d4bb2a5c3d720528.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted 9c7f3594ed8e5e57
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-9c7f3594ed8e5e57
+          path: ${{ runner.temp }}/encrypted/9c7f3594ed8e5e57.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted 0d80d976ea9202db
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-0d80d976ea9202db
+          path: ${{ runner.temp }}/encrypted/0d80d976ea9202db.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted c683cbb0734056eb
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-c683cbb0734056eb
+          path: ${{ runner.temp }}/encrypted/c683cbb0734056eb.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted cc6e3bddc117afec
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-cc6e3bddc117afec
+          path: ${{ runner.temp }}/encrypted/cc6e3bddc117afec.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted 454d4a356f41c6ea
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-454d4a356f41c6ea
+          path: ${{ runner.temp }}/encrypted/454d4a356f41c6ea.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted c96dab45331e1a0c
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-c96dab45331e1a0c
+          path: ${{ runner.temp }}/encrypted/c96dab45331e1a0c.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted 287897408d47d61c
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-287897408d47d61c
+          path: ${{ runner.temp }}/encrypted/287897408d47d61c.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted 6ecda275bd9530f6
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-6ecda275bd9530f6
+          path: ${{ runner.temp }}/encrypted/6ecda275bd9530f6.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted 938f315c6ac61b9b
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-938f315c6ac61b9b
+          path: ${{ runner.temp }}/encrypted/938f315c6ac61b9b.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted efba7bce6b1838f5
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-efba7bce6b1838f5
+          path: ${{ runner.temp }}/encrypted/efba7bce6b1838f5.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted 9b43bbce5f1aee35
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-9b43bbce5f1aee35
+          path: ${{ runner.temp }}/encrypted/9b43bbce5f1aee35.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted a2493ed5524e0348
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-a2493ed5524e0348
+          path: ${{ runner.temp }}/encrypted/a2493ed5524e0348.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted 8d7af6a17617d6d8
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-8d7af6a17617d6d8
+          path: ${{ runner.temp }}/encrypted/8d7af6a17617d6d8.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted b39453615fcfb7c9
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-b39453615fcfb7c9
+          path: ${{ runner.temp }}/encrypted/b39453615fcfb7c9.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted c79be37c7bea5fb0
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-c79be37c7bea5fb0
+          path: ${{ runner.temp }}/encrypted/c79be37c7bea5fb0.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted d94c7db90d1e644a
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-d94c7db90d1e644a
+          path: ${{ runner.temp }}/encrypted/d94c7db90d1e644a.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted 6d860bb1829ae20f
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-6d860bb1829ae20f
+          path: ${{ runner.temp }}/encrypted/6d860bb1829ae20f.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted 16308365ee9527f5
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-16308365ee9527f5
+          path: ${{ runner.temp }}/encrypted/16308365ee9527f5.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted d84cea84e110e269
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-d84cea84e110e269
+          path: ${{ runner.temp }}/encrypted/d84cea84e110e269.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted db1ddf2937bb1c4b
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-db1ddf2937bb1c4b
+          path: ${{ runner.temp }}/encrypted/db1ddf2937bb1c4b.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted 78a9802da2948f55
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-78a9802da2948f55
+          path: ${{ runner.temp }}/encrypted/78a9802da2948f55.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted 1bc91ae67be48854
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-1bc91ae67be48854
+          path: ${{ runner.temp }}/encrypted/1bc91ae67be48854.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted 849344c731830ca2
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-849344c731830ca2
+          path: ${{ runner.temp }}/encrypted/849344c731830ca2.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted bcbd67268376a537
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-bcbd67268376a537
+          path: ${{ runner.temp }}/encrypted/bcbd67268376a537.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted 7f179eb04e20a453
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-7f179eb04e20a453
+          path: ${{ runner.temp }}/encrypted/7f179eb04e20a453.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted 9de25a4adbfcd7c3
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-9de25a4adbfcd7c3
+          path: ${{ runner.temp }}/encrypted/9de25a4adbfcd7c3.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted 6b433a005b342954
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-6b433a005b342954
+          path: ${{ runner.temp }}/encrypted/6b433a005b342954.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted 1010d66b1cd04148
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-1010d66b1cd04148
+          path: ${{ runner.temp }}/encrypted/1010d66b1cd04148.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted b1024640d26f37e4
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-b1024640d26f37e4
+          path: ${{ runner.temp }}/encrypted/b1024640d26f37e4.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted f69a1af7901bed28
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-f69a1af7901bed28
+          path: ${{ runner.temp }}/encrypted/f69a1af7901bed28.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted 848b98df55f44c62
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-848b98df55f44c62
+          path: ${{ runner.temp }}/encrypted/848b98df55f44c62.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted c2ed121ed79f88bf
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-c2ed121ed79f88bf
+          path: ${{ runner.temp }}/encrypted/c2ed121ed79f88bf.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted 3cab708795f9da66
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-pdf-3cab708795f9da66
+          path: ${{ runner.temp }}/encrypted/3cab708795f9da66.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Clean temporary stock
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/encrypted" "$RUNNER_TEMP/reader"

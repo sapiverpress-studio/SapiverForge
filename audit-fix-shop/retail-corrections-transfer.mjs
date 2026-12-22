@@ -14,11 +14,18 @@ const H=b=>createHash('sha256').update(b).digest('hex');
 const ep='accounts/'+acct+'/env/'+key+'?site_id='+site;
 const get=async p=>{const r=await fetch('https://api.netlify.com/api/v1/'+p,{headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(30000)});assert.ok(r.ok,'Netlify GET '+r.status);return r.json();};
 assert.equal((await get('sites/'+site)).published_deploy.id,baseline);
-const entry=await get(ep);const url=entry.values?.find(row=>row.context==='dev')?.value;
-assert.ok(url);const u=new URL(url);assert.equal(u.protocol,'https:');assert.ok(/^sdmnt[a-z0-9]+\.oaiusercontent\.com$/.test(u.hostname));
-let b;
-try{const r=await fetch(u,{redirect:'follow',signal:AbortSignal.timeout(180000)});assert.ok(r.ok);b=Buffer.from(await r.arrayBuffer());}
-catch{throw Error('Private transfer unavailable');}
+const entry=await get(ep);const value=entry.values?.find(row=>row.context==='dev')?.value;
+assert.ok(value);
+const urls=JSON.parse(value);
+assert.ok(Array.isArray(urls)&&Array.isArray(manifest.parts)&&urls.length===manifest.parts.length&&urls.length===3);
+const parts=await Promise.all(urls.map(async (url,i)=>{
+ const u=new URL(url);assert.equal(u.protocol,'https:');assert.ok(/^sdmnt[a-z0-9]+\.oaiusercontent\.com$/.test(u.hostname));
+ let part;
+ try{const r=await fetch(u,{redirect:'follow',signal:AbortSignal.timeout(180000)});assert.ok(r.ok);part=Buffer.from(await r.arrayBuffer());}
+ catch{throw Error('Private transfer part unavailable');}
+ assert.equal(part.length,manifest.parts[i].size);assert.equal(H(part),manifest.parts[i].sha);return part;
+}));
+const b=Buffer.concat(parts);
 assert.equal(b.length,manifest.size);assert.equal(H(b),manifest.sha);
 fs.mkdirSync(input,{recursive:true,mode:0o700});
 const z=join(input,'transfer.zip');fs.writeFileSync(z,b,{mode:0o600});

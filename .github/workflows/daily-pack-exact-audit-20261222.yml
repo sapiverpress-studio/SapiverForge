@@ -1,0 +1,183 @@
+name: Audit all exact customer daily packs without publishing
+on:
+  push:
+    branches: [audit/retail-verify-20261222]
+    paths: [.github/workflows/daily-pack-exact-audit-20261222.yml]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: sapiver-retail-audit-readonly
+  cancel-in-progress: false
+jobs:
+  daily:
+    if: github.run_attempt == 1 && github.repository == 'sapiverpress-studio/SapiverForge'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      OMP_THREAD_LIMIT: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /audit-fix-shop/export-recipient.pem
+            /audit-fix-shop/daily-pack-audit-tools.zip.b64
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install independent PDF verification tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq tesseract-ocr
+          python -m pip install --disable-pip-version-check --no-cache-dir PyMuPDF==1.26.6 Pillow==11.3.0 numpy==2.2.6
+      - name: Download the previously verified encrypted stock
+        uses: actions/download-artifact@v4
+        with:
+          name: hen-bea-retail-audit-encrypted
+          run-id: '51052010371'
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/daily-stock-encrypted
+      - name: Decrypt exact prior stock securely and extract only 44 verified daily editions
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test -s "$RUNNER_TEMP/daily-stock-encrypted/retail-stock.cms"
+          rm -f "$RUNNER_TEMP/daily-stock-encrypted/retail-source.cms"
+          mkdir -p "$RUNNER_TEMP/daily-audit-tools" "$RUNNER_TEMP/daily-stock-private"
+          base64 -d audit-fix-shop/daily-pack-audit-tools.zip.b64 > "$RUNNER_TEMP/daily-tools.zip"
+          printf '760380b6ffcdfc493cbef6937a38a989d3e9dd995d547e29a5e16d3bfae46ff7  %s\n' "$RUNNER_TEMP/daily-tools.zip" | sha256sum -c
+          unzip -q "$RUNNER_TEMP/daily-tools.zip" -d "$RUNNER_TEMP/daily-audit-tools"
+          export KEY_FILE="$RUNNER_TEMP/daily-stock-key.pem"
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          const site='47bda30e-4698-4cf5-bcd4-d59785e1f399';
+          const key='RETAIL_STOCK_AUDIT_PRIVATE_KEY_20261222';
+          const endpoint='https://api.netlify.com/api/v1/accounts/68fe379a6eae166922e06395/env/'+key+'?site_id='+site;
+          const r=await fetch(endpoint,{headers:{Authorization:'Bearer '+process.env.NETLIFY_AUTH_TOKEN},redirect:'error',signal:AbortSignal.timeout(30000)});
+          assert.ok(r.ok,'One-use key retrieval failed');
+          const value=(await r.json()).values?.find(x=>x.context==='dev')?.value;
+          assert.ok(value,'Development-only key unavailable');
+          const pem=value.startsWith('-----BEGIN ')?value:Buffer.from(value,'base64').toString('utf8');
+          assert.ok(/^-----BEGIN (RSA )?PRIVATE KEY-----/.test(pem),'Invalid private key format');
+          fs.writeFileSync(process.env.KEY_FILE,pem,{mode:0o600});
+          JS
+          cert="$GITHUB_WORKSPACE/audit-fix-shop/export-recipient.pem"
+          test "$(openssl pkey -in "$KEY_FILE" -pubout 2>/dev/null | sha256sum)" = "$(openssl x509 -in "$cert" -pubkey -noout 2>/dev/null | sha256sum)"
+          # Plaintext exists only in a mode-0700 temporary runner directory.
+          # Authenticate the complete CMS envelope before unpacking any data.
+          openssl cms -decrypt -binary -inform DER -in "$RUNNER_TEMP/daily-stock-encrypted/retail-stock.cms" -recip "$cert" -inkey "$KEY_FILE" -out "$RUNNER_TEMP/daily-stock-private/stock.tar"
+          rm -f "$KEY_FILE" "$RUNNER_TEMP/daily-stock-encrypted/retail-stock.cms"
+          python - <<'PY'
+          import tarfile, pathlib, os, json, re, shutil
+          t=pathlib.Path(os.environ['RUNNER_TEMP'])
+          dest=t/'daily-stock-private'
+          with tarfile.open(dest/'stock.tar','r') as a:
+              members=a.getmembers()
+              assert all((m.isdir() and m.name=='payloads') or (m.isfile() and re.fullmatch(r'(manifest\.json|payloads/[a-f0-9]{64}\.(?:pdf|zip))',m.name)) for m in members)
+              names=[m.name for m in members]
+              assert len(names)==len(set(names))
+              manifest=a.extractfile('manifest.json').read()
+              m=json.loads(manifest)
+              assert len(m['offers'])==84 and len(m['files'])==70
+              offers={x['slug']:x for x in m['offers']}
+              daily=[]
+              for page in (t/'daily-audit-tools/pages').glob('*/index.html'):
+                  slug=page.parent.name;s=page.read_text()
+                  skus=sorted(set(re.findall(r'pack=([\w-]+)',s)))
+                  daily.extend(i for i in skus if i!=slug) if len(skus)>1 else daily.extend(skus)
+              assert len(daily)==44 and len(set(daily))==44
+              files=set()
+              for sku in daily:
+                  offer=offers[sku]
+                  assert len(offer['files'])==1
+                  f=m['files'][offer['files'][0]['key']]
+                  assert f['local']==f['sha']+'.pdf'
+                  files.add(f['local'])
+              (dest/'manifest.json').write_bytes(manifest)
+              (dest/'payloads').mkdir(mode=0o700)
+              for file in files:
+                  member=a.getmember('payloads/'+file)
+                  with a.extractfile(member) as inp,(dest/'payloads'/file).open('wb') as out:shutil.copyfileobj(inp,out)
+          (dest/'stock.tar').unlink()
+          print('PRIVATE_STOCK_EXTRACTED',len(files))
+          PY
+      - name: Render exact daily-pack pages and independently traverse mazes
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RUNNER_TEMP/daily-audit-tools"
+          python exact_stock_audit.py "$RUNNER_TEMP/daily-stock-private/manifest.json"
+      - name: Encrypt only QA summaries, cropped public preview candidates and overview contact sheets
+        run: |
+          set -euo pipefail
+          umask 077
+          t="$RUNNER_TEMP"
+          cert="$GITHUB_WORKSPACE/audit-fix-shop/export-recipient.pem"
+          mkdir -p "$t/daily-encrypted-output" "$t/daily-audit-summary"
+          cp "$t/daily-stock-private/manifest.json" "$t/daily-audit-summary/manifest.json"
+          cp "$t/daily-audit-tools/exact-stock-qa/report.json" "$t/daily-audit-summary/report.json"
+          if test -d "$t/daily-audit-tools/exact-preview-overlay"; then cp -a "$t/daily-audit-tools/exact-preview-overlay" "$t/daily-audit-summary/"; fi
+          # Never archive full stock PDFs/ZIPs, source checkout, environment or private key.
+          test -z "$(find "$t/daily-audit-summary" -type f ! \( -name '*.json' -o -name '*.webp' -o -name '*.html' \) -print -quit)"
+          tar -C "$t/daily-audit-summary" -czf - . | openssl cms -encrypt -binary -stream -aes-256-gcm -outform DER -out "$t/daily-encrypted-output/daily-summary.cms" "$cert"
+          cd "$t/daily-audit-tools/exact-stock-qa"
+          mapfile -t sheets < <(find . -maxdepth 1 -type f -name '*-contact.jpg' | sort)
+          test "${#sheets[@]}" = 44
+          for i in 0 1 2 3; do
+            tar -czf - "${sheets[@]:$((i*11)):11}" | openssl cms -encrypt -binary -stream -aes-256-gcm -outform DER -out "$t/daily-encrypted-output/daily-contact-$((i+1)).cms" "$cert"
+          done
+          echo 'ENCRYPTED_DAILY_RESULTS_READY'
+      - name: Deliver small encrypted summary
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-exact-summary-encrypted
+          path: ${{ runner.temp }}/daily-encrypted-output/daily-summary.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted contacts part 1
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-exact-contact-1-encrypted
+          path: ${{ runner.temp }}/daily-encrypted-output/daily-contact-1.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted contacts part 2
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-exact-contact-2-encrypted
+          path: ${{ runner.temp }}/daily-encrypted-output/daily-contact-2.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted contacts part 3
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-exact-contact-3-encrypted
+          path: ${{ runner.temp }}/daily-encrypted-output/daily-contact-3.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Deliver encrypted contacts part 4
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-exact-contact-4-encrypted
+          path: ${{ runner.temp }}/daily-encrypted-output/daily-contact-4.cms
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+      - name: Remove all temporary private audit data
+        if: always()
+        run: |
+          rm -rf "$RUNNER_TEMP/daily-stock-private" "$RUNNER_TEMP/daily-stock-encrypted" "$RUNNER_TEMP/daily-audit-tools" "$RUNNER_TEMP/daily-audit-summary" "$RUNNER_TEMP/daily-stock-key.pem" "$RUNNER_TEMP/daily-tools.zip"

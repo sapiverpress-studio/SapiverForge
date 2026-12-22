@@ -1,0 +1,189 @@
+name: Publish verified Hen and Bea learning site fixes
+on:
+  push:
+    branches: [audit/retail-verify-20261222]
+    paths: [.github/workflows/learning-sites-release-20261222.yml]
+permissions:
+  contents: read
+concurrency:
+  group: hen-bea-audit-learning-sites
+  cancel-in-progress: false
+jobs:
+  music-house:
+    if: github.run_attempt == 1 && github.repository == 'sapiverpress-studio/SapiverForge'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NETLIFY_SITE_ID: d7b046b2-235b-40ca-8dbc-427280eb1c5a
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Retrieve the checked source and verify integrity
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/music-src"
+          cd "$RUNNER_TEMP/music-src"
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { createHash } from 'node:crypto';
+          import fs from 'node:fs';
+          const site=process.env.NETLIFY_SITE_ID,token=process.env.NETLIFY_AUTH_TOKEN;
+          const endpoint='accounts/68fe379a6eae166922e06395/env/MUSIC_HOUSE_AUDIT_SOURCE_TRANSFER_20261222?site_id='+site;
+          async function call(path,method='GET'){const r=await fetch('https://api.netlify.com/api/v1/'+path,{method,headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(30000)});assert.ok(r.ok,'Netlify API returned '+r.status);return method==='DELETE'?null:r.json();}
+          assert.equal((await call('sites/'+site)).published_deploy.id,'6b29149269a6526cfb475e71');
+          const v=await call(endpoint),url=v.values?.find(row=>row.context==='dev')?.value;
+          assert.ok(url,'Private source transfer unavailable');
+          const u=new URL(url);assert.equal(u.protocol,'https:');assert.ok(/^sdmnt[a-z0-9]+\.oaiusercontent\.com$/.test(u.hostname));
+          const r=await fetch(u,{signal:AbortSignal.timeout(160000)});assert.ok(r.ok,'Private source download failed');
+          const bytes=Buffer.from(await r.arrayBuffer());assert.equal(bytes.length,16886096);
+          assert.equal(createHash('sha256').update(bytes).digest('hex'),'b59fe150dbdb77d9cfdf7915307ac09749cdf1ccad8ff359e912d2aad56aaafc');
+          await call(endpoint,'DELETE');
+          fs.writeFileSync('source.tar.gz',bytes,{mode:0o600});
+          console.log('VERIFIED_SOURCE');
+          JS
+          python3 - <<'PY'
+          import tarfile
+          from pathlib import PurePosixPath
+          with tarfile.open('source.tar.gz') as f:
+              for m in f.getmembers():
+                  p=PurePosixPath(m.name)
+                  assert not p.is_absolute() and '..' not in p.parts and m.isfile()
+                  assert not any(x in p.parts for x in ['.git','.netlify','dist'])
+              f.extractall(filter='data')
+          PY
+          rm source.tar.gz
+          bash build.sh
+          test "$(find dist -name '*.html' | wc -l)" -eq 109
+          test -f dist/piano-samples/ATTRIBUTION.txt
+          grep -q 'id="sustainToggle"[^>]*checked' dist/keyboard/index.html
+          test -f dist/music-stories/penguin/pause/index.html
+          test -f dist/music-stories/four-ways/there-back/index.html
+          test -f dist/music-stories/home-chord/ending/index.html
+          node --check dist/keyboard.js
+          node --check dist/music-stories/assets/activities.js
+          echo VERIFIED_BUILD
+      - name: Publish once to existing Music House site
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/music-src"
+          npx --yes netlify-cli deploy --dir=dist --site="$NETLIFY_SITE_ID" --prod --message="Hen and Bea Music House illustrated redesign and audit fixes"
+      - name: Verify production routes
+        run: |
+          set -euo pipefail
+          python3 - "$RUNNER_TEMP/music-src/dist" <<'PY'
+          import pathlib,sys,urllib.request,hashlib
+          src=pathlib.Path(sys.argv[1]); base='https://henandbeas-musichouse.netlify.app/'
+          for p in sorted(src.rglob('*.html')):
+              name=p.relative_to(src).as_posix()
+              with urllib.request.urlopen(base+name,timeout=30) as r: assert r.status==200 and hashlib.sha256(r.read()).digest()==hashlib.sha256(p.read_bytes()).digest(),name
+          print('109_PUBLIC_PAGES_VERIFIED')
+          PY
+  phonics:
+    if: github.run_attempt == 1 && github.repository == 'sapiverpress-studio/SapiverForge'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NETLIFY_SITE_ID: 734f8229-d543-487d-82a7-dc088ce85a5c
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify current source and replace only links
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/prepare.py" <<'PYTHON'
+          """Retrieve and patch the exact active SATPIN manual deploy, without publishing.
+          Run in authenticated network environment with NETLIFY_AUTH_TOKEN, no secrets printed."""
+          import hashlib, html, json, os, pathlib, re, sys, urllib.parse, urllib.request
+          SITE='734f8229-d543-487d-82a7-dc088ce85a5c'
+          DEPLOY='6b1bae77fa03d15bf7f870c4'
+          API='https://api.netlify.com/api/v1'
+          ORIGIN='https://'+DEPLOY+'--hen-bea-satpin.netlify.app'
+          SHOP='https://suite.sapiverpress.co.uk/shop/phonics/'
+          CATEGORY='https://suite.sapiverpress.co.uk/shop/phonics-packs/'
+          OUT=pathlib.Path(sys.argv[1] if len(sys.argv)>1 else 'phonics-staged')
+          TOKEN=os.environ['NETLIFY_AUTH_TOKEN']
+          def get(url,api=False):
+              req=urllib.request.Request(url,headers={'Authorization':'Bearer '+TOKEN} if api else {'User-Agent':'SapiverReleaseQA/1.0'})
+              with urllib.request.urlopen(req,timeout=60) as r:
+                  if r.status != 200: raise RuntimeError(f'HTTP {r.status}: {url}')
+                  return r.read(), dict(r.headers)
+          def js(suffix): return json.loads(get(API+suffix,True)[0])
+          site=js('/sites/'+SITE)
+          assert site['name']=='hen-bea-satpin' and site['published_deploy']['id']==DEPLOY, 'Live changed: abort and re-evaluate'
+          entries=js('/sites/'+SITE+'/files')
+          assert isinstance(entries,list) and len(entries)>100, 'Incomplete manifest; abort'
+          OUT.mkdir(parents=True,exist_ok=False)
+          manifest={}
+          for e in entries:
+              p=e['path'].lstrip('/')
+              assert p and '..' not in pathlib.PurePosixPath(p).parts
+              dst=OUT/p
+              raw,headers=get(ORIGIN+'/'+urllib.parse.quote(p,safe='/'))
+              sha=hashlib.sha1(raw).hexdigest()
+              assert sha==e['sha'], f'Deployed bytes differ for {p}'
+              dst.parent.mkdir(parents=True,exist_ok=True)
+              dst.write_bytes(raw)
+              manifest[p]=sha
+          pages={
+          'index.html':('Browse printable phonics packs',CATEGORY),
+          'grown-ups/index.html':('Browse printable phonics packs',CATEGORY),
+          'books/first-sounds/index.html':('Get First Sounds printable pack',SHOP+'first-sounds/'),
+          'books/sounds-side-by-side/index.html':('Get Sounds Side by Side printable pack',SHOP+'sounds-side-by-side/'),
+          'books/one-more-letter/index.html':('Get One More Letter printable pack',SHOP+'one-more-letter/'),
+          'books/word-explorers/index.html':('Get SATPIN Word Explorers printable pack', None),
+          }
+          # Derive exact fourth URL and confirm product names directly from public category.
+          category=get(CATEGORY)[0].decode()
+          possible=set(re.findall(r'href=["\']([^"\']*word-explorers/?)["\']',category,re.I))
+          verified=[]
+          for p in possible:
+              u=urllib.parse.urljoin(CATEGORY,html.unescape(p))
+              if u.startswith(SHOP):
+                  raw,_=get(u)
+                  if re.search(r'<h1[^>]*>[^<]*Word Explorers',raw.decode(),re.I):
+                      verified.append(u)
+          assert len(set(verified))==1,f'Unconfirmed fourth product route: {possible}'
+          pages['books/word-explorers/index.html']=(pages['books/word-explorers/index.html'][0],verified[0])
+          for p,(label,url) in pages.items():
+              text=(OUT/p).read_text()
+              new, n=re.subn(r'<a\b[^>]*href=["\']https://sapiverprints\.etsy\.com[^"\']*["\'][^>]*>[^<]*</a>',f'<a href="{url}">{label}</a>',text,flags=re.I)
+              if p=='grown-ups/index.html' and n==0:
+                  assert 'etsy' not in new.lower() # existing form untouched; add direct shop link before footer end
+                  new,n=re.subn(r'</footer>',f' <a href="{url}">{label}</a></footer>',new,count=1)
+              assert n==1,f'Unexpected link count {n} on {p}'
+              assert 'etsy.com' not in new.lower() and 'WEB10' not in new, f'Etsy remnants {p}'
+              if p.startswith('books/'):
+                  raw,_=get(url)
+                  expected=label.removeprefix('Get ').removesuffix(' printable pack')
+                  assert expected.lower() in html.unescape(raw.decode()).lower(),f'Wrong shop product {url}'
+                  assert 'data-book=' in new and 'app-audio.js' in new
+              (OUT/p).write_text(new)
+              print('PASS', p, url)
+          # Verify all non-page bytes remain unchanged, plus no Etsy link elsewhere.
+          for p,sha in manifest.items():
+              if p not in pages: assert hashlib.sha1((OUT/p).read_bytes()).hexdigest()==sha
+              if p.endswith('.html'): assert 'etsy.com' not in (OUT/p).read_text().lower(),p
+          assert (OUT/'_headers').exists(), 'Active deployment has header rule; reconstruct safely and preserve exact header rule before release.'
+          with open(str(OUT)+'-manifest.json','w') as f: json.dump({p:hashlib.sha1((OUT/p).read_bytes()).hexdigest() for p in manifest},f,indent=2)
+          print('PASS',len(manifest),'full manifest files, staged only; no deploy')
+          PYTHON
+          python3 "$RUNNER_TEMP/prepare.py" "$RUNNER_TEMP/phonics"
+      - name: Publish verified phonics site exactly once
+        run: |
+          set -euo pipefail
+          npx --yes netlify-cli deploy --dir="$RUNNER_TEMP/phonics" --site="$NETLIFY_SITE_ID" --prod --message="Hen and Bea SATPIN direct-shop navigation audit fixes"
+      - name: Verify destination links
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import urllib.request
+          base='https://hen-bea-satpin.netlify.app/'
+          for p in ['','grown-ups/','books/first-sounds/','books/sounds-side-by-side/','books/one-more-letter/','books/word-explorers/']:
+              b=urllib.request.urlopen(base+p,timeout=30).read().decode()
+              assert 'etsy.com' not in b and 'https://suite.sapiverpress.co.uk/shop/' in b,p
+          print('ALL_SIX_DIRECT_SHOP_LINKS_VERIFIED')
+          PY

@@ -1,0 +1,261 @@
+name: Repair phonics direct shop links
+on:
+  push:
+    branches: [audit/retail-verify-20261222]
+    paths: [.github/workflows/phonics-final-fix-20261222.yml]
+permissions:
+  contents: read
+concurrency:
+  group: hen-bea-audit-learning-sites
+  cancel-in-progress: false
+jobs:
+  phonics:
+    if: github.run_attempt == 1 && github.repository == 'sapiverpress-studio/SapiverForge'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NETLIFY_SITE_ID: 734f8229-d543-487d-82a7-dc088ce85a5c
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify current source and replace only links
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/prepare.py" <<'PYTHON'
+          """Retrieve and patch the exact active SATPIN manual deploy, without publishing.
+          Run in authenticated network environment with NETLIFY_AUTH_TOKEN, no secrets printed."""
+          import hashlib, html, json, os, pathlib, re, sys, urllib.parse, urllib.request
+          SITE='734f8229-d543-487d-82a7-dc088ce85a5c'
+          DEPLOY='6b1bae77fa03d15bf7f870c4'
+          API='https://api.netlify.com/api/v1'
+          ORIGIN='https://'+DEPLOY+'--hen-bea-satpin.netlify.app'
+          SHOP='https://suite.sapiverpress.co.uk/shop/phonics/'
+          CATEGORY='https://suite.sapiverpress.co.uk/shop/phonics-packs/'
+          OUT=pathlib.Path(sys.argv[1] if len(sys.argv)>1 else 'phonics-staged')
+          TOKEN=os.environ['NETLIFY_AUTH_TOKEN']
+          def get(url,api=False):
+              req=urllib.request.Request(url,headers={'Authorization':'Bearer '+TOKEN} if api else {'User-Agent':'SapiverReleaseQA/1.0'})
+              with urllib.request.urlopen(req,timeout=60) as r:
+                  if r.status != 200: raise RuntimeError(f'HTTP {r.status}: {url}')
+                  return r.read(), dict(r.headers)
+          def js(suffix): return json.loads(get(API+suffix,True)[0])
+          site=js('/sites/'+SITE)
+          assert site['name']=='hen-bea-satpin' and site['published_deploy']['id']==DEPLOY, 'Live changed: abort and re-evaluate'
+          import urllib.error
+          # Use the documented immutable deployment manifest, with explicit pagination
+          # when the provider returns a Link header. The site-files endpoint can be partial.
+          endpoint=API+'/deploys/'+DEPLOY+'/files'
+          def list_manifest(url):
+              out=[]
+              seen=set()
+              while url:
+                  assert url.startswith(API+'/'), 'Unexpected API pagination host'
+                  assert url not in seen, 'Pagination loop'
+                  seen.add(url)
+                  data,h=get(url,True)
+                  batch=json.loads(data)
+                  if isinstance(batch,dict):
+                      batch=batch.get('files',batch.get('data'))
+                  assert isinstance(batch,list), 'Unrecognized file manifest structure'
+                  out.extend(batch)
+                  link=next((v for k,v in h.items() if k.lower()=='link'),'')
+                  m=re.search(r'<([^>]+)>;\s*rel="next"',link)
+                  url=urllib.parse.urljoin(url,m[1]) if m else None
+              return out
+          try:
+              entries=list_manifest(endpoint)
+              print('Immutable manifest entries:',len(entries),flush=True)
+          except urllib.error.HTTPError as exc:
+              if exc.code not in (404,405): raise
+              print('Immutable listing endpoint unavailable; using live manifest after active ID check.',flush=True)
+              entries=list_manifest(API+'/sites/'+SITE+'/files')
+              print('Current manifest entries:',len(entries),flush=True)
+          OUT.mkdir(parents=True,exist_ok=False)
+          manifest={}
+          for e in entries:
+              p=e['path'].lstrip('/')
+              assert p and '..' not in pathlib.PurePosixPath(p).parts
+              digest=e.get('sha') or e.get('sha1')
+              assert isinstance(digest,str) and re.fullmatch('[0-9a-f]{40}',digest), f'Invalid SHA1 metadata for {p}'
+              assert p not in manifest, f'Duplicate manifest path {p}'
+              manifest[p]=digest
+          required={'index.html','grown-ups/index.html','books/first-sounds/index.html','books/sounds-side-by-side/index.html','books/one-more-letter/index.html','books/word-explorers/index.html','app-audio.js','books.js','audio.js','audio-bank.js','style.css','style-audio.css','art/book1.webp','art/book2.webp','art/book3.webp','art/book4.webp'}
+          print('Manifest file count:',len(manifest), 'Required files missing:',sorted(required-set(manifest)),flush=True)
+          assert required <= manifest.keys(), 'Manifest lacks required live pages/assets'
+          headers_by_path={}
+          for p,digest in manifest.items():
+              dst=OUT/p
+              # Immutable API raw file avoids pretty-URL response transforms. Never
+              # forward the token to the public host.
+              try:
+                  raw,_=get(endpoint+'/'+urllib.parse.quote(p,safe='')+'?raw=true',True)
+                  if hashlib.sha1(raw).hexdigest()!=digest: raise ValueError('not raw')
+              except (urllib.error.HTTPError,ValueError):
+                  raw,_=get(ORIGIN+'/'+urllib.parse.quote(p,safe='/'))
+              sha=hashlib.sha1(raw).hexdigest()
+              assert sha==digest, f'Deployed bytes differ for {p}: {sha} expected {digest}'
+              dst.parent.mkdir(parents=True,exist_ok=True)
+              dst.write_bytes(raw)
+              if p in required:
+                  try:
+                      _, h=get(ORIGIN+'/'+urllib.parse.quote(p,safe='/'))
+                      headers_by_path[p]={k.lower():v for k,v in h.items()}
+                  except urllib.error.HTTPError: pass
+          # Resolve actual document/style/module/asset references. Font CSS was
+          # referenced in the live HTML but absent from immutable manifest; restore
+          # the exact Andika 7 WOFF2 and license from the audited Music House commit.
+          from html.parser import HTMLParser
+          from urllib.parse import urljoin,urlparse,unquote
+          FONT_CSS='fonts/andika-7/Andika.css'
+          added=set()
+          if FONT_CSS not in manifest and any('/'+FONT_CSS in (OUT/p).read_text() for p in required if p.endswith('.html')):
+              fontdir=OUT/'fonts/andika-7'
+              fontdir.mkdir(parents=True,exist_ok=True)
+              fontsource='https://raw.githubusercontent.com/sapiverpress-studio/Music-house/b67f0a4f34d503521a46ee054b5f4b1394f79526/story-games/assets/'
+              expected={
+                  'Andika-Regular.woff2':'bd46cba17fb1ee30023f88376810cee1787c918d34933e0d761485375e2c1bcb',
+                  'Andika-Bold.woff2':'d42a45070e8e85ed4122a56c826fd3e894ba5ea205fcda6c6bcd000efabff208',
+                  'Andika-OFL.txt':'606ead84f13ad76815f6f7ffbc2d6e2d01d91ed523b9500a0e6b72753144e4bc',
+              }
+              for name,digest in expected.items():
+                  raw,_=get(fontsource+name)
+                  assert hashlib.sha256(raw).hexdigest()==digest, f'Andika exact source SHA mismatch: {name}'
+                  (fontdir/name).write_bytes(raw)
+                  added.add('fonts/andika-7/'+name)
+              (OUT/FONT_CSS).write_text("@font-face{font-family:Andika;src:url('Andika-Regular.woff2') format('woff2');font-weight:400;font-display:swap}\n@font-face{font-family:Andika;src:url('Andika-Bold.woff2') format('woff2');font-weight:700;font-display:swap}\n")
+              added.add(FONT_CSS)
+              print('FIX restored missing local Andika 7 stylesheet and exact licensed fonts',flush=True)
+          
+          class AssetLinks(HTMLParser):
+              def __init__(self): super().__init__(); self.links=[]
+              def handle_starttag(self,tag,attrs):
+                  a=dict(attrs)
+                  if tag in ('script','img','audio','video','source','track','iframe') and 'src' in a: self.links.append(a['src'])
+                  if tag=='link' and a.get('rel','').lower() in ('stylesheet','preload','modulepreload','icon') and 'href' in a: self.links.append(a['href'])
+                  for attr in ('srcset',):
+                      if attr in a and not a[attr].startswith('data:'): self.links.extend(v.strip().split()[0] for v in a[attr].split(',') if v.strip())
+          external=set(); internal=set()
+          def check_link(p,link):
+              link=link.strip()
+              if not link or link.startswith(('data:','#','blob:','javascript:')): return
+              full=urljoin(ORIGIN+'/'+p,link)
+              u=urlparse(full)
+              if u.netloc==urlparse(ORIGIN).netloc:
+                  q=unquote(u.path.lstrip('/'))
+                  if not q or q.endswith('/'): q += 'index.html'
+                  assert q in manifest or q in added, f'Missing local dependency {q} from {p}'
+                  internal.add(q)
+              elif u.scheme=='https':
+                  external.add(full)
+              else:
+                  raise AssertionError(f'Unsafe external asset URL {full} from {p}')
+          for p in sorted(set(manifest)|added):
+              if not p.endswith(('.html','.js','.css')): continue
+              content=(OUT/p).read_text()
+              refs=[]
+              if p.endswith('.html'):
+                  parser=AssetLinks();parser.feed(content);refs.extend(parser.links)
+              if p.endswith(('.html','.css')):
+                  refs.extend(re.findall(r'url\(\s*["\']?([^)"\']+)["\']?\s*\)',content))
+              if p.endswith('.js'):
+                  refs.extend(re.findall(r'\b(?:from|import)\s*["\']([^"\']+)["\']',content))
+                  # Direct media strings, not concatenated dynamic fragments or embedded audio.
+                  refs.extend(re.findall(r'["\']((?:https://|/|\./|\.\./)[^"\']+?\.(?:mp3|wav|ogg|m4a|aac|webp|png|svg|woff2?)(?:\?[^"\']*)?)["\']',content,re.I))
+              for link in refs: check_link(p,link)
+          # Validate dynamic paths generated from book IDs/word names as the application uses them.
+          books=(OUT/'books.js').read_text()
+          words=set()
+          for m in re.finditer(r'"words"\s*:\s*(\[[^\]]+\])',books):
+              words.update(json.loads(m[1]))
+          assert len(words)==64, f'Expected 64 words; found {len(words)}'
+          for w in words: check_link('app-audio.js','/art/colour/'+w+'.png')
+          for i in range(1,5): check_link('app-audio.js',f'/art/book{i}.webp')
+          for url in sorted(external):
+              host=urlparse(url).hostname or ''
+              assert host in ('suite.sapiverpress.co.uk','hen-bea-satpin.netlify.app','phonicademy.com','www.phonicademy.com','raw.githubusercontent.com','huggingface.co','cdn.jsdelivr.net','fonts.googleapis.com','fonts.gstatic.com') or host.endswith('.phonicademy.com'), f'Unverified external asset host: {host}'
+              get(url)
+          print('PASS 6 HTML pages; all manifest bytes verified; actual dependency refs:',len(internal),'local;',len(external),'external; 64 word colour assets and four atlas images',flush=True)
+          pages={
+          'index.html':('Browse printable phonics packs',CATEGORY),
+          'grown-ups/index.html':('Browse printable phonics packs',CATEGORY),
+          'books/first-sounds/index.html':('Get First Sounds printable pack',SHOP+'first-sounds/'),
+          'books/sounds-side-by-side/index.html':('Get Sounds Side by Side printable pack',SHOP+'sounds-side-by-side/'),
+          'books/one-more-letter/index.html':('Get One More Letter printable pack',SHOP+'one-more-letter/'),
+          'books/word-explorers/index.html':('Get SATPIN Word Explorers printable pack', None),
+          }
+          # Exact fourth route verified via live shop category browser. Validate all
+          # five destinations by fetching actual pages below.
+          pages['books/word-explorers/index.html']=(pages['books/word-explorers/index.html'][0],SHOP+'satpin-word-explorers/')
+          category=get(CATEGORY)[0].decode()
+          assert 'First Sounds' in category and 'Word Explorers' in category
+          for p,(label,url) in pages.items():
+              text=(OUT/p).read_text()
+              new, n=re.subn(r'<a\b[^>]*href=["\']https://sapiverprints\.etsy\.com[^"\']*["\'][^>]*>[^<]*</a>',f'<a href="{url}">{label}</a>',text,flags=re.I)
+              if p=='grown-ups/index.html' and n==0:
+                  assert 'etsy' not in new.lower() # existing form untouched; add direct shop link before footer end
+                  new,n=re.subn(r'</footer>',f' <a href="{url}">{label}</a></footer>',new,count=1)
+              assert n==1,f'Unexpected link count {n} on {p}'
+              assert 'etsy.com' not in new.lower() and 'WEB10' not in new, f'Etsy remnants {p}'
+              if p.startswith('books/'):
+                  raw,_=get(url)
+                  expected=label.removeprefix('Get ').removesuffix(' printable pack')
+                  assert expected.lower() in html.unescape(raw.decode()).lower(),f'Wrong shop product {url}'
+                  assert 'data-book=' in new and 'app-audio.js' in new
+              (OUT/p).write_text(new)
+              print('PASS', p, url)
+          # Verify all non-page bytes remain unchanged, plus no Etsy link elsewhere.
+          for p,sha in manifest.items():
+              if p not in pages: assert hashlib.sha1((OUT/p).read_bytes()).hexdigest()==sha
+              if p.endswith('.html'): assert 'etsy.com' not in (OUT/p).read_text().lower(),p
+          # Preserve _headers if listed. Netlify consumes _headers during processing
+          # and sometimes excludes it from the public file list. Try raw API exact fetch.
+          if not (OUT/'_headers').exists():
+              try:
+                  raw,_=get(endpoint+'/_headers?raw=true',True)
+                  if raw.lstrip().startswith(b'{'): raise ValueError('not raw')
+                  assert re.search(rb'(?m)^\s*[^#\s][^:\n]*:\s*[^\n]+',raw), 'Unrecognized headers syntax'
+                  (OUT/'_headers').write_bytes(raw)
+              except (urllib.error.HTTPError,ValueError,AssertionError):
+                  # Recover the one header-rule semantics from actual responses, not
+                  # guesses. Standard platform headers are excluded. Keep custom security
+                  # headers, explicit cache and CORS headers. Report exact original
+                  # observed metadata separately so root can review before deployment.
+                  candidates={'content-security-policy','content-security-policy-report-only','x-frame-options','x-content-type-options','referrer-policy','permissions-policy','strict-transport-security','cross-origin-opener-policy','cross-origin-embedder-policy','cross-origin-resource-policy','access-control-allow-origin','x-robots-tag','cache-control','x-xss-protection'}
+                  with open(str(OUT)+'-observed-headers.json','w') as f: json.dump(headers_by_path,f,indent=2)
+                  assert len(headers_by_path)>=12, 'Insufficient response header observations'
+                  # Group common security headers (including globally observed cache rule
+                  # only if consistent across all representative public assets).
+                  common={k:v for k,v in next(iter(headers_by_path.values())).items() if k in candidates and all(h.get(k)==v for h in headers_by_path.values())}
+                  assert common, 'No common header rule recovered; manual header review required'
+                  (OUT/'_headers').write_text('/*\n'+''.join('  '+k+': '+v+'\n' for k,v in sorted(common.items())))
+                  print('Recovered common response headers:',sorted(common),'; REVIEW observed-headers JSON before publishing',flush=True)
+                  # Specific candidate variations are not safe to silently drop. Ignore
+                  # only platform-varying cache-control, which is recorded for review.
+                  for p, h in headers_by_path.items():
+                      assert all(k in common or k=='cache-control' for k in candidates & h.keys()), f'Non-uniform security/header policy: {p}'
+          
+          with open(str(OUT)+'-manifest.json','w') as f: json.dump({p:hashlib.sha1((OUT/p).read_bytes()).hexdigest() for p in sorted(set(manifest)|added|{'_headers'})},f,indent=2)
+          print('PASS',len(manifest),'full manifest files, staged only; no deploy')
+          PYTHON
+          python3 "$RUNNER_TEMP/prepare.py" "$RUNNER_TEMP/phonics"
+          if test -f "$RUNNER_TEMP/phonics-observed-headers.json"; then
+            cat "$RUNNER_TEMP/phonics/_headers"
+            echo "Reconstructed header rule requires review; no deployment"; exit 3
+          fi
+      - name: Publish verified phonics site exactly once
+        run: |
+          set -euo pipefail
+          npx --yes netlify-cli deploy --dir="$RUNNER_TEMP/phonics" --site="$NETLIFY_SITE_ID" --prod --message="Hen and Bea SATPIN direct-shop navigation audit fixes"
+      - name: Verify destination links
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import urllib.request
+          base='https://hen-bea-satpin.netlify.app/'
+          for p in ['','grown-ups/','books/first-sounds/','books/sounds-side-by-side/','books/one-more-letter/','books/word-explorers/']:
+              b=urllib.request.urlopen(base+p,timeout=30).read().decode()
+              assert 'etsy.com' not in b and 'https://suite.sapiverpress.co.uk/shop/' in b,p
+          print('ALL_SIX_DIRECT_SHOP_LINKS_VERIFIED')
+          PY

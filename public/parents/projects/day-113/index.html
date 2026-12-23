@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#174c46">
+<title>Our Family Wrap Planner</title>
+<style>
+:root{--ink:#173c38;--pine:#174c46;--red:#d94b4b;--gold:#f4bd45;--mint:#cfead4;--cream:#fff9ec;--paper:#fffdf7;--line:#d8dfd2;--shadow:0 18px 50px #163c3822}*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--ink);background:radial-gradient(circle at 8% 4%,#f7d36e 0 8%,transparent 22%),linear-gradient(155deg,#e2f1dd,#fff9ec 48%,#f8dfda);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}.shell{width:min(1120px,100%);margin:auto;padding:18px clamp(12px,3vw,34px) 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:900}.badge{font-size:.8rem;background:#ffffffaa;border:1px solid white;border-radius:999px;padding:8px 12px}.hero{display:grid;grid-template-columns:1.08fr .92fr;gap:28px;align-items:center;padding:42px 0 30px}.eyebrow{text-transform:uppercase;letter-spacing:.13em;color:var(--red);font-weight:900;font-size:.78rem}.hero h1{font-size:clamp(2.8rem,8vw,6.2rem);line-height:.83;letter-spacing:-.07em;margin:.15em 0}.hero p{max-width:39rem;font-size:clamp(1rem,2.1vw,1.22rem)}.parcel{position:relative;min-height:330px;display:grid;place-items:center}.box{width:min(300px,70vw);aspect-ratio:1.3;background:var(--red);border-radius:22px;transform:rotate(-6deg);box-shadow:18px 22px 0 #fff,22px 27px 0 #163c3830;position:relative}.box:before,.box:after{content:"";position:absolute;background:var(--gold)}.box:before{width:19%;height:100%;left:40%;top:0}.box:after{height:22%;width:100%;top:39%;left:0}.bow{position:absolute;top:13%;left:50%;font-size:6rem;transform:translate(-50%,-50%) rotate(5deg);filter:drop-shadow(0 8px 0 #163c3820)}.card{background:var(--paper);border:1px solid white;border-radius:25px;padding:clamp(16px,3vw,26px);box-shadow:var(--shadow)}h2{margin:.1em 0 .7em;font-size:clamp(1.35rem,3.5vw,2rem)}label{display:grid;gap:6px;font-weight:850;font-size:.86rem}input,select{width:100%;border:2px solid var(--line);border-radius:13px;padding:12px;background:white;color:var(--ink);font:inherit;font-weight:700}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}.grid .wide{grid-column:span 2}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}.btn{border:0;border-radius:14px;padding:12px 17px;background:var(--pine);color:white;font-weight:900;box-shadow:0 5px 0 #0c3530;cursor:pointer}.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #0c3530}.btn.alt{background:#eee8d8;color:var(--ink);box-shadow:0 5px 0 #d7cfba}.btn.red{background:#ffe1dd;color:#842d2d;box-shadow:0 5px 0 #e5c0ba}.result{margin-top:18px;display:none;grid-template-columns:1fr 1fr;gap:15px}.result.show{display:grid}.answer{background:#edf6e9;border-radius:18px;padding:18px}.answer strong{display:block;font-size:clamp(1.5rem,4vw,2.4rem);line-height:1.1}.answer.bad{background:#ffe5df}.diagram{min-height:210px;background:#eee7d4;border-radius:18px;padding:14px;display:grid;place-items:center;overflow:hidden}.sheet{position:relative;background:repeating-linear-gradient(45deg,#d94b4b 0 14px,#f9e0d8 14px 28px);border:3px solid white;box-shadow:0 7px 16px #173c3830;display:grid;place-items:center;color:#173c38;font-weight:950;text-align:center;text-shadow:0 1px white}.dashboard{display:grid;grid-template-columns:1.5fr .7fr;gap:18px;margin-top:20px}.list{display:grid;gap:10px}.gift{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:17px;padding:12px;background:white}.gift.done{opacity:.58}.gift.done .gift-name{text-decoration:line-through}.tick{width:24px;height:24px}.gift-name{font-weight:950}.gift-meta{font-size:.82rem;color:#62736f}.icon-btn{border:0;background:#f2eee2;border-radius:10px;padding:9px;font-weight:900;cursor:pointer}.meter{height:18px;background:#e8e4d8;border-radius:99px;overflow:hidden;margin:10px 0}.meter span{height:100%;display:block;background:linear-gradient(90deg,var(--red),var(--gold));border-radius:inherit}.stats{font-size:2rem;font-weight:950}.empty{padding:28px;text-align:center;color:#667873;border:2px dashed var(--line);border-radius:17px}.info{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}.info .card{box-shadow:none}.prompt{white-space:pre-wrap;background:var(--pine);color:#f8ffed;border-radius:16px;padding:16px;font:600 .9rem/1.55 ui-monospace,SFMono-Regular,Menlo,monospace}.muted{font-size:.88rem;color:#62736f}.footer{text-align:center;margin-top:28px;color:#5f716c}.footer a{color:var(--pine);font-weight:950}.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(90px);background:#173c38;color:white;padding:11px 17px;border-radius:99px;font-weight:850;transition:.25s;z-index:3}.toast.show{transform:translateX(-50%) translateY(0)}
+@media(max-width:780px){.hero{grid-template-columns:1fr}.parcel{display:none}.dashboard{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.result,.info{grid-template-columns:1fr}}
+@media(max-width:480px){.shell{padding-inline:10px}.badge{display:none}.hero{padding-top:30px}.grid{grid-template-columns:1fr}.grid .wide{grid-column:auto}.actions .btn{flex:1}.gift{grid-template-columns:auto 1fr}.gift .icon-btn{grid-column:2}.hero h1{font-size:3.7rem}}
+</style>
+</head>
+<body>
+<main class="shell">
+<div class="top"><div>AI Inquisitive Parents</div><div class="badge">Day 113 · made for real family life</div></div>
+<section class="hero"><div><div class="eyebrow">Measure once. Wrap without the guesswork.</div><h1>Our Family<br>Wrap Planner</h1><p>Enter a box size and the paper you already have. The planner calculates a practical cut, checks whether the roll is wide enough and keeps a private list of what still needs wrapping.</p></div><div class="parcel" aria-hidden="true"><div class="box"></div><div class="bow">🎀</div></div></section>
+
+<section class="card" aria-labelledby="calcTitle">
+<h2 id="calcTitle">Plan the next parcel</h2>
+<div class="grid">
+<label class="wide">Gift label<input id="giftName" maxlength="40" placeholder="e.g. Bea — building blocks"></label>
+<label>Box length (cm)<input id="length" type="number" min="1" max="300" step=".1" value="30"></label>
+<label>Box width (cm)<input id="width" type="number" min="1" max="300" step=".1" value="20"></label>
+<label>Box height (cm)<input id="height" type="number" min="0.5" max="200" step=".1" value="10"></label>
+<label>Roll width (cm)<input id="rollWidth" type="number" min="10" max="300" step=".1" value="70"></label>
+<label>Paper left (cm)<input id="paperLeft" type="number" min="0" max="10000" step="1" value="200"></label>
+<label>Overlap allowance<select id="overlap"><option value="4">4 cm · neat</option><option value="6" selected>6 cm · comfortable</option><option value="10">10 cm · generous</option></select></label>
+</div>
+<div class="actions"><button class="btn" id="calculate">Calculate the cut</button><button class="btn alt" id="add" disabled>Add to wrapping list</button></div>
+<div class="result" id="result"><div class="answer" id="answer"><span>Cut one piece</span><strong id="cutSize">—</strong><p id="fitText"></p><p class="muted">This includes your chosen overlap. Real boxes and folding styles vary, so leave a little extra if unsure.</p></div><div class="diagram"><div class="sheet" id="sheet">PAPER CUT</div></div></div>
+</section>
+
+<section class="dashboard">
+<div class="card"><h2>Your wrapping list</h2><div class="list" id="giftList"></div><div class="actions"><button class="btn alt" id="markAll">Mark all wrapped</button><button class="btn red" id="clearDone">Remove wrapped</button></div></div>
+<aside class="card"><h2>Roll check</h2><div class="stats"><span id="used">0</span> cm</div><div class="muted">planned from the roll</div><div class="meter"><span id="meterBar" style="width:0%"></span></div><p><strong id="remaining">200 cm</strong> estimated remaining</p><p class="muted" id="rollMessage">Add a parcel to compare it with your available paper.</p></aside>
+</section>
+
+<section class="info">
+<article class="card"><h2>Private by design</h2><p>Gift labels, measurements, roll settings and wrapping status are stored only in this browser using local storage. There is no account, analytics or upload, and the app does not send gift information anywhere. Clearing this site's browser data removes the saved list.</p></article>
+<article class="card"><h2>Measure safely</h2><p>A grown-up should measure boxes and handle scissors. Calculations are practical estimates rather than guarantees: unusual shapes, thick paper, bows and individual folding styles may require extra material.</p></article>
+</section>
+
+<details class="card" style="margin-top:20px"><summary><strong>Build your own with AI</strong></summary><p>Copy this beginner-friendly prompt and change the colours, units or rules for your family:</p><div class="prompt">Build me one mobile-friendly HTML file for a private family wrapping-paper planner. Let me enter a gift label, box length, width and height, roll width, paper remaining and an overlap allowance. Calculate a usable rectangular paper cut, try both orientations against the roll width, show a visual cut diagram, save a wrapping list, mark gifts wrapped and estimate paper remaining. Use local browser storage, no external libraries and no paid services. Explain that calculations are estimates and that a grown-up handles scissors.</div></details>
+<div class="footer">Made to show what an ordinary parent can build with AI · <a href="https://suite.sapiverpress.co.uk">Explore the Sapiver Suite</a></div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(()=>{
+'use strict';
+const KEY='familyWrapPlanner113', $=s=>document.querySelector(s);
+let state={gifts:[],rollWidth:70,paperLeft:200},current=null;
+try{state={...state,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+const fields=['length','width','height','rollWidth','paperLeft','overlap'];
+$('#rollWidth').value=state.rollWidth;$('#paperLeft').value=state.paperLeft;
+function num(id){return Number($('#'+id).value)}
+function clean(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function save(){state.rollWidth=num('rollWidth');state.paperLeft=num('paperLeft');localStorage.setItem(KEY,JSON.stringify(state));render()}
+function calculate(){
+ const L=num('length'),W=num('width'),H=num('height'),roll=num('rollWidth'),left=num('paperLeft'),o=num('overlap');
+ if([L,W,H,roll,left,o].some(v=>!Number.isFinite(v)||v<0.1)){toast('Check every measurement first.');return}
+ const a={across:W+2*H+o,along:L+2*H+o,orientation:'lengthways'};
+ const b={across:L+2*H+o,along:W+2*H+o,orientation:'sideways'};
+ const options=[a,b].filter(x=>x.across<=roll).sort((x,y)=>x.along-y.along);
+ const best=options[0]||[a,b].sort((x,y)=>x.across-y.across)[0],fits=best.across<=roll&&best.along<=left;
+ current={name:$('#giftName').value.trim()||'Unnamed gift',L,W,H,roll,left,o,across:round(best.across),along:round(best.along),fits,wideEnough:best.across<=roll,done:false,id:Date.now()};
+ $('#result').classList.add('show');$('#cutSize').textContent=`${current.across} × ${current.along} cm`;
+ const ans=$('#answer');ans.classList.toggle('bad',!fits);
+ $('#fitText').textContent=!current.wideEnough?`This piece needs a wider roll: at least ${current.across} cm.`:current.along>left?`The width fits, but you need ${round(current.along-left)} cm more paper length.`:`It fits this roll, using about ${current.along} cm of its length.`;
+ const max=Math.max(current.across,current.along),sw=Math.max(90,Math.round(current.across/max*170)),sh=Math.max(70,Math.round(current.along/max*170));const sheet=$('#sheet');sheet.style.width=sw+'px';sheet.style.height=sh+'px';sheet.textContent=`${current.across} × ${current.along} cm`;
+ $('#add').disabled=false;save()
+}
+function round(n){return Math.round(n*10)/10}
+$('#calculate').addEventListener('click',calculate);
+$('#add').addEventListener('click',()=>{if(!current)return;state.gifts.unshift({...current,id:Date.now()});save();$('#add').disabled=true;toast('Added to your wrapping list.')});
+fields.forEach(id=>$('#'+id).addEventListener('change',()=>{if(id==='rollWidth'||id==='paperLeft')save()}));
+function render(){
+ const list=$('#giftList');
+ if(!state.gifts.length)list.innerHTML='<div class="empty">No parcels planned yet. Calculate a cut, then add it here.</div>';
+ else list.innerHTML=state.gifts.map(g=>`<div class="gift ${g.done?'done':''}"><input class="tick" type="checkbox" aria-label="Mark ${clean(g.name)} wrapped" data-check="${g.id}" ${g.done?'checked':''}><div><div class="gift-name">${clean(g.name)}</div><div class="gift-meta">Box ${g.L} × ${g.W} × ${g.H} cm · Cut ${g.across} × ${g.along} cm ${g.wideEnough?'':'· needs wider paper'}</div></div><button class="icon-btn" data-delete="${g.id}" aria-label="Delete ${clean(g.name)}">Remove</button></div>`).join('');
+ const used=round(state.gifts.filter(g=>!g.done&&g.wideEnough).reduce((a,g)=>a+g.along,0)),left=num('paperLeft'),remain=round(left-used),pct=left?Math.min(100,used/left*100):100;
+ $('#used').textContent=used;$('#remaining').textContent=`${Math.max(0,remain)} cm`;$('#meterBar').style.width=pct+'%';$('#rollMessage').textContent=remain<0?`You are about ${Math.abs(remain)} cm short for the unwrapped list.`:state.gifts.length?`About ${remain} cm should remain after the unwrapped list.`:'Add a parcel to compare it with your available paper.';
+}
+$('#giftList').addEventListener('click',e=>{const id=Number(e.target.dataset.delete);if(id){state.gifts=state.gifts.filter(g=>g.id!==id);save()}});
+$('#giftList').addEventListener('change',e=>{const id=Number(e.target.dataset.check);if(id){const g=state.gifts.find(x=>x.id===id);if(g)g.done=e.target.checked;save()}});
+$('#markAll').addEventListener('click',()=>{state.gifts.forEach(g=>g.done=true);save()});
+$('#clearDone').addEventListener('click',()=>{state.gifts=state.gifts.filter(g=>!g.done);save()});
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800)}
+render();
+})();
+</script>
+</body>
+</html>

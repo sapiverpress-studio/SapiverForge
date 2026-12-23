@@ -388,7 +388,7 @@ jobs:
           assert not any(target(a['href']) for a in soup.find_all('a',href=True))
           for slug in ['woodland-tracks','allotment-day']:
               assert slug in index.read_text(),slug
-          assert len(changed)>=2,changed
+          assert all('no longer available' in (root/'shop'/'activity'/slug/'index.html').read_text() for slug in retired)
           print('WITHDRAWN_STATIC_PATHS',json.dumps(changed))
           # Apply the retirement before any checkout session can be created. Leave recovery and webhook unchanged.
           f=p/'lib'/'phonics-live'/'phonics-live.mjs'

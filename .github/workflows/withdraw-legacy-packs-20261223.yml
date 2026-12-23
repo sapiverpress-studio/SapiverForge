@@ -352,7 +352,7 @@ jobs:
                   if not main: main=soup.body
                   assert main is not None
                   main.clear()
-                  content=BeautifulSoup('<section><h1>This activity pack is no longer available</h1><p>Browse the other Hen &amp; Bea activity packs in our shop.</p><p><a href="/shop/activity/">Back to activity packs</a></p><p>Existing customers can still use their original order email to access their download.</p></section>','html.parser')
+                  content=BeautifulSoup('<section><h1>This activity pack is no longer available</h1><p>Browse the other Hen &amp; Bea activity packs in our shop.</p><p><a href="/shop/activity-packs/">Back to activity packs</a></p><p>Existing customers can still use their original order email to access their download.</p></section>','html.parser')
                   main.append(content)
                   for script in soup.find_all('script',type='application/ld+json'):
                       script.decompose()
@@ -382,7 +382,7 @@ jobs:
           for slug in retired:
               assert (root/'shop'/'activity'/slug/'index.html').exists(),slug
               assert 'no longer available' in (root/'shop'/'activity'/slug/'index.html').read_text(),slug
-          index=root/'shop'/'activity'/'index.html'
+          index=root/'shop'/'activity-packs'/'index.html'
           assert index.exists()
           soup=BeautifulSoup(index.read_text(),'html.parser')
           assert not any(target(a['href']) for a in soup.find_all('a',href=True))
@@ -399,7 +399,7 @@ jobs:
           guard="""
             if(['woodland-adventure','christmas-adventure'].includes(pack.slug)){
              if(action==='status'&&req.method==='GET')return json({ready:false});
-             if(['review','start','pilot'].includes(action))return page('Activity pack unavailable','<h1>This activity pack is no longer available</h1><p><a href="/shop/activity/">Browse activity packs</a></p>',410);
+             if(['review','start','pilot'].includes(action))return page('Activity pack unavailable','<h1>This activity pack is no longer available</h1><p><a href="/shop/activity-packs/">Browse activity packs</a></p>',410);
             }
           """
           f.write_text(s[:line]+guard+s[line:])
@@ -452,7 +452,7 @@ jobs:
           const id=JSON.parse(raw.slice(raw.indexOf('{'),raw.lastIndexOf('}')+1)).deploy_id;console.log('WITHDRAWAL_DEPLOY_ID',id);
           assert.equal((await api('sites/'+site)).published_deploy.id,id);assert.deepEqual(funcs(await api('deploys/'+id)),before);
           const get=url=>fetch(url,{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(35000)});
-          const index=await (await get(home+'/shop/activity/')).text();
+          const index=await (await get(home+'/shop/activity-packs/')).text();
           assert.ok(!/href=["'][^"']*(?:woodland-adventure|christmas-adventure)/i.test(index));
           assert.ok(index.includes('woodland-tracks')&&index.includes('allotment-day'));
           for(const slug of retired){const r=await get(home+'/shop/activity/'+slug+'/');assert.ok(r.ok&& (await r.text()).includes('no longer available'))}

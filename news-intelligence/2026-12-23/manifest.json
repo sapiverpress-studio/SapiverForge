@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "type": "sapiver_forge_news_intelligence",
+  "date": "2026-12-23",
+  "generated_at": "2026-12-23T13:37:36.886Z",
+  "source_set": [
+    "Techmeme",
+    "Reuters",
+    "Hacker News",
+    "Hugging Face",
+    "Sifted"
+  ],
+  "source_status": [
+    {
+      "name": "Techmeme",
+      "ok": true,
+      "item_count": 12,
+      "elapsed_ms": 529,
+      "collection_mode": "rss",
+      "original_link_count": 12
+    },
+    {
+      "name": "Reuters",
+      "ok": false,
+      "item_count": 0,
+      "elapsed_ms": 216,
+      "error": "401 HTTP Forbidden"
+    },
+    {
+      "name": "Hacker News",
+      "ok": true,
+      "item_count": 10,
+      "elapsed_ms": 322,
+      "collection_mode": "api",
+      "original_link_count": 7
+    },
+    {
+      "name": "Hugging Face",
+      "ok": true,
+      "item_count": 12,
+      "elapsed_ms": 174,
+      "collection_mode": "api",
+      "original_link_count": 12
+    },
+    {
+      "name": "Sifted",
+      "ok": false,
+      "item_count": 0,
+      "elapsed_ms": 1088,
+      "error": "Sifted returned no usable articles: 404 Not Found"
+    }
+  ],
+  "healthy_source_count": 3,
+  "human_approval_required": true,
+  "approved_for_automatic_distribution": false,
+  "newsletter_ready_for_human_approval": true,
+  "quality_status": "ready_with_warnings",
+  "quality_warnings": [
+    "Reuters, Sifted unavailable during discovery; edition proceeded with 3/5 source families.",
+    "1 selected story uses a discovery fallback link because no direct publisher URL was resolved."
+  ],
+  "release_blockers": [],
+  "newsletter_subject": "Sapiver Forge Daily Brief — 2026-12-23",
+  "overall_confidence": 0.85,
+  "stories": [
+    {
+      "category": "lead",
+      "headline": "SpaceX achieves first full orbital rocket recovery",
+      "confirmed_fact": "SpaceX successfully captured both the Super Heavy booster and the Starship upper stage at the launch tower during Flight 16, marking the first time an orbital launch system has been fully recovered.",
+      "why_it_matters": "This is a significant engineering milestone, though the system's true operational viability depends on whether these stages can be refurbished and flown again reliably.",
+      "interpretation": "While the recovery is a technical triumph, the transition from a 'cool demo' to a routine, cost-effective launch service remains the real hurdle.",
+      "confidence": 0.95,
+      "source": "space.com",
+      "discovered_via": "Hacker News",
+      "source_title": "Starship Caught",
+      "url": "https://www.space.com/news/live/spacex-starship-flight-16-live-updates-december-22-2026-starship-launch-double-landing-attempt",
+      "discovery_url": "https://news.ycombinator.com/item?id=51012156",
+      "link_quality": "original",
+      "published_at": "2026-12-22T19:46:26.000Z",
+      "discovery_score": 8.457
+    },
+    {
+      "category": "business",
+      "headline": "PwC US CEO under scrutiny following Nvidia event",
+      "confirmed_fact": "PwC US CEO Paul Griggs was reported to have shared whiskey on stage with Nvidia CEO Jensen Huang at an October retreat, weeks before PwC withdrew its opinion on Nvidia's financial controls.",
+      "why_it_matters": "The incident has drawn attention due to the timing of the audit failures and the close relationship between the auditor and the audited firm.",
+      "interpretation": "Optics matter in high-stakes auditing. Regardless of the actual level of intoxication, sharing a drink on stage with a client CEO just before a major audit reversal is a spectacular lapse in professional judgement.",
+      "confidence": 0.85,
+      "source": "Financial Times",
+      "discovered_via": "Techmeme",
+      "source_title": "Sources: PwC US CEO Paul Griggs downed a bottle of whiskey on stage with Jensen Huang at a PwC event, weeks before Nvidia's disclosure delays; PwC audits Nvidia (Financial Times)",
+      "url": "https://www.ft.com/content/ce4a3982-07a0-4d68-9eed-19e109665276",
+      "discovery_url": "https://www.techmeme.com/261223/p19",
+      "link_quality": "original",
+      "published_at": "2026-12-23T12:55:02.000Z",
+      "discovery_score": 7.991
+    },
+    {
+      "category": "ai",
+      "headline": "Cloudflare updates AI policy language",
+      "confirmed_fact": "Between 8 and 15 December 2026, Cloudflare removed a specific commitment from its Responsible AI page stating that it does not train large language models on customer data.",
+      "why_it_matters": "The removal of an explicit 'no-training' promise creates uncertainty for customers regarding how their data might be used in future AI development.",
+      "interpretation": "When a company quietly deletes a clear promise about data usage, it is rarely because they have decided to be more restrictive. Customers should be asking exactly what has changed in the fine print.",
+      "confidence": 0.9,
+      "source": "news.ycombinator.com",
+      "discovered_via": "Hacker News",
+      "source_title": "Cloudflare's Responsible AI page stops saying they don't train LLMs on your data",
+      "url": "https://news.ycombinator.com/item?id=51016411",
+      "discovery_url": "https://news.ycombinator.com/item?id=51016411",
+      "link_quality": "discussion_fallback",
+      "published_at": "2026-12-23T00:28:03.000Z",
+      "discovery_score": 7.965
+    },
+    {
+      "category": "technology",
+      "headline": "Security leaders brace for encryption migration",
+      "confirmed_fact": "Enterprise and defense security leaders are reportedly planning for a potential six-month window to migrate away from current public-key encryption standards due to accelerating AI computational capabilities.",
+      "why_it_matters": "If true, this suggests a rapid escalation in the threat landscape, forcing organisations to accelerate their post-quantum security roadmaps.",
+      "interpretation": "The six-month timeline is aggressive and suggests that some insiders are significantly more worried about AI-driven decryption than the public-facing consensus might imply.",
+      "confidence": 0.75,
+      "source": "Sam Sabin/Axios",
+      "discovered_via": "Techmeme",
+      "source_title": "Sources: major security leaders are quietly preparing for the possibility that they have under six months to move from modern encryption after AI breakthroughs (Sam Sabin/Axios)",
+      "url": "https://www.axios.com/2026/12/23/ai-encryption-survival-clock",
+      "discovery_url": "https://www.techmeme.com/261223/p16",
+      "link_quality": "original",
+      "published_at": "2026-12-23T12:10:01.000Z",
+      "discovery_score": 7.72
+    },
+    {
+      "category": "business",
+      "headline": "a16z portfolio under fire for explicit AI content",
+      "confirmed_fact": "A report by the Tech Transparency Project alleges that Andreessen Horowitz has invested in AI platforms that have hosted or generated non-consensual sexualized imagery.",
+      "why_it_matters": "The findings highlight the ongoing tension between rapid AI investment and the safety and moderation standards of the resulting platforms.",
+      "interpretation": "Venture capital firms often chase the growth of AI companion apps, but this report suggests that 'growth at all costs' can lead to significant reputational and safety liabilities.",
+      "confidence": 0.8,
+      "source": "Financial Times",
+      "discovered_via": "Techmeme",
+      "source_title": "Tech Transparency Project: a16z has invested hundreds of millions of dollars into AI companion and \"nudify\" platforms, including Character.AI, xAI, and Ex-Human (Financial Times)",
+      "url": "https://www.ft.com/content/0efebbc8-b889-4637-b25b-957761dfde03",
+      "discovery_url": "https://www.techmeme.com/261223/p14",
+      "link_quality": "original",
+      "published_at": "2026-12-23T11:45:41.000Z",
+      "discovery_score": 7.543
+    }
+  ],
+  "practical_takeaway": "Review your current data-sharing agreements with AI service providers, as policy language can change without notice. If you are in a security-sensitive role, ensure your organisation's post-quantum encryption migration plan is not just a document, but a tested contingency.",
+  "watch_next": "Keep an eye on whether Cloudflare provides a formal clarification regarding its data training policies, and monitor for any further industry-wide shifts in encryption standards as AI capabilities continue to evolve.",
+  "daily_email_extras": {
+    "learn": {
+      "label": "Sapiver Learn · Day 034",
+      "title": "Fallbacks and Graceful Degradation",
+      "summary": "Learn how to design AI fallbacks and graceful degradation so workflows remain useful and safe when models, tools, data or external services fail.",
+      "url": "https://suite.sapiverpress.co.uk/learn/lessons/day-034/"
+    },
+    "parents": {
+      "label": "AI Inquisitive Parents · Day 113",
+      "title": "Our Family Wrap Planner",
+      "summary": "Measure each gift box, calculate a practical wrapping-paper cut in either orientation, check it against the roll and track the private family wrapping list.",
+      "url": "https://suite.sapiverpress.co.uk/parents/projects/day-113/",
+      "image": "https://suite.sapiverpress.co.uk/parents/projects/day-113/poster.png"
+    }
+  },
+  "social": {
+    "date": "2026-12-23",
+    "lead_headline": "SpaceX achieves first full orbital rocket recovery",
+    "facebook_post": "SpaceX achieves first full orbital rocket recovery\n\nThis is a significant engineering milestone, though the system's true operational viability depends on whether these stages can be refurbished and flown again reliably.\n\nToday's Sapiver Forge Daily Brief covers 5 developments across AI, technology and business.\n\nhttps://suite.sapiverpress.co.uk/daily-brief/",
+    "pinterest_title": "SpaceX achieves first full orbital rocket recovery",
+    "pinterest_description": "This is a significant engineering milestone, though the system's true operational viability depends on whether these stages can be refurbished and flown again reliably.\n\nRead today's Sapiver Forge Daily Brief: https://suite.sapiverpress.co.uk/daily-brief/",
+    "tiktok_caption": "SpaceX achieves first full orbital rocket recovery. Today's Sapiver Forge Daily Brief separates what is confirmed from what it might mean. #SapiverForge #AI #Technology #Business",
+    "spoken_script": "SpaceX achieves first full orbital rocket recovery. SpaceX successfully captured both the Super Heavy booster and the Starship upper stage at the launch tower during Flight 16, marking the first time an orbital launch system has been fully recovered. Read the Sapiver Forge Daily Brief."
+  },
+  "candidate_id": "3d1ee16202d2c462c0d1a4f3522cb385801215df2e01f9f9bb2130923d00ff1c"
+}

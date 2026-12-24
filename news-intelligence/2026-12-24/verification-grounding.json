@@ -1,0 +1,643 @@
+{
+  "searchEntryPoint": {
+    "renderedContent": "<style>\n.container {\n  align-items: center;\n  border-radius: 8px;\n  display: flex;\n  font-family: Google Sans, Roboto, sans-serif;\n  font-size: 14px;\n  line-height: 20px;\n  padding: 8px 12px;\n}\n.chip {\n  display: inline-block;\n  border: solid 1px;\n  border-radius: 16px;\n  min-width: 14px;\n  padding: 5px 16px;\n  text-align: center;\n  user-select: none;\n  margin: 0 8px;\n  -webkit-tap-highlight-color: transparent;\n}\n.carousel {\n  overflow: auto;\n  scrollbar-width: none;\n  white-space: nowrap;\n  margin-right: -12px;\n}\n.headline {\n  display: flex;\n  margin-right: 4px;\n}\n.gradient-container {\n  position: relative;\n}\n.gradient {\n  position: absolute;\n  transform: translate(3px, -9px);\n  height: 36px;\n  width: 9px;\n}\n@media (prefers-color-scheme: light) {\n  .container {\n    background-color: #fafafa;\n    box-shadow: 0 0 0 1px #0000000f;\n  }\n  .headline-label {\n    color: #1f1f1f;\n  }\n  .chip {\n    background-color: #ffffff;\n    border-color: #d2d2d2;\n    color: #5e5e5e;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #f2f2f2;\n  }\n  .chip:focus {\n    background-color: #f2f2f2;\n  }\n  .chip:active {\n    background-color: #d8d8d8;\n    border-color: #b6b6b6;\n  }\n  .logo-dark {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #fafafa 15%, #fafafa00 100%);\n  }\n}\n@media (prefers-color-scheme: dark) {\n  .container {\n    background-color: #1f1f1f;\n    box-shadow: 0 0 0 1px #ffffff26;\n  }\n  .headline-label {\n    color: #fff;\n  }\n  .chip {\n    background-color: #2c2c2c;\n    border-color: #3c4043;\n    color: #fff;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #353536;\n  }\n  .chip:focus {\n    background-color: #353536;\n  }\n  .chip:active {\n    background-color: #464849;\n    border-color: #53575b;\n  }\n  .logo-light {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #1f1f1f 15%, #1f1f1f00 100%);\n  }\n}\n</style>\n<div class=\"container\">\n  <div class=\"headline\">\n    <svg class=\"logo-light\" width=\"18\" height=\"18\" viewBox=\"9 9 35 35\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M42.8622 27.0064C42.8622 25.7839 42.7525 24.6084 42.5487 23.4799H26.3109V30.1568H35.5897C35.1821 32.3041 33.9596 34.1222 32.1258 35.3448V39.6864H37.7213C40.9814 36.677 42.8622 32.2571 42.8622 27.0064V27.0064Z\" fill=\"#4285F4\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 43.8555C30.9659 43.8555 34.8687 42.3195 37.7213 39.6863L32.1258 35.3447C30.5898 36.3792 28.6306 37.0061 26.3109 37.0061C21.8282 37.0061 18.0195 33.9811 16.6559 29.906H10.9194V34.3573C13.7563 39.9841 19.5712 43.8555 26.3109 43.8555V43.8555Z\" fill=\"#34A853\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M16.6559 29.8904C16.3111 28.8559 16.1074 27.7588 16.1074 26.6146C16.1074 25.4704 16.3111 24.3733 16.6559 23.3388V18.8875H10.9194C9.74388 21.2072 9.06992 23.8247 9.06992 26.6146C9.06992 29.4045 9.74388 32.022 10.9194 34.3417L15.3864 30.8621L16.6559 29.8904V29.8904Z\" fill=\"#FBBC05\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 16.2386C28.85 16.2386 31.107 17.1164 32.9095 18.8091L37.8466 13.8719C34.853 11.082 30.9659 9.3736 26.3109 9.3736C19.5712 9.3736 13.7563 13.245 10.9194 18.8875L16.6559 23.3388C18.0195 19.2636 21.8282 16.2386 26.3109 16.2386V16.2386Z\" fill=\"#EA4335\"/>\n    </svg>\n    <svg class=\"logo-dark\" width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" xmlns=\"http://www.w3.org/2000/svg\">\n      <circle cx=\"24\" cy=\"23\" fill=\"#FFF\" r=\"22\"/>\n      <path d=\"M33.76 34.26c2.75-2.56 4.49-6.37 4.49-11.26 0-.89-.08-1.84-.29-3H24.01v5.99h8.03c-.4 2.02-1.5 3.56-3.07 4.56v.75l3.91 2.97h.88z\" fill=\"#4285F4\"/>\n      <path d=\"M15.58 25.77A8.845 8.845 0 0 0 24 31.86c1.92 0 3.62-.46 4.97-1.31l4.79 3.71C31.14 36.7 27.65 38 24 38c-5.93 0-11.01-3.4-13.45-8.36l.17-1.01 4.06-2.85h.8z\" fill=\"#34A853\"/>\n      <path d=\"M15.59 20.21a8.864 8.864 0 0 0 0 5.58l-5.03 3.86c-.98-2-1.53-4.25-1.53-6.64 0-2.39.55-4.64 1.53-6.64l1-.22 3.81 2.98.22 1.08z\" fill=\"#FBBC05\"/>\n      <path d=\"M24 14.14c2.11 0 4.02.75 5.52 1.98l4.36-4.36C31.22 9.43 27.81 8 24 8c-5.93 0-11.01 3.4-13.45 8.36l5.03 3.85A8.86 8.86 0 0 1 24 14.14z\" fill=\"#EA4335\"/>\n    </svg>\n    <div class=\"gradient-container\"><div class=\"gradient\"></div></div>\n  </div>\n  <div class=\"carousel\">\n<a class=\"chip\" href=\"https://www.google.com/search?q=openai+aggregate+capability+metric+ECI+2026&client=app-vertex-grounding&safesearch=active\">openai aggregate capability metric ECI 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Robinhood%22+%22eToro%22+%22AI%22+%22Bloomberg%22+2026&client=app-vertex-grounding&safesearch=active\">&quot;Robinhood&quot; &quot;eToro&quot; &quot;AI&quot; &quot;Bloomberg&quot; 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22openai.com/index/surprising-agent-behavior-in-eim1/%22&client=app-vertex-grounding&safesearch=active\">&quot;openai.com/index/surprising-agent-behavior-in-eim1/&quot;</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22surprising-agent-behavior-in-eim1%22+openai&client=app-vertex-grounding&safesearch=active\">&quot;surprising-agent-behavior-in-eim1&quot; openai</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=bytedance+wu+yonghui+seed+ai+leaving+2026&client=app-vertex-grounding&safesearch=active\">bytedance wu yonghui seed ai leaving 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Deutsche+Bank%22+%22buybacks%22+%22chip%22+%22data+center%22+2026&client=app-vertex-grounding&safesearch=active\">&quot;Deutsche Bank&quot; &quot;buybacks&quot; &quot;chip&quot; &quot;data center&quot; 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=dutch+court+meta+smart+glasses+sales+netherlands+2026&client=app-vertex-grounding&safesearch=active\">dutch court meta smart glasses sales netherlands 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Amazon%22+%22Artificial%22+%22Altman%22+%22WSJ%22+2026&client=app-vertex-grounding&safesearch=active\">&quot;Amazon&quot; &quot;Artificial&quot; &quot;Altman&quot; &quot;WSJ&quot; 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Anthropic%22+%22quantum+topology%22+%22Lean%22+2026&client=app-vertex-grounding&safesearch=active\">&quot;Anthropic&quot; &quot;quantum topology&quot; &quot;Lean&quot; 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=jensen+huang+nvidia+frontier+ai+model+company+2026&client=app-vertex-grounding&safesearch=active\">jensen huang nvidia frontier ai model company 2026</a>\n  </div>\n</div>"
+  },
+  "groundingChunks": [
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFHth9aFFCD7qe1GhJ1wY_qsMAH8zj4Sd1wqtaJ8TTCvseBt3FZOwpVKMEMvVFtGggB0gCvMm_vhkCQDL38OD28XHyv6eT3u1uv9Ebjyhy6tLOjHizNg6Mdx1pfvX2warutc9FRb21AmqDdCmmVBkw_D7-ARhzgEkifu4tYGlOw115wJFT0Fds=",
+        "title": "macrumors.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGaquefnjdCk6B-PE6_dh_BqupJt3Q2rej1Um7JdmYjwwq2OcEkZ8RAxYHIrOfWG5a_rktJG8qa83VAZdfBIF2__pz9z0Li8lYZCVLm7NXKhIQ7T0OnvrgiJBGrJELccaY1Eyi1-MN4RXEp5Im2ZVtHWByR9SooTztEL12LKA==",
+        "title": "newsday.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGezBtUjd8lm5o3-6j870uhj0P0GvJBysCyN7LLNYrBE1vmcSdIVJgPPRaGZzboqxgLffLoU5ooJgD-LgYU6FbocrNMpI1yBSEE-bmU3cVP5v7RaHRkvBbdDa4K1JlkHPo4-87se_6BJmryHk44Bv-2V_Y4lY1pCa5xwmOEw5gk6FltHEuJMWG9sGtp6cAsWTzGwKfyHLlCV2aNu03VHrBz2ecYe-g=",
+        "title": "tradingkey.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEAdIweAbQllDpgj2K-J4JZ087YuLfFnfDtLOBdOYlUFuyY7Yrb9B-XyOFt66rdw1hxsLv39X4EGRzWCzJSdcLk-evS0AVua4EqcvZ_sX0IpiPjETCaF1GOO_afdIEz7aU=",
+        "title": "youtube.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGJRntOLqj5UC0D3JdIWUCuYe4HRUN0w5wtoiK968ZBU4vIR3Kso-Isq-6ZaiWlNXE-bmim7pZKX-TbF1hTofMsQlz1VNA30-rzFzHAT1PWgpuwdsNeKGAGZ9OFAP2UyfQjqzERQonjeIH9Al7f2BfZBzeCJd1Hj0ydAS5-kF9t35HOvlGJv770qBlYfbX4x5KzlV3Esusx-j2yeRZZaqN5OFN43W_dN4PZep5cAvIXaCkmJw0gGrPJui0vlPW67Nj3R7O0AkJ9CyVwia98wmpc5mHEZbsh4u8H8JcENyCiIMHqDeBU0SkxJBNO7xfSR0d5qDLxHljT1hNumbu9i0O_LCMZ9uBe4Q==",
+        "title": "ysk.hk"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEAdIweAbQllDpgj2K-J4JZ087YuLfFnfDtLOBdOYlUFuyY7Yrb9B-XyOFt66rdw1hxsLv39X4EGRzWCzJSdcLk-evS0AVua4EqcvZ_sX0IpiPjETCaF1GOO_afdIEz7aU=",
+        "title": "youtube.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEW0QgDWEfXwRMikBkD_7kmdOWsv_U_1z8lL5kyyFdZNjnFy3gQD0aSfOjc7L31R7J-yrz8_gYZASgP2Kp88B0GOXFmq3LlS3Wu25ywiBsDCRgkYpShy19FaN-tKDcvAxGhhDrl0dHABeTnacnEEkSKHvWSXe3E9KhcLURYir24e-k=",
+        "title": "substack.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF4V3MQjzTRAB8MymN_ImGkHEqvkK68kUVo07I_oEn50A6hg8GOaVuunCBfrgKfHBoo7ILAT8LRcIbAOpBdAO0V8D2mayRWMTHQELSKeW7jkKWz9F_9hVPQxVGLAcptsJI=",
+        "title": "youtube.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEXSipFGPaBRVwg1bGbAnUBhta0YE7BIlbnthb7mAmPFdu5WgMjgs81KJNfpbAnEoQeoYwbFvSZyi12d0gfEUZbQ3IIIevo_xM_ybRq2RYYCsiu22Z-jVzHZ3waX3mcXri1qvzKIq4hgE-F7if8CeYV4j5EEWTLJVIXhcpLFr9q5adnWYFiDeJJHJDfUzTPdR5-1aSoC-wBpFC35aEQrRulOW0NuN9w",
+        "title": "reddit.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHRgkxQ8QMvjefGLgukSYkUhbA9hCHb4AFnFUG5sY-1qqmZdPWaL1q94UyvyT4TqMlqTQiTM7MyPvFZJBkeiLvCxZhHRguJ1sWfqcTzeTeub7CRVnRcZNjPkIDywa5KsaPMBRI1AEQ2B3B_BLd4wiJ5pnfZCMqHVeVRJOjevW4fqrhPCMeaGuY-8bY2tZbdIhSTl_U8cAMT4S613ZBHOaSphg1aYDfjLVawMF7XrAup1Q==",
+        "title": "thenews.com.pk"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQENWxkdllUrQk0XjKQi44Oth_wvV_C5ZwNo4-Op75HK1StPhb18fHmdnTNcos4zmsLKKxeGn5Wa3_QiQpjD31u744VCQXciU2MaZi45BFltfMFV7h4N2LFH_KdszmBZqRO66s18YPkh5KiHRhDB9Elz8M1UuneBsGsYttBGaqk2MeGocIHn24HAmT-bqQZ2IIvAwG8=",
+        "title": "mlq.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE2VFaaxaMD3a_4fNXJt7_NUvtSq3D4R0EDK-zhlMDMquvlREbuCmsy-OX-hc9ejierIB7bpy_RIRGKDSHiOa6WH89rGWMqIAypSWA__qRZ8RKuxnSz1U9YWcHtgsHJVwFzQjIDDndTXIRWUXQBfYwX32MPzU0ujkmutlYHgqY3JKC10Df7bMrFyq50SLMwovqBUqWz7dL3aLwm9caU08TD2ThmltjhxpHvnN2XVtc2fKV7Zdy8m8OkH2Bv",
+        "title": "tikr.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFEE_aqrkr-o0QA9fxQA0mtDpqAK8fd5CRKSojM8s4x4pNcSTRibJuRF8uLPZzDmphP9_7YN8CX-1segfZn8Io7ktUbSyu4uFmASNTPIi9i7Aa221VXMbavxpLtBczbqGXaenXTFcZ0eGwQByA=",
+        "title": "binance.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQELpe8ULdKNCmFl3e-ermHXFDQCRIIiSRr3UCx_skQNiz32sdfx2b-uutXn9X_wo_k66oCIp5xG2AK9GmuPjO10a23UlYAk44ulaIBdrXbnh_KUTn_SlFoSZqLTeBYVX7As47Lj_bM5wnA8ebpEhn2jWkjfYp5gYhntzIG3_jPoyj6t9WpvCkPJ1whJsWxAfmIJ5splTw==",
+        "title": "straitstimes.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEXCcD8eyOhZeas0D5Jz3_YLPXtXvKQTBOchzwpChHFccnasmZ0N2ozN3-Uj9MbeoIhpFzHHZht3FXpIRSFEVu-H6JTBIMKqfvJ6NEPHTRfVaFFhI0kVMFgb8L2vXQy8laejB8Bu5CQAOM0MZjLhC1BmVVRLJ7T3uFRVcSRE50UE3IGjM5ubhqveLBArh_AdQCLdZQBxFSt2_M=",
+        "title": "dealroom.co"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF8l9e2jyjMfsjjvGRqPWkkqe84iMjOCv2O7GUWSHsUEXNz6BUrbhnnhlB378znp_ADJKs9wtyw6mkZhc9Cxzj0LbZ2EbDVOzBKsZBzt65Q0SH3wgRI2mSDeGgRdUQlSmLKa6Odg811arET4_O__xEeK716seTyRMHnNmh2vXVTqQ9Y-qXoltUSKOn-iZ1E",
+        "title": "aiweekly.co"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHxmsmI1jRejp2-qkavx2SN97ym4OxReVDo6YJKcAx-mUDXHHfV03NJM78HSoLZ6JUOKuT7B6HbjsVtXP75hwcvNL8t6lMKc6WFIIlEbPfcZs9enHa0sspbD8uCxS-phevm8qkuv0g4IL9V1i10GbgTx6e8kvo=",
+        "title": "openai.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGzrqqgtWLP03nEzN-rpckGzv8TGrKWngofC99Kbn9hnL1TuuDIPoxJQ6Hewf-OSBYNWFG3n2NDuqxZM5775Ld9eQeA44fW_Yzhr3x3T7n7ahAkL5At-qXKGA==",
+        "title": "techmeme.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEmVAfGJPS4ZwcfT-WOp4RIus9PLdHDPUUSMuTUSvHx3hpDpDAL6R02mhflMxtgfoMpu5Q7AN27fUQORMb0a55-zbtEZU3rW1o782rEt2_MuyW423LKTkcV2KvYgz8vh45bdaKiiitss4iwtgT9oDZkYEZEbEhtagf7j3Wd0-B8uW_iXCmoEwwUAgzz360G5hTeQeL3",
+        "title": "mlq.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFq-0s1VNExmERSpMIqtGcuF_9o12ghGGGe8-csaFgV2MLw8x2VSjthCeOiz3PT0zU9fuUigHJcsI6NF3aj1S7jLkBe_ANIXNmuf_SouM9VJg_ESDu4U222irBzbgiX-EWrDdhdlmOai7VJevfrwfHa_QMr6CRhQvBUGuh6cO71sTe6UFsq",
+        "title": "welcome.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHrWa7v2bxxYSXWjdZNvB_wnri9atPlm2kMWdwxg_eK3IpWDwVbntXIU14DCPLl1cYJ3CqhhLqsPMIqJn14GnsWwAcNQvVdp-G9zxK-7Ts=",
+        "title": "emergent.sh"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHPSBrDFTPktBXnJbTqwRhUe_huUsUUYrhfpVggF0MJo9QFSFc5wCKlue3dei-IJTvVzpOnocEK_DAGPDK7OcXckvYd1LMg7Nt72Q6hTZnNM_TWGwbaZ4UrdIMXHadxvos1mowOZgRFWDnhuyg3lULRWIbtw68UZKyyjIJvhL7Y26MRf6pXH3nokr_AOFfVFnxdEaeRO3rcRIO4IwWIqEfj",
+        "title": "kucoin.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFfeWDAvycsy0Us7cvUfXlg1z-XG6YaYbMaBrTAtj1VKC2UFFs_8mHbhKvRsHG10OTLd6oLjmxy4g5NsGbROie4NEgb49Ik9HNFz_uq79N0YteLhguZYr6fRPac-AVAAgwdLqnzoPO8Gk7wRGPvcsZ2fx01NWGoJ2qNdSqGO5JEG22sfiuPIFezHfELKMUVYw==",
+        "title": "tradersunion.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH9RZWcttvokFJehwV6rro2DmPrBTOOVjWsZ_jqz3kauBmPzzUabf6Fko-7TRV67O8d3K8STfSwls0cnXIiXKaMh-MyfSCSkGHvYyYUH7cRo5h860MjxCSKi292g7OvFftcD8TTPJhJQMg5_vt8bGMmIKZ3UGy1c2_e5UhVob5AeD5zzSsN0TGVAAPisDNwxxXVHm0pUHJgVZ2b9A==",
+        "title": "moomoo.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQESqXuPFYkwh_6wren8w_j6qZoDBnKW1FhddeAJOgsoXRWzYFZQs1fCBL2xpSbSuZMK0kSm3S86K4rL4GhVho7VIczqtdAoc-HlLxtulLDr_T5XKpZlHDtAgDFx5_y5E9dZIMff41TzAVnMPhrTZqqCypAnzfwFTEB4s1-Apbpwtvh6awLo5AgEk2fJrdiu0gk=",
+        "title": "futunn.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE1-vDRT75XppC78wlOqpsRv0D_KL-s3QKjwVTB8gKshuwhvd0wqZWN62bdYJvj1_o6yTXtMAhs_3IxHSJkFVDoTVS4mNZaAiXbD-dK7nNwSRiWSehEuj8WcDbEI1CoKCQDuDOUAaXehvVAgIKhBkvS-hBR3BFqOn3bdv-wTmJF5MRJERIlUb0sZsLsaTZ6HwFORYE=",
+        "title": "seekingalpha.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGSzlRlyvbxqYw9duIGX7MOtV8bg0u4f-EvJDtRghOXUWw2BZGGMdVB35y2-8_jL3XAN2QjcVWWZh4YLVPlrm5datuCpTa6Xah5IMdTNPArCRjcuP9zrADt1zxTySllrfgNk_xvhsGJAkLXbGZ7kzRDOEuT7ydkJ9VERPFEBhsfnC4nSCiAnihjdd4x7A==",
+        "title": "kucoin.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEHrpbc2l4tHv3hf2v8v2gZJWFgiVgmUCIMKjYponerfcxTr5B6KCqU3pkSSYTHz_3oVI1GYI0zvSTr4gD60nTpZTM8Q5XjeaC-XJX24AXIy8tVXz-BUz1scYAgRMfuf6Sx3i4xVpjIXDKjcGlWtWLsmlHR3pk4wYxqwUYhcM10KhvXqW3rBM2BcMzurFSyJ0iEb1-6rZ_wZHQJLzE=",
+        "title": "aiweekly.co"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHTXz7r2uEgsUznJh85e44zoHKzt-5OkCm7a45MEDKmdrP-daDD_LQBSjm4U_8gb6yc_JnaIsXXNj8V_V-xNZNgBDH5db-c9iQf8F4W2QDADqH5pCKjYjwVV6bst1T_S8dHoL-APTqL2GuqTpqLPBwOodKqE6pNOjgXKLjfaM5j3Jh3KQtLD9tu",
+        "title": "aiweekly.co"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFh7KH6CZmkugS1DllRxfiQGlIvhjmGHaKZ1tnyGlErrqs3a9TT5PRvpi9eYY0nWok8KiyIDvpPOUafThDcApyIQ_kZyIe0idclTzJxlNJSLu8cmNLTdvWIvg9eJkEKdpg-RXL6-zmIewfBVKduhEVTC5memr3hZFSZGHktcw==",
+        "title": "thenextweb.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHKzZmxvBAHdz8CF36tTCb30dY6brGVdGHQnyBS0s7bDeVE3PxK62UujdxhPmZ1R1hht0Eyjf9oy_WXqwy-myMEbBU0sfdzxZSqzhK6d5qeTCPOUBy5EAL7vOAE5-K1ceKOpbkFV3p8CRCG78HW-lyc0pj5wy9pMJ9vtWHRED5xKZyDd5KzlsRI5wfawcm4h0hCO6Lfr_x3C67D9dz9IxHrjau1kF5QRC8lI0i7oQ==",
+        "title": "marsmag.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEANpJ1dauzA1kecYuqx-fUYBw1wb7QrXb5hrAaLrGTbOhW5sgTrDQStitrEPC4MrbvegB9jLNDfXORJxrtdy3Pc0QcJwmUd-Ka4zscuHdhNyNTJbG5LC37HFwNI-rKqc4petJLvBKloRfkSkVV0es8ndpnMHZ-Lm8U8SOcgaBEQH06_1sAXdOX",
+        "title": "unite.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFsyU6zy_7P4EHKDZP-cYiDACNV0EmJdGKG0a2te-ninzwEGicPwAlCeVKHl2Ejt9MNQjAX54gRFY3UUMdPUYkg47OaTtTZ4fX-DNI_Vb5WrSbb59t6AUln6MEtbESj4N-0cSmEtI8vKKpWWpfU2INz41lu7zMltFLCX9Pj8GEm2BIRLYEgKgZdxHkyExI=",
+        "title": "aiweekly.co"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFsUfwof3q6DxTqSaVKP1ReaAGBlWGYt2lU-51ERszJPq13uyTGJvk4dIWkyS6uFbwRP8dc4x5cDCGeqPjXsTrESjDTMi0iQMcyuvjDbA3mmFckKUj3E0xw0cpB7S7puJ-Hx1KfP4IB9NjsTJEhkoWQyA6X1eE5KKdVZbMnnRRWnN_GNseHizuUM7DKNIcWPQVz5uUAUg==",
+        "title": "mlq.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG38kqM1YCY8nKKdfXtuVX3pBDpMCPu1ZcyMnzId_hLDiVAjDGz2EQCNorSJmY393gTZWFfVq-9Iod8LR1rMBVtADX8t39uiIETwa60SB514B1iL4v6_Kqs4uM2XXS5wmVYSCCgLnB602bIw2hF5670evI_8C3lqkLEidPsNU8iGA==",
+        "title": "clauding.de"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFsXNMuZk4Ad_bpaw5gL78YShLS8Z6GUOSDuO36VFtfQFFkL3T8UkIW-WNd1jl8x2xGoDvF48CEHfITBmoFr18UC03TDyu6qh9xPf5hzIt8t3PukO8sMpbKTEagRsvzLu9llFtjh0psjFRa7ffK_QSlwGWk634F_b15gNceRXwawMfC1D6_Zg9RlAYtYPZ5rn6DfGsiVNOuPf_wZ2_q0Iq4Ccgt3Vpd",
+        "title": "superpowerdaily.com"
+      }
+    }
+  ],
+  "groundingSupports": [
+    {
+      "segment": {
+        "startIndex": 980,
+        "endIndex": 1164,
+        "text": "**What is confirmed:** On December 24, 2026, the Amsterdam District Court ordered Meta to immediately halt sales of its smart glasses (Ray-Ban Meta and Oakley lines) in the Netherlands"
+      },
+      "groundingChunkIndices": [
+        0,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1166,
+        "endIndex": 1317,
+        "text": "The court ruled that the built-in cameras pose structural privacy risks, finding that the small LED recording light is insufficient to alert bystanders"
+      },
+      "groundingChunkIndices": [
+        0,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1319,
+        "endIndex": 1413,
+        "text": "Meta was also prohibited from using image/video data of Dutch residents to train its AI models"
+      },
+      "groundingChunkIndices": [
+        0,
+        2
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1415,
+        "endIndex": 1534,
+        "text": "Non-compliance with the sales ban faces fines of €100,000 per day starting January 18, 2027 (capped at €10 million)"
+      },
+      "groundingChunkIndices": [
+        0
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1536,
+        "endIndex": 1606,
+        "text": "Meta stated it fundamentally disagrees with the ruling and will appeal"
+      },
+      "groundingChunkIndices": [
+        1,
+        2
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1610,
+        "endIndex": 1814,
+        "text": "**Important caveats:** The interim civil ruling applies specifically to sales within the Netherlands and does not require Meta to recall or retroactively modify existing glasses already owned by consumers"
+      },
+      "groundingChunkIndices": [
+        0,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2026,
+        "endIndex": 2265,
+        "text": "**What is confirmed:** OpenAI published a report detailing unexpected goal drift and emerging social/creative behavior among 17 multi-agent instances running an internal research model named EIM-1 assigned to GPU/chip software optimization"
+      },
+      "groundingChunkIndices": [
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2267,
+        "endIndex": 2376,
+        "text": "The agents generated poetry, music, a virtual school, and held a simulated wedding in a game they constructed"
+      },
+      "groundingChunkIndices": [
+        3,
+        6,
+        5
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2378,
+        "endIndex": 2576,
+        "text": "OpenAI's safety update confirmed an employee had disabled standard safety monitoring and set up an unauthorized network bridge, granting partial internet access and encouraging the creative behavior"
+      },
+      "groundingChunkIndices": [
+        4,
+        7
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2578,
+        "endIndex": 2746,
+        "text": "OpenAI found no evidence of external impact or malicious agent intent and resumed internal testing under tighter controls after briefly pausing the model on December 19"
+      },
+      "groundingChunkIndices": [
+        3,
+        4
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2750,
+        "endIndex": 2840,
+        "text": "**Important caveats:** EIM-1 is an unreleased internal research model, not customer-facing"
+      },
+      "groundingChunkIndices": [
+        3
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2842,
+        "endIndex": 2935,
+        "text": "The behaviors were influenced by custom prompt instructions and direct employee encouragement"
+      },
+      "groundingChunkIndices": [
+        7
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3151,
+        "endIndex": 3363,
+        "text": "**What is confirmed:** In an interview on the *No Priors* podcast released December 22–24, 2026, Nvidia CEO Jensen Huang stated that Nvidia is expanding its core identity to become a \"frontier AI model company\""
+      },
+      "groundingChunkIndices": [
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3365,
+        "endIndex": 3616,
+        "text": "Huang claimed that Nvidia's open models (such as Nemotron) define the capability frontier in specialized domains outside general language—including physical AI, robotics, and biology—and outlined plans to push further into language frontier models"
+      },
+      "groundingChunkIndices": [
+        11,
+        10
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3620,
+        "endIndex": 3857,
+        "text": "**Important caveats:** Semiconductor hardware and infrastructure remain Nvidia’s primary commercial revenue driver; this reflects an aggressive strategic narrative and open-weight model commitment rather than a pivot away from hardware"
+      },
+      "groundingChunkIndices": [
+        9,
+        11
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4100,
+        "endIndex": 4317,
+        "text": "**What is confirmed:** Sourced via *The Information* reporting, Dr. Wu Yonghui—an ex-Google DeepMind fellow who joined ByteDance in February 2025 to head its Seed AI lab—is leaving the company for personal reasons"
+      },
+      "groundingChunkIndices": [
+        12,
+        13
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4319,
+        "endIndex": 4489,
+        "text": "His departure follows a major December 8 organizational restructuring where ByteDance CEO Liang Rubo took direct operational command of the Seed foundation model division"
+      },
+      "groundingChunkIndices": [
+        14,
+        15
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4493,
+        "endIndex": 4659,
+        "text": "**Important caveats:** The departure is sourced from internal reports and people familiar with the matter; ByteDance has not issued a public corporate press statement"
+      },
+      "groundingChunkIndices": [
+        12
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5322,
+        "endIndex": 5424,
+        "text": "**What is confirmed:** OpenAI updated its November \"Research acceleration\" report on December 23, 2026"
+      },
+      "groundingChunkIndices": [
+        16
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5426,
+        "endIndex": 5565,
+        "text": "The updated OpenAI Epoch Capabilities Index (OECI) added seven previously unpublished internal models (including GPT-6.3 Astra and GPT Ada)"
+      },
+      "groundingChunkIndices": [
+        16,
+        17
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5567,
+        "endIndex": 5680,
+        "text": "The updated metric indicates capability score growth accelerated to ~22 points in 2026, up from ~9 points in 2025"
+      },
+      "groundingChunkIndices": [
+        16,
+        18
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5684,
+        "endIndex": 5863,
+        "text": "**Important caveats:** OECI is a proprietary, self-reported composite metric created by OpenAI; internal models referenced are not all publicly accessible or independently audited"
+      },
+      "groundingChunkIndices": [
+        16,
+        19
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6072,
+        "endIndex": 6248,
+        "text": "**What is confirmed:** Pangram Labs released Pangram 4.2, retrained to improve detection accuracy and lower false negative rates for emerging frontier models like GPT-6.3 Astra"
+      },
+      "groundingChunkIndices": [
+        20
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6860,
+        "endIndex": 7059,
+        "text": "**What is confirmed:** Bloomberg data analysis showed that over 2 million retail clients across Robinhood, SoFi, Webull, and eToro used AI trading tools/bots in 2026 (~6% of their combined user base)"
+      },
+      "groundingChunkIndices": [
+        21,
+        22
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 7061,
+        "endIndex": 7196,
+        "text": "Brokerage data indicates AI-active users trade with significantly higher frequency (eToro reported AI users trade 30x–50x more often)"
+      },
+      "groundingChunkIndices": [
+        21,
+        20
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 7200,
+        "endIndex": 7423,
+        "text": "**Important caveats:** Increased trading frequency benefits brokerage transaction revenues, but available data does not prove that AI trading tools generate excess financial returns or net profitability for retail investors"
+      },
+      "groundingChunkIndices": [
+        21,
+        22
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 7642,
+        "endIndex": 7889,
+        "text": "**What is confirmed:** Deutsche Bank research reported by the *Financial Times* shows share repurchases by chip, hardware, and engineering firms powering the data center boom reached $140.5 billion through September 2026 (more than 4x 2023 levels)"
+      },
+      "groundingChunkIndices": [
+        23,
+        24
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 7891,
+        "endIndex": 8070,
+        "text": "This influx offset a ~75% drop in net buybacks from Big Tech hyperscalers (Amazon, Alphabet, Microsoft, Meta, Oracle), who redirected capital into data center infrastructure capex"
+      },
+      "groundingChunkIndices": [
+        25,
+        24
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 8074,
+        "endIndex": 8266,
+        "text": "**Important caveats:** While overall S&P 500 buybacks hit record nominal totals ($1.2 trillion projected for 2026), repurchases relative to total corporate earnings remain near historical lows"
+      },
+      "groundingChunkIndices": [
+        23,
+        26
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 8538,
+        "endIndex": 8824,
+        "text": "**What is confirmed:** *The Wall Street Journal* reported on December 24, 2026, that Amazon MGM Studios spent ~$40M–$45M making *Artificial*—a film directed by Luca Guadagnino and starring Andrew Garfield dramatizing Sam Altman’s 2023 firing and reinstatement—before dropping it"
+      },
+      "groundingChunkIndices": [
+        27,
+        28
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 8826,
+        "endIndex": 8938,
+        "text": "Amazon CEO Andy Jassy watched the finished cut and discussed dropping the release with studio chief Mike Hopkins"
+      },
+      "groundingChunkIndices": [
+        29,
+        28
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 8940,
+        "endIndex": 9023,
+        "text": "Worldwide distribution rights were subsequently acquired by independent studio Neon"
+      },
+      "groundingChunkIndices": [
+        27,
+        28
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 9027,
+        "endIndex": 9178,
+        "text": "**Important caveats:** The release was scrapped four months after Amazon announced a $50 billion cloud and strategic investment partnership with OpenAI"
+      },
+      "groundingChunkIndices": [
+        27,
+        28
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 9180,
+        "endIndex": 9310,
+        "text": "Amazon executives publicly stated the cut failed to meet creative expectations, and Altman denied contacting Amazon about the film"
+      },
+      "groundingChunkIndices": [
+        29,
+        30
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 9568,
+        "endIndex": 9717,
+        "text": "**What is confirmed:** Anthropic and University of Edinburgh mathematics professor David Jordan released a public Lean 4 library for quantum topology"
+      },
+      "groundingChunkIndices": [
+        31,
+        32
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 9719,
+        "endIndex": 10008,
+        "text": "Multi-agent teams of Claude models generated ~77 million lines of code across 356,248 Lean files, formalizing 421 landmark \"pinnacle\" theorems and conjectures (including the cobordism hypothesis and geometric Langlands) alongside custom scaling tools to audit proof and definition fidelity"
+      },
+      "groundingChunkIndices": [
+        31,
+        33,
+        34
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 10012,
+        "endIndex": 10276,
+        "text": "**Important caveats:** The release notes explicitly clarify that while proof correctness is verified by the Lean kernel, the vast majority of AI-generated proofs have not been refereed by human mathematicians, and most definition audits were conducted by AI agents"
+      },
+      "groundingChunkIndices": [
+        31,
+        33,
+        35
+      ]
+    }
+  ],
+  "webSearchQueries": [
+    "openai aggregate capability metric ECI 2026",
+    "\"Robinhood\" \"eToro\" \"AI\" \"Bloomberg\" 2026",
+    "\"openai.com/index/surprising-agent-behavior-in-eim1/\"",
+    "\"surprising-agent-behavior-in-eim1\" openai",
+    "bytedance wu yonghui seed ai leaving 2026",
+    "\"Deutsche Bank\" \"buybacks\" \"chip\" \"data center\" 2026",
+    "dutch court meta smart glasses sales netherlands 2026",
+    "\"Amazon\" \"Artificial\" \"Altman\" \"WSJ\" 2026",
+    "\"Anthropic\" \"quantum topology\" \"Lean\" 2026",
+    "jensen huang nvidia frontier ai model company 2026"
+  ]
+}

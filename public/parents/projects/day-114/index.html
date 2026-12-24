@@ -1,0 +1,38 @@
+<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dinner in Sync</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#251832;color:#fff5e9;font:1rem/1.5 system-ui}main{max-width:960px;margin:auto;padding:28px 16px 60px}header{padding:14px 0 25px}small{color:#ffd1ad;font-weight:750;letter-spacing:.08em}h1{font-size:clamp(3rem,10vw,6rem);line-height:.95;letter-spacing:-.075em;margin:.25em 0}p{max-width:62ch}section,details{padding:20px;margin:16px 0;border-radius:22px;background:#382749}h2{margin:0 0 12px}form{display:flex;flex-wrap:wrap;gap:12px;align-items:end}label{display:grid;gap:4px;flex:1 1 130px}input,button{font:inherit;padding:10px;border:0;border-radius:9px;min-height:44px;width:100%}button{width:auto;background:#ffd1ad;color:#251832;font-weight:750;cursor:pointer}button.secondary{background:#f3e6ff}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #91f3cb;outline-offset:3px}ol{padding:0;list-style:none}li{padding:12px 0;border-bottom:1px solid #725e83;overflow-wrap:anywhere}.line{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.line strong{flex:1;min-width:110px}.track{background:#241633;border-radius:8px;height:12px;margin:10px 0 2px;position:relative}.bar{position:absolute;height:100%;background:#91f3cb;border-radius:8px}.time{color:#ffd1ad;font-weight:800}a{color:#91f3cb}summary{cursor:pointer;font-weight:800}.note{color:#e5d5ee}
+</style>
+<main><header><small>AI Inquisitive Parents · Day 114</small><h1>Dinner in Sync</h1><p>Pick a serving time and work backwards. Give each dish its own preparation or cooking duration and any resting time, then see when to start it.</p></header>
+<section><h2>Set the table time</h2><label>Serve at <input id="serve" type="time" value="18:00" required></label></section>
+<section><h2>Add a dish or task</h2><form id="form"><label>Task name<input id="dish" placeholder="e.g. Roast potatoes" maxlength="60" required></label><label>Active minutes<input id="minutes" type="number" min="1" max="720" required placeholder="45"></label><label>Rest minutes<input id="rest" type="number" min="0" max="360" required value="0"></label><button>Add to plan</button></form></section>
+<section><h2>Start-time timeline</h2><p class="note">Bars show active time. Tasks can overlap; check you have enough hands and equipment. Times are planning estimates only: follow your recipe and check food is safely cooked.</p><ol id="timeline"></ol><p id="message" role="status"></p><button id="example" class="secondary">Load a sample plan</button></section>
+<details><summary>Privacy and storage</summary><p>Your task names, durations and serving time are saved in this browser when storage is available. The app does not upload them or sync across devices. Clearing this browser’s site data removes the plan.</p><button id="clear" class="secondary">Clear this plan</button></details>
+<details><summary>Build your own with AI</summary><p>“Build me one mobile-friendly HTML page for coordinating dinner. Let me enter a serving time, plus a name, active minutes and rest minutes for each dish. Work backwards to show start and finish times on a timeline, flag starts on the previous day, and save the plan in this browser. Use no accounts, libraries or paid services.”</p></details><a href="https://suite.sapiverpress.co.uk">Back to the Sapiver Suite</a></main>
+<script>
+'use strict';
+const get=id=>document.getElementById(id),key='dinner-in-sync-114',serve=get('serve'),form=get('form'),list=get('timeline'),msg=get('message');
+let tasks=[];
+try{const s=JSON.parse(localStorage.getItem(key));if(s){serve.value=s.serve;tasks=s.tasks}}catch{}
+function plan(target,items){return items.map(t=>({...t,start:target-t.m-t.r,end:target-t.r})).sort((a,b)=>a.start-b.start)}
+function clock(n){const t=(n+1440)%1440;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')+(n<0?' (previous day)':'')}
+function render(note=''){
+ const [h,m]=serve.value.split(':').map(Number),target=h*60+m;
+ try{localStorage.setItem(key,JSON.stringify({serve:serve.value,tasks}))}catch{note+=' Browser storage is unavailable.'}
+ list.replaceChildren();msg.textContent=note;
+ if(!Number.isFinite(target)||!serve.value){list.textContent='Choose a serving time.';return}
+ const rows=plan(target,tasks);
+ if(!rows.length){list.textContent='No tasks yet. Add one above or load the sample.';return}
+ const first=rows[0].start,span=target-first;
+ for(const t of rows){
+  const li=document.createElement('li'),row=document.createElement('div'),title=document.createElement('strong'),time=document.createElement('span'),remove=document.createElement('button'),track=document.createElement('div'),bar=document.createElement('div');
+  row.className='line';title.textContent=t.name;time.className='time';time.textContent=clock(t.start)+' → '+clock(t.end)+(t.r?' · rest '+t.r+' min':'');
+  remove.className='secondary';remove.textContent='Remove';remove.setAttribute('aria-label','Remove '+t.name);remove.onclick=()=>{tasks=tasks.filter(x=>x.id!==t.id);render('Task removed.');get('dish').focus()};
+  track.className='track';track.setAttribute('aria-hidden','true');bar.className='bar';bar.style.left=((t.start-first)/span*100)+'%';bar.style.width=(t.m/span*100)+'%';track.append(bar);row.append(title,time,remove);li.append(row,track);list.append(li)
+ }
+}
+form.onsubmit=e=>{e.preventDefault();const name=get('dish').value.trim();if(!name||tasks.length>=40){msg.textContent=name?'Maximum 40 tasks.':'Enter a task name.';return}tasks.push({id:Date.now(),name,m:+get('minutes').value,r:+get('rest').value});form.reset();render('Task added.');get('dish').focus()};
+serve.onchange=()=>render();
+get('example').onclick=()=>{if(tasks.length&&!confirm('Replace the current plan with the sample?'))return;serve.value='18:00';tasks=[{id:1,name:'Roast potatoes',m:55,r:0},{id:2,name:'Main dish',m:40,r:10},{id:3,name:'Warm the rolls',m:8,r:0}];render('Sample loaded.')};
+get('clear').onclick=()=>{if(confirm('Clear your saved dinner plan?')){tasks=[];serve.value='18:00';render('Plan cleared.')}};
+render();
+</script></html>

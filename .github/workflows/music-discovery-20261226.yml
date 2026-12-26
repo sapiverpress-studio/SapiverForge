@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 90
     env:
       MUSIC_BASELINE: '6b2b992dc631008e3255b1e8'
-      RELEASE_INTENT: approved-two-standalone-music-packs-199
+      RELEASE_INTENT: seven-companions-matching-pair-199
     steps:
       - uses: actions/checkout@v4
         with:
@@ -455,6 +455,7 @@ jobs:
           node "$GITHUB_WORKSPACE/release-source/audit-fix-shop/verify-all-retail.mjs" "$GITHUB_WORKSPACE/production" "$RUNNER_TEMP/rhythm-shop-qa"
       - name: Deposit and verify only two protected PDFs and GBP 1.99 catalogue entries
         env:
+          RELEASE_INTENT: approved-two-standalone-music-packs-199
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           STRIPE_CATALOG_WRITE_KEY: ${{ secrets.STRIPE_CATALOG_WRITE_KEY }}
         run: |
@@ -478,6 +479,7 @@ jobs:
           node "$RUNNER_TEMP/new-two-retail.mjs" "$GITHUB_WORKSPACE/production" "$RUNNER_TEMP/new-two-qa"
       - name: Publish both only after tests pass and verify entire shop
         env:
+          RELEASE_INTENT: approved-two-standalone-music-packs-199
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
         run: |
           set -euo pipefail

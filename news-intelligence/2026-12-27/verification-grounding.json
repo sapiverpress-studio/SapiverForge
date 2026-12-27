@@ -1,0 +1,507 @@
+{
+  "searchEntryPoint": {
+    "renderedContent": "<style>\n.container {\n  align-items: center;\n  border-radius: 8px;\n  display: flex;\n  font-family: Google Sans, Roboto, sans-serif;\n  font-size: 14px;\n  line-height: 20px;\n  padding: 8px 12px;\n}\n.chip {\n  display: inline-block;\n  border: solid 1px;\n  border-radius: 16px;\n  min-width: 14px;\n  padding: 5px 16px;\n  text-align: center;\n  user-select: none;\n  margin: 0 8px;\n  -webkit-tap-highlight-color: transparent;\n}\n.carousel {\n  overflow: auto;\n  scrollbar-width: none;\n  white-space: nowrap;\n  margin-right: -12px;\n}\n.headline {\n  display: flex;\n  margin-right: 4px;\n}\n.gradient-container {\n  position: relative;\n}\n.gradient {\n  position: absolute;\n  transform: translate(3px, -9px);\n  height: 36px;\n  width: 9px;\n}\n@media (prefers-color-scheme: light) {\n  .container {\n    background-color: #fafafa;\n    box-shadow: 0 0 0 1px #0000000f;\n  }\n  .headline-label {\n    color: #1f1f1f;\n  }\n  .chip {\n    background-color: #ffffff;\n    border-color: #d2d2d2;\n    color: #5e5e5e;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #f2f2f2;\n  }\n  .chip:focus {\n    background-color: #f2f2f2;\n  }\n  .chip:active {\n    background-color: #d8d8d8;\n    border-color: #b6b6b6;\n  }\n  .logo-dark {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #fafafa 15%, #fafafa00 100%);\n  }\n}\n@media (prefers-color-scheme: dark) {\n  .container {\n    background-color: #1f1f1f;\n    box-shadow: 0 0 0 1px #ffffff26;\n  }\n  .headline-label {\n    color: #fff;\n  }\n  .chip {\n    background-color: #2c2c2c;\n    border-color: #3c4043;\n    color: #fff;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #353536;\n  }\n  .chip:focus {\n    background-color: #353536;\n  }\n  .chip:active {\n    background-color: #464849;\n    border-color: #53575b;\n  }\n  .logo-light {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #1f1f1f 15%, #1f1f1f00 100%);\n  }\n}\n</style>\n<div class=\"container\">\n  <div class=\"headline\">\n    <svg class=\"logo-light\" width=\"18\" height=\"18\" viewBox=\"9 9 35 35\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M42.8622 27.0064C42.8622 25.7839 42.7525 24.6084 42.5487 23.4799H26.3109V30.1568H35.5897C35.1821 32.3041 33.9596 34.1222 32.1258 35.3448V39.6864H37.7213C40.9814 36.677 42.8622 32.2571 42.8622 27.0064V27.0064Z\" fill=\"#4285F4\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 43.8555C30.9659 43.8555 34.8687 42.3195 37.7213 39.6863L32.1258 35.3447C30.5898 36.3792 28.6306 37.0061 26.3109 37.0061C21.8282 37.0061 18.0195 33.9811 16.6559 29.906H10.9194V34.3573C13.7563 39.9841 19.5712 43.8555 26.3109 43.8555V43.8555Z\" fill=\"#34A853\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M16.6559 29.8904C16.3111 28.8559 16.1074 27.7588 16.1074 26.6146C16.1074 25.4704 16.3111 24.3733 16.6559 23.3388V18.8875H10.9194C9.74388 21.2072 9.06992 23.8247 9.06992 26.6146C9.06992 29.4045 9.74388 32.022 10.9194 34.3417L15.3864 30.8621L16.6559 29.8904V29.8904Z\" fill=\"#FBBC05\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 16.2386C28.85 16.2386 31.107 17.1164 32.9095 18.8091L37.8466 13.8719C34.853 11.082 30.9659 9.3736 26.3109 9.3736C19.5712 9.3736 13.7563 13.245 10.9194 18.8875L16.6559 23.3388C18.0195 19.2636 21.8282 16.2386 26.3109 16.2386V16.2386Z\" fill=\"#EA4335\"/>\n    </svg>\n    <svg class=\"logo-dark\" width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" xmlns=\"http://www.w3.org/2000/svg\">\n      <circle cx=\"24\" cy=\"23\" fill=\"#FFF\" r=\"22\"/>\n      <path d=\"M33.76 34.26c2.75-2.56 4.49-6.37 4.49-11.26 0-.89-.08-1.84-.29-3H24.01v5.99h8.03c-.4 2.02-1.5 3.56-3.07 4.56v.75l3.91 2.97h.88z\" fill=\"#4285F4\"/>\n      <path d=\"M15.58 25.77A8.845 8.845 0 0 0 24 31.86c1.92 0 3.62-.46 4.97-1.31l4.79 3.71C31.14 36.7 27.65 38 24 38c-5.93 0-11.01-3.4-13.45-8.36l.17-1.01 4.06-2.85h.8z\" fill=\"#34A853\"/>\n      <path d=\"M15.59 20.21a8.864 8.864 0 0 0 0 5.58l-5.03 3.86c-.98-2-1.53-4.25-1.53-6.64 0-2.39.55-4.64 1.53-6.64l1-.22 3.81 2.98.22 1.08z\" fill=\"#FBBC05\"/>\n      <path d=\"M24 14.14c2.11 0 4.02.75 5.52 1.98l4.36-4.36C31.22 9.43 27.81 8 24 8c-5.93 0-11.01 3.4-13.45 8.36l5.03 3.85A8.86 8.86 0 0 1 24 14.14z\" fill=\"#EA4335\"/>\n    </svg>\n    <div class=\"gradient-container\"><div class=\"gradient\"></div></div>\n  </div>\n  <div class=\"carousel\">\n<a class=\"chip\" href=\"https://www.google.com/search?q=site:huggingface.co/papers+%22RSIBench%22+OR+%222612.41450%22&client=app-vertex-grounding&safesearch=active\">site:huggingface.co/papers &quot;RSIBench&quot; OR &quot;2612.41450&quot;</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Dylan+Freedman%22+%22ARC-AGI-3%22+OR+%22GPT-6+Astra%22&client=app-vertex-grounding&safesearch=active\">&quot;Dylan Freedman&quot; &quot;ARC-AGI-3&quot; OR &quot;GPT-6 Astra&quot;</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22laptop-sized+open+models%22+%22epoch.ai%22+OR+%22laptop+open+models%22&client=app-vertex-grounding&safesearch=active\">&quot;laptop-sized open models&quot; &quot;epoch.ai&quot; OR &quot;laptop open models&quot;</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=NYT+Humza+Jilani+Persian+Gulf+AI+export+controls+data+centers&client=app-vertex-grounding&safesearch=active\">NYT Humza Jilani Persian Gulf AI export controls data centers</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=Financial+Times+Tabby+Kinder+CrowdStrike+AI+attacks+banks+ARTEX&client=app-vertex-grounding&safesearch=active\">Financial Times Tabby Kinder CrowdStrike AI attacks banks ARTEX</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=Bloomberg+Caixin+hackers+AI+tools+Chinese+third+party+payment+institutions&client=app-vertex-grounding&safesearch=active\">Bloomberg Caixin hackers AI tools Chinese third party payment institutions</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Ben+Weiss%22+%22Circle%22+%22Variational%22+%22300+million%22+OR+%22%24300M%22&client=app-vertex-grounding&safesearch=active\">&quot;Ben Weiss&quot; &quot;Circle&quot; &quot;Variational&quot; &quot;300 million&quot; OR &quot;$300M&quot;</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=Financial+Times+Harry+Dempsey+Kawasaki+Heavy+Industries+CEO+humanoids+meaningless&client=app-vertex-grounding&safesearch=active\">Financial Times Harry Dempsey Kawasaki Heavy Industries CEO humanoids meaningless</a>\n  </div>\n</div>"
+  },
+  "groundingChunks": [
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHgFww3don5h1ij4hKK5rMRl7a0Gp0tRQ1chLN_FF1CHHWM3_u_XNKVjCQ-Q4UL9CIi1GL73VqXeDFnKeaMCJ_cNAQUUrQEWuEgi9mq_HaeNET84P8rR4nleBI8QbKhezdvuosRLwC9taqGx5Ohl7HoaXTIUFLmStzsErezhl2jOl7YIcyQxprzjUqtrtTfr9msW7w2IxVXLY4XpoU=",
+        "title": "irantimes.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHgFww3don5h1ij4hKK5rMRl7a0Gp0tRQ1chLN_FF1CHHWM3_u_XNKVjCQ-Q4UL9CIi1GL73VqXeDFnKeaMCJ_cNAQUUrQEWuEgi9mq_HaeNET84P8rR4nleBI8QbKhezdvuosRLwC9taqGx5Ohl7HoaXTIUFLmStzsErezhl2jOl7YIcyQxprzjUqtrtTfr9msW7w2IxVXLY4XpoU=",
+        "title": "irantimes.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHgFww3don5h1ij4hKK5rMRl7a0Gp0tRQ1chLN_FF1CHHWM3_u_XNKVjCQ-Q4UL9CIi1GL73VqXeDFnKeaMCJ_cNAQUUrQEWuEgi9mq_HaeNET84P8rR4nleBI8QbKhezdvuosRLwC9taqGx5Ohl7HoaXTIUFLmStzsErezhl2jOl7YIcyQxprzjUqtrtTfr9msW7w2IxVXLY4XpoU=",
+        "title": "irantimes.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHgFww3don5h1ij4hKK5rMRl7a0Gp0tRQ1chLN_FF1CHHWM3_u_XNKVjCQ-Q4UL9CIi1GL73VqXeDFnKeaMCJ_cNAQUUrQEWuEgi9mq_HaeNET84P8rR4nleBI8QbKhezdvuosRLwC9taqGx5Ohl7HoaXTIUFLmStzsErezhl2jOl7YIcyQxprzjUqtrtTfr9msW7w2IxVXLY4XpoU=",
+        "title": "irantimes.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHapHdLx7TJvhZU8wxMz9zedw-PI6NJnWEJqK5IunX4PS54YOUY8U2CFQmgUYoIJbQF2y-iImpgnSpznHKIbjT-kvfJVXZbAott5512twCqvArgWZ_hTVTvs7x0OT76g2akK_cVISWzIHc4aNxCwK8=",
+        "title": "epoch.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE7amtI9le7JbFXOtJkYf5QoeGQQaDoGXHMjn_em-aQZU7vQLEgnOQ22ez_e8llg8E6uzAWYuDlJ2hHFYZCs9G8P1qfaIEvNw4_IfXxOBMBNKGQSjzv83DJ7IJVdApSvg4=",
+        "title": "youtube.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGX5dhNnxYk950npgmS0nSmtfH-ep0NFXoLlgHks7sHz3ADQJ6YB5aj2SENM5PBa97rC5KaCcGaItVvKDzc-TbyNYAtykLtvVn2mQddT9oO7V0pDss8a-rJoSNJexAHZlYZO9VvgEmkZIh3A0VbbEDpoojMDvkbx9-7iB2LavFK0ZWUAPNAXW8AU4VF0Vzxb5o=",
+        "title": "af.net"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEe7yCs5gUjFaJF9CwFgIXVLPcovnJd6lkIidxfN0xo_J9s5ogrSeSL0Klrt0_5JEn5If8HW0ccBQ1-D_PJei4GwkB840GNuzVzC8Piauk8DGuoY37qj2Gwu8mKig33vR179izEQxekGlFHaF1HSQjxRR_ZbaMI3IPHK01nT4l9fCTw",
+        "title": "codesource.io"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHVzglMrod8cUw1ZzgyrcajPvtGDAzLceHREMuYbc_Q1xGCxbhRelksdChTCm6ym0c7kRPFD_F8o24d_qHOzE668JtBOHrRRIuyFeUQmEKwWqlaVg-3TCEMyiWnvumgTP2vmm4yOUaaQ4pH4E2nUXRawlYw9NUq7OQDej6IxTeTiyDy0guUorpAVqzhSZz6zX3xfdeHGRuuIl9BDV9q8ZbHoJalQyo=",
+        "title": "daily.dev"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF-SYo4wLBykNZX_Dz0tWkWw1TXfEIMrsCjR3-knLi2FQ1Jpot_-4EqC_SMNq_UEGTDdegHMbcKvF9aQboTd3M4wG2Zi3VQZl9noqzLa3bPnSOv1A==",
+        "title": "techmeme.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE5pBr0SBo3Kx2crQuoneXoHtu2R2TKBbtOX7XMKBT52shWgat9k-mBsYM_kXQ1KlEmOHlAWXieI0yFg3W-HoGlTRa6ZUSZJW4uwNvA2FyBywX079U1nQWu0wcr1TLWsKgfuK_pFGupj71pCpLLc3fwJ8ZjNzuJ9GIx",
+        "title": "secureworld.io"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGzdk9FsBMpt164Gk4wbx7GX9_t0TKa6dGGA_B5PjVYJsbsxlTDb7Tpr32NuRzKNWLo1QcnVTxd0UUXerygrj_Ug2Lzmjy8hnQ2fBXV2BthiNXTMJlh6k-jvye-9_ucN7_Qkg4mmxcXKfZrtDvFWLn3meJTwMio",
+        "title": "aiaffairs.nz"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEvpkzI9dnCv8V-RfMmfVbbr2CfYNkF5ymSw663NF7pbBUIk6hwHnx9_Xmcli5ddJnC947P5zH9TeI-en7WeCVl_p_p_AA7uC9bPWY2BwvUFbkUJ3uNrZpC",
+        "title": "techmeme.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGBhUULPv9L80Ujowp3ELGLSjxqgq69po2TsKQV7BkiX7agACT6aRi4x1ACqAxOSH9-hGSWQcejqXmcBtZT0CLDCkglqJtEIw4i5Z3rko3R_ROdF4UY-84c0wrI",
+        "title": "socraticai.co"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHKyTQ9dvHAAjj77ZjDa_zZn-hdvmIcJgToUjEAx_-sFr36zuxWI7Dih3NUceRFKlTbNZfcbpRBDzsupCjpnnz2XvFRDM8Y1zF_9QiworkgYYOltL1E-T0=",
+        "title": "arxiv.org"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFq9ZxpbLASu6lktFLH-_JMNEWY-ejrgJdayFNL64gIApI0KEKWcepwXyyxPnUx-qgXMCT04KyMeZ-HK_SIsl9TGO6PujuEURJke7mF7W8fNDSAnbiMKRBq1sAfIzTGMTVNpOkoaLJZ37eXNq3DPHODmFukNYlMgOalm07ycwp1fsKLZQMlmrq7t18Eef7IxLtKAkJuxaCwQGmJvigXt5-ahjND4HtutJKRoXd5mKupkwY=",
+        "title": "thedailystar.net"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEwZlhO26NwGzp1sZq3-O-RiMYzV9F22eZuALtdFnS169t8hE0RmGk8UAvQMO9s7pV0Wnd4cToX8ZkZQD5JhwC4Sq5QmW9Egdo2eJF1KWIx53Nm5GonC0ZFdANzlHT0sAcszQcmH3SdVS2cwtggvVWmTrAiEPtZtyh2V6FCHapBqzmUG0cs4MsFvOxoxC1e1xKR628d3-oHpv4ncDZ7j4r9-ZWE5fAvqV9J1-P69duIqAIC",
+        "title": "businesstimes.com.sg"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFqXtWyRGkn8HKLMgKYeI7b6LN_rR5T--G7ATSA10hZGZryKuTjdG0a9AchE_xmPcgSzfndyUqfTgGyiXVYawteKE5j8JCr8JQHbDdI2t2lDCUiC9rRViwu0lVZ6EsBJj7Yo1HsjaNu_4ZdczCHsong66Sh2EdnJnyOCOrLRnARBfsWmvI8SjthHNURjIHVCiJ6XyVcLkT8LrgdeotGTQ==",
+        "title": "dealroom.co"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEpT_ALPnlVVd-IxWrAb0mmic5omNxttcz7esh58S3DC_glRV84OS6xOZdxfiz7WrCF7T1-FXdjpzs6bhEJqPxf_ffFEJx4L23eSMGnWlmzoGoQihqUO7publ6Jw7RE1y4fQKiv1UI1qkM2CWy8RSoh6qVykmtU8xw80ZRPrRIWY8ZjvXcngeQff0QzJh0wFeOf",
+        "title": "mlq.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGLwqKH3I3Gi3sh7ukRusFlcsa-jAfdgw3fbAdOQgGF0g_Kr8UFQtYo3BOE_C-GcRbN5fgC_1N1H6jvEM9R_7gES7YyR1smzC5nGIB4G7eIZK8jcWf8YTxV",
+        "title": "techmeme.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFyi2bZZ2w6PpFZPOTDlEVN8d1LIx23E4PONdoQy38l-LC9tvhwosZJhHqzCt3x0D_TT_2MTdH21kVrdsqVLzWW_XKuKsQTRn-7BpP8z7GFiRmn428Hg3OVdJldVsBg084I2X0vU3tVHIMOBqx1fmKsupYjfDkOJw01b-RA_IM0jm4P5TgcAgOf1xzwNU0iwYhOBwtTfnf7yLJzzQ==",
+        "title": "startupfortune.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFyi2bZZ2w6PpFZPOTDlEVN8d1LIx23E4PONdoQy38l-LC9tvhwosZJhHqzCt3x0D_TT_2MTdH21kVrdsqVLzWW_XKuKsQTRn-7BpP8z7GFiRmn428Hg3OVdJldVsBg084I2X0vU3tVHIMOBqx1fmKsupYjfDkOJw01b-RA_IM0jm4P5TgcAgOf1xzwNU0iwYhOBwtTfnf7yLJzzQ==",
+        "title": "startupfortune.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFyi2bZZ2w6PpFZPOTDlEVN8d1LIx23E4PONdoQy38l-LC9tvhwosZJhHqzCt3x0D_TT_2MTdH21kVrdsqVLzWW_XKuKsQTRn-7BpP8z7GFiRmn428Hg3OVdJldVsBg084I2X0vU3tVHIMOBqx1fmKsupYjfDkOJw01b-RA_IM0jm4P5TgcAgOf1xzwNU0iwYhOBwtTfnf7yLJzzQ==",
+        "title": "startupfortune.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGZGpuVT1Np-adrubyhAve5au_zeVqXnFCadEWaFUEV8j_31Le9zjRr_NTrQrH1P0VzKklpXa2PQZZlK9lPkYnSL3qJCsva-fhKqBNTzK8XyMEVpsBLIS6gVfcXWkqo",
+        "title": "huggingface.co"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGjZWwOYZog47fIvPga6c2MBkOWIPS3x0cz3h_lElh9_4YP1je0dZkXz6TrVgoFwOTt0Dh_4wGKzx_eaRKU_uw5uOxWLUDVJTt6fbgs5F3DBEDJHmRtnI1oYNdW_ZRWLAI=",
+        "title": "huggingface.co"
+      }
+    }
+  ],
+  "groundingSupports": [
+    {
+      "segment": {
+        "startIndex": 222,
+        "endIndex": 425,
+        "text": "**Confirmed:** *The New York Times* (Humza Jilani) reported on 25 December 2026 that Gulf states (including the UAE, Saudi Arabia, and Qatar) are seeking to protect emerging AI data center infrastructure"
+      },
+      "groundingChunkIndices": [
+        0,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 427,
+        "endIndex": 597,
+        "text": "Following earlier drone strikes near tech facilities in the region, officials have explored building underground data centers and equipping sites with anti-drone defenses"
+      },
+      "groundingChunkIndices": [
+        0,
+        2
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 599,
+        "endIndex": 761,
+        "text": "Concurrently, intensifying US congressional scrutiny over semiconductor exports to the Middle East threatens access to high-end AI chips (such as Nvidia hardware)"
+      },
+      "groundingChunkIndices": [
+        0,
+        3
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 765,
+        "endIndex": 955,
+        "text": "**Caveats:** Physical defense measures (underground construction and anti-drone tech) remain in planning/exploratory stages and could significantly inflate infrastructure and insurance costs"
+      },
+      "groundingChunkIndices": [
+        2
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 957,
+        "endIndex": 1031,
+        "text": "Legislative export control proposals remain subject to US political debate"
+      },
+      "groundingChunkIndices": [
+        0
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1195,
+        "endIndex": 1379,
+        "text": "**Confirmed:** Epoch AI published a report by Avery Yen on 22 December 2026 examining sub-40B parameter open-weight AI models runnable on consumer hardware (such as a 48GB MacBook Pro)"
+      },
+      "groundingChunkIndices": [
+        4,
+        5
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1381,
+        "endIndex": 1508,
+        "text": "Epoch found that small open models lag frontier cloud models by an average of 11.2 months on the Epoch Capabilities Index (ECI)"
+      },
+      "groundingChunkIndices": [
+        5,
+        6
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1510,
+        "endIndex": 1649,
+        "text": "The gap varies by domain: 5 to 7 months behind on agentic coding and STEM reasoning, but roughly 28 months behind on offline factual recall"
+      },
+      "groundingChunkIndices": [
+        5,
+        6
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1653,
+        "endIndex": 1924,
+        "text": "**Caveats:** The 11.2-month figure is an historical average since January 2024; Epoch's trendlines show the overall capability gap between frontier models and sub-40B open models has actually widened over time (from ~6.3 months in early 2024 to ~16.2 months by late 2026)"
+      },
+      "groundingChunkIndices": [
+        5,
+        7
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1926,
+        "endIndex": 2018,
+        "text": "Benchmark scores do not guarantee equivalent real-world execution on complex agent pipelines"
+      },
+      "groundingChunkIndices": [
+        8
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2185,
+        "endIndex": 2404,
+        "text": "**Confirmed:** *The Financial Times* (Tabby Kinder) reported that incident response providers such as CrowdStrike are experiencing high workloads due to a surge in AI-driven cyberattacks targeting financial institutions"
+      },
+      "groundingChunkIndices": [
+        9
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2406,
+        "endIndex": 2532,
+        "text": "Financial firms are also utilizing open-source AI penetration testing toolkits, notably ARTEX, to conduct internal red-teaming"
+      },
+      "groundingChunkIndices": [
+        9
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2677,
+        "endIndex": 2819,
+        "text": "The misuse of open-source tools like ARTEX by malicious actors has been previously highlighted in public advisories by the FBI and CrowdStrike"
+      },
+      "groundingChunkIndices": [
+        10
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2987,
+        "endIndex": 3168,
+        "text": "**Confirmed:** *The New York Times* (Dylan Freedman) reported on François Chollet’s ARC-AGI-3 benchmark, designed to test general visual reasoning and puzzle-solving in AI agents"
+      },
+      "groundingChunkIndices": [
+        9,
+        11
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3170,
+        "endIndex": 3285,
+        "text": "Top benchmark scores rose from 0.5% at launch in March 2026 to 100% following the release of OpenAI’s GPT-6 Astra"
+      },
+      "groundingChunkIndices": [
+        9,
+        12
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3289,
+        "endIndex": 3517,
+        "text": "**Caveats:** A score of 100% on ARC-AGI-3 indicates reaching the defined \"competent human\" performance baseline on those specific puzzle tasks, not absolute perfection or general artificial intelligence across real-world domains"
+      },
+      "groundingChunkIndices": [
+        11
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3519,
+        "endIndex": 3625,
+        "text": "Performance on ARC-AGI-3 is heavily reliant on agent harness configurations and visual inspection wrappers"
+      },
+      "groundingChunkIndices": [
+        13,
+        14
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3778,
+        "endIndex": 4001,
+        "text": "**Confirmed:** *Caixin* reported (corroborated by Bloomberg and Reuters) that on 24 December 2026, hackers using AI tools targeted bank-enterprise settlement ports linked to over 50 third-party payment institutions in China"
+      },
+      "groundingChunkIndices": [
+        15,
+        16
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4003,
+        "endIndex": 4060,
+        "text": "At least one firm suffered losses of several million yuan"
+      },
+      "groundingChunkIndices": [
+        17,
+        15
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4062,
+        "endIndex": 4228,
+        "text": "Attackers exploited vulnerabilities in enterprise management software (including Kingdee and Yonyou ERP systems) to alter code and send unauthorized payment transfers"
+      },
+      "groundingChunkIndices": [
+        17,
+        16
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4232,
+        "endIndex": 4403,
+        "text": "**Caveats:** While reporting confirms AI tools were used to facilitate the intrusion, public reports do not specify which specific LLM frameworks or AI tools were employed"
+      },
+      "groundingChunkIndices": [
+        18
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4405,
+        "endIndex": 4497,
+        "text": "Banks themselves were not directly breached; compromise occurred via client-side ERP systems"
+      },
+      "groundingChunkIndices": [
+        17,
+        16
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4663,
+        "endIndex": 4859,
+        "text": "**Confirmed:** *Bloomberg* (Ben Weiss) and company press releases confirmed that stablecoin issuer Circle Internet Group committed $300 million to a strategic partnership with Variational Research"
+      },
+      "groundingChunkIndices": [
+        19
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4861,
+        "endIndex": 4998,
+        "text": "The deal includes an initial $100 million investment to deploy Variational's Omni derivatives trading platform on Circle's Arc blockchain"
+      },
+      "groundingChunkIndices": [
+        19
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5002,
+        "endIndex": 5137,
+        "text": "**Caveats:** The total $300 million package includes conditional multi-year funding tranches beyond the upfront $100 million commitment"
+      },
+      "groundingChunkIndices": [
+        19
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5303,
+        "endIndex": 5420,
+        "text": "**Confirmed:** *The Financial Times* (Harry Dempsey) interviewed Yasuhiko Hashimoto, CEO of Kawasaki Heavy Industries"
+      },
+      "groundingChunkIndices": [
+        20
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5422,
+        "endIndex": 5656,
+        "text": "Hashimoto argued that humanoid robots are \"almost meaningless\" for mass-production factory tasks, asserting that specialized single-purpose machines consistently outperform general-purpose two-legged robots in repetitive manufacturing"
+      },
+      "groundingChunkIndices": [
+        20,
+        21
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5660,
+        "endIndex": 5760,
+        "text": "**Caveats:** Hashimoto's critique is specifically aimed at repetitive mass-production assembly lines"
+      },
+      "groundingChunkIndices": [
+        20,
+        21
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5762,
+        "endIndex": 5922,
+        "text": "Kawasaki itself continues to develop its own humanoid robot, Kaleido (since 2015), targeting non-repetitive work, maintenance, and disaster response around 2030"
+      },
+      "groundingChunkIndices": [
+        20,
+        22
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6086,
+        "endIndex": 6318,
+        "text": "**Confirmed:** A paper submitted to Hugging Face introduced \"RSIBench\" to test whether LLM agents can iteratively modify open-source execution harnesses (like Pi) to improve task performance without altering underlying model weights"
+      },
+      "groundingChunkIndices": [
+        23,
+        24
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6320,
+        "endIndex": 6539,
+        "text": "Evaluating seven models across 100 tasks, Claude Opus 5 achieved a +8.33 percentage point (pp) gain on held-out tasks, whereas GPT-5.5 gained slightly on training tasks (+0.55 pp) but declined -8.33 pp on held-out tasks"
+      },
+      "groundingChunkIndices": [
+        24
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6588,
+        "endIndex": 6689,
+        "text": "Gains vary significantly by model architecture and frequently fail to generalize to unseen test tasks"
+      },
+      "groundingChunkIndices": [
+        24
+      ]
+    }
+  ],
+  "webSearchQueries": [
+    "site:huggingface.co/papers \"RSIBench\" OR \"2612.41450\"",
+    "\"Dylan Freedman\" \"ARC-AGI-3\" OR \"GPT-6 Astra\"",
+    "\"laptop-sized open models\" \"epoch.ai\" OR \"laptop open models\"",
+    "NYT Humza Jilani Persian Gulf AI export controls data centers",
+    "Financial Times Tabby Kinder CrowdStrike AI attacks banks ARTEX",
+    "Bloomberg Caixin hackers AI tools Chinese third party payment institutions",
+    "\"Ben Weiss\" \"Circle\" \"Variational\" \"300 million\" OR \"$300M\"",
+    "Financial Times Harry Dempsey Kawasaki Heavy Industries CEO humanoids meaningless"
+  ]
+}

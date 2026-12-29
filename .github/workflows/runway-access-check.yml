@@ -46,10 +46,13 @@ jobs:
           else:
               print("RUNWAY_CREDIT_BALANCE: unavailable")
           try:
-              models=read("/v1/models")
+              models=read("/v1/model_catalog")
               print("RUNWAY_MODEL_CATALOG_OK")
-              print("RUNWAY_AVATAR_MODEL_LISTED: "+("yes" if '"gwm1_avatars"' in json.dumps(models) else "not listed"))
+              entries=[entry for group in models.get("models",[]) for entry in group.get("entries",[])]+models.get("ungroupedEntries",[])
+              avatar=[e for e in entries if e.get("requestName")=="gwm1_avatars" and e.get("path","").rstrip("/").endswith("/avatar_videos")]
+              print("RUNWAY_AVATAR_MODEL: "+("available" if any(e.get("state")=="available" for e in avatar) else "not confirmed"))
           except SystemExit as e:
               print("RUNWAY_MODEL_CATALOG_UNAVAILABLE: "+str(e))
           print("RUNWAY_READ_ONLY_COMPLETE: no generation, billing changes, or publishing")
           PY
+# Read-only recheck after web account deletion, 2026-12-29T22:32Z

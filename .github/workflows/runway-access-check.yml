@@ -1,0 +1,55 @@
+name: Verify Runway Dev access (read only)
+on:
+  push:
+    branches: [ops/runway-access-20261229]
+    paths: [.github/workflows/runway-access-check.yml]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    if: github.repository == 'sapiverpress-studio/SapiverForge' && github.ref == 'refs/heads/ops/runway-access-20261229' && github.actor_id == '240132468' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check repository secret and read credit balance without generating
+        env:
+          RUNWAYML_API_SECRET: ${{ secrets.RUNWAYML_API_SECRET }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, json, math
+          from urllib.request import Request, build_opener, HTTPRedirectHandler
+          from urllib.error import HTTPError, URLError
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs):
+                  return None
+          key=os.environ.get("RUNWAYML_API_SECRET","").strip()
+          if not key:
+              raise SystemExit("RUNWAY_KEY_MISSING: RUNWAYML_API_SECRET was not available")
+          opener=build_opener(NoRedirect())
+          headers={"Authorization":"Bearer "+key,"X-Runway-Version":"2024-11-06","Accept":"application/json"}
+          def read(path):
+              try:
+                  with opener.open(Request("https://api.dev.runwayml.com"+path,headers=headers,method="GET"),timeout=20) as r:
+                      if r.status!=200:
+                          raise SystemExit("RUNWAY_UNEXPECTED_HTTP")
+                      return json.loads(r.read(2_000_000))
+              except HTTPError as e:
+                  raise SystemExit(f"RUNWAY_HTTP_ERROR: {e.code}") from None
+              except (URLError, TimeoutError, OSError, ValueError):
+                  raise SystemExit("RUNWAY_CONNECTION_ERROR") from None
+          account=read("/v1/organization")
+          print("RUNWAY_ACCESS_OK: organization endpoint authenticated")
+          v=account.get("creditBalance") if isinstance(account,dict) else None
+          if isinstance(v,(int,float)) and not isinstance(v,bool) and math.isfinite(v):
+              print(f"RUNWAY_CREDIT_BALANCE: {v}")
+          else:
+              print("RUNWAY_CREDIT_BALANCE: unavailable")
+          try:
+              models=read("/v1/models")
+              print("RUNWAY_MODEL_CATALOG_OK")
+              print("RUNWAY_AVATAR_MODEL_LISTED: "+("yes" if '"gwm1_avatars"' in json.dumps(models) else "not listed"))
+          except SystemExit as e:
+              print("RUNWAY_MODEL_CATALOG_UNAVAILABLE: "+str(e))
+          print("RUNWAY_READ_ONLY_COMPLETE: no generation, billing changes, or publishing")
+          PY

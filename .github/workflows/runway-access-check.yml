@@ -53,6 +53,18 @@ jobs:
               print("RUNWAY_AVATAR_MODEL: "+("available" if any(e.get("state")=="available" for e in avatar) else "not confirmed"))
           except SystemExit as e:
               print("RUNWAY_MODEL_CATALOG_UNAVAILABLE: "+str(e))
+          avatars=read("/v1/avatars?limit=100").get("data",[])
+          for a in avatars:
+              if a.get("name")=="Miss Pitch - Hen and Bea":
+                  result=read("/v1/avatars/"+a["id"])
+                  print("AVATAR_STATUS:",result.get("status"))
+                  for field in ("failureReason","failureCode","error","reason"):
+                      v=result.get(field)
+                      if isinstance(v,str):
+                          print("AVATAR_FAILURE_DETAIL:",field,v[:240])
+                  print("AVATAR_RETURN_FIELDS:", ",".join(sorted(result.keys())))
           print("RUNWAY_READ_ONLY_COMPLETE: no generation, billing changes, or publishing")
           PY
 # Read-only recheck after web account deletion, 2026-12-29T22:32Z
+
+# Diagnose failed avatar only, no new render

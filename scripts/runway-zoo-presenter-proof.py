@@ -57,31 +57,16 @@ wI7iUksYlpNG97SOyODxU1OwoV32hr0WyrlILqT2AWsA/dCMeq3v/xyFRQ9PGMp1
  secret.unlink()
 try:
  before=balance();receipt["balance_before"]=before;print("API balance before:",before,flush=True)
- source=urllib.request.urlopen(REFERENCE,timeout=30).read();assert hashlib.sha256(source).hexdigest()==REFHASH,"Public source image changed"
- image=Image.open(BytesIO(source)).convert("RGB").crop((700,0,1078,590))
- image=image.resize((756,1180),Image.Resampling.LANCZOS)
- buf=BytesIO();image.save(buf,format="PNG");data=buf.getvalue()
- assert len(data)<3_800_000
- # Prevent duplicate avatar creation or accidental generation from stale state.
- existing=req("/v1/avatars?limit=100")
- found=[a for a in existing.get("data",[]) if a.get("name")==NAME]
- assert len(found)==1,"Expected exactly the existing unsuccessful avatar"
- aid=found[0]["id"];uuid.UUID(aid);receipt["avatar_id"]=aid
- previous=req("/v1/avatars/"+aid)
- assert previous.get("status")=="FAILED","Existing avatar was not failed; do not change it"
- assert "text cannot be used" in previous.get("failureReason","").lower(),"Unexpected failure; stop for manual review"
- avatar=req("/v1/avatars/"+aid,{"personality":"You are Miss Pitch, an adult brand presenter. Introduce digital music learning resources to parents and carers with a warm, professional tone.","startScript":"Hello, I am Miss Pitch. Welcome to the Music House."},method="PATCH")
- print("Revised adult-facing avatar profile accepted",flush=True)
- for i in range(90):
-  avatar=req("/v1/avatars/"+aid)
-  st=str(avatar.get("status","")).upper()
-  if st in ("READY","AVATARREADY","SUCCEEDED","ACTIVE"):
-   break
-  if "FAIL" in st or "ERROR" in st:
-   receipt["avatar_failure_reason"]=avatar.get("failureReason")
-   raise RuntimeError("Avatar preparation failed again; stop")
-  time.sleep(5)
- else: raise RuntimeError("Avatar preparation not ready before timeout")
+ # The owner manually updated this exact avatar in the Developer Portal.
+ aid="2b54e162-46ac-4be0-81e5-9e4af0d07814"
+ receipt["avatar_id"]=aid
+ avatar=req("/v1/avatars/"+aid)
+ st=str(avatar.get("status","")).upper()
+ print("Owner-updated avatar status:",st,flush=True)
+ assert avatar.get("name")==NAME,"Unexpected avatar identity"
+ if st not in ("READY","AVATARREADY","SUCCEEDED","ACTIVE"):
+  receipt["avatar_failure_reason"]=avatar.get("failureReason")
+  raise RuntimeError("Avatar is not ready after owner update; do not submit render")
  receipt["avatar_status"]=st
  after_avatar=balance();receipt["balance_after_avatar"]=after_avatar;print("Avatar ready; balance:",after_avatar,flush=True)
  # Exactly one previously authorized proof; never retry a generation POST.

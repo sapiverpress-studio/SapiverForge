@@ -16,8 +16,8 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
  def redirect_request(self,*args,**kwargs):
   return None
 opener=urllib.request.build_opener(NoRedirect())
-def req(path, payload=None):
- method="GET" if payload is None else "POST"
+def req(path, payload=None, method=None):
+ method=method or ("GET" if payload is None else "POST")
  headers={"Authorization":"Bearer "+KEY,"X-Runway-Version":"2024-11-06","Accept":"application/json"}
  if payload is not None:
   headers.update({"Content-Type":"application/json","X-Runway-Tags":TAG})
@@ -65,15 +65,21 @@ try:
  # Prevent duplicate avatar creation or accidental generation from stale state.
  existing=req("/v1/avatars?limit=100")
  found=[a for a in existing.get("data",[]) if a.get("name")==NAME]
- assert len(found)==0,"Existing Miss Pitch avatar found; stop rather than duplicate"
- avatar=req("/v1/avatars",{"name":NAME,"referenceImage":"data:image/png;base64,"+base64.b64encode(data).decode(),"personality":"You are Miss Pitch, the friendly illustrated music teacher from Hen and Bea's Music House. Speak clearly and warmly to parents and carers in an encouraging, measured manner. Demonstrate music education through the real digital materials, never claim printed books are available.","voice":{"type":"runway-live-preset","presetId":"victoria"},"imageProcessing":"none"})
- aid=avatar["id"];uuid.UUID(aid);receipt["avatar_id"]=aid;print("Avatar request accepted",flush=True)
+ assert len(found)==1,"Expected exactly the existing unsuccessful avatar"
+ aid=found[0]["id"];uuid.UUID(aid);receipt["avatar_id"]=aid
+ previous=req("/v1/avatars/"+aid)
+ assert previous.get("status")=="FAILED","Existing avatar was not failed; do not change it"
+ assert "text cannot be used" in previous.get("failureReason","").lower(),"Unexpected failure; stop for manual review"
+ avatar=req("/v1/avatars/"+aid,{"personality":"You are Miss Pitch, an adult brand presenter. Introduce digital music learning resources to parents and carers with a warm, professional tone.","startScript":"Hello, I am Miss Pitch. Welcome to the Music House."},method="PATCH")
+ print("Revised adult-facing avatar profile accepted",flush=True)
  for i in range(90):
   avatar=req("/v1/avatars/"+aid)
   st=str(avatar.get("status","")).upper()
   if st in ("READY","AVATARREADY","SUCCEEDED","ACTIVE"):
    break
-  if "FAIL" in st or "ERROR" in st: raise RuntimeError("Avatar preparation failed")
+  if "FAIL" in st or "ERROR" in st:
+   receipt["avatar_failure_reason"]=avatar.get("failureReason")
+   raise RuntimeError("Avatar preparation failed again; stop")
   time.sleep(5)
  else: raise RuntimeError("Avatar preparation not ready before timeout")
  receipt["avatar_status"]=st

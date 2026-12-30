@@ -1,0 +1,36 @@
+name: Render one revised private Miss Pitch Zoo proof
+on:
+  push:
+    branches: [ops/runway-access-20261229]
+    paths: [.github/workflows/runway-zoo-presenter-v2-20261230.yml]
+permissions:
+  contents: read
+jobs:
+  proof:
+    if: github.repository == 'sapiverpress-studio/SapiverForge' && github.ref == 'refs/heads/ops/runway-access-20261229' && github.actor_id == '240132468' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 21
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/runway-zoo-presenter-v2-20261230.py
+          sparse-checkout-cone-mode: false
+      - name: Install image dependency
+        run: python3 -m pip install --disable-pip-version-check --quiet Pillow
+      - name: Create one private proof with existing public book illustration
+        env:
+          RUNWAYML_API_SECRET: ${{ secrets.RUNWAYML_API_SECRET }}
+        run: python3 scripts/runway-zoo-presenter-v2-20261230.py
+      - name: Save encrypted private proof locally retrievable by owner
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: miss-pitch-zoo-v2-encrypted
+          path: /tmp/miss-pitch-v2-private/encrypted/
+          retention-days: 1
+          if-no-files-found: warn
+
+# Revise rejected avatar profile; first accepted video request remains the only render.
+
+# Owner manually updated the existing avatar; only submit the approved video if READY.

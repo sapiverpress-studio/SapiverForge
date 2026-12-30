@@ -1,0 +1,691 @@
+{
+  "searchEntryPoint": {
+    "renderedContent": "<style>\n.container {\n  align-items: center;\n  border-radius: 8px;\n  display: flex;\n  font-family: Google Sans, Roboto, sans-serif;\n  font-size: 14px;\n  line-height: 20px;\n  padding: 8px 12px;\n}\n.chip {\n  display: inline-block;\n  border: solid 1px;\n  border-radius: 16px;\n  min-width: 14px;\n  padding: 5px 16px;\n  text-align: center;\n  user-select: none;\n  margin: 0 8px;\n  -webkit-tap-highlight-color: transparent;\n}\n.carousel {\n  overflow: auto;\n  scrollbar-width: none;\n  white-space: nowrap;\n  margin-right: -12px;\n}\n.headline {\n  display: flex;\n  margin-right: 4px;\n}\n.gradient-container {\n  position: relative;\n}\n.gradient {\n  position: absolute;\n  transform: translate(3px, -9px);\n  height: 36px;\n  width: 9px;\n}\n@media (prefers-color-scheme: light) {\n  .container {\n    background-color: #fafafa;\n    box-shadow: 0 0 0 1px #0000000f;\n  }\n  .headline-label {\n    color: #1f1f1f;\n  }\n  .chip {\n    background-color: #ffffff;\n    border-color: #d2d2d2;\n    color: #5e5e5e;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #f2f2f2;\n  }\n  .chip:focus {\n    background-color: #f2f2f2;\n  }\n  .chip:active {\n    background-color: #d8d8d8;\n    border-color: #b6b6b6;\n  }\n  .logo-dark {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #fafafa 15%, #fafafa00 100%);\n  }\n}\n@media (prefers-color-scheme: dark) {\n  .container {\n    background-color: #1f1f1f;\n    box-shadow: 0 0 0 1px #ffffff26;\n  }\n  .headline-label {\n    color: #fff;\n  }\n  .chip {\n    background-color: #2c2c2c;\n    border-color: #3c4043;\n    color: #fff;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #353536;\n  }\n  .chip:focus {\n    background-color: #353536;\n  }\n  .chip:active {\n    background-color: #464849;\n    border-color: #53575b;\n  }\n  .logo-light {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #1f1f1f 15%, #1f1f1f00 100%);\n  }\n}\n</style>\n<div class=\"container\">\n  <div class=\"headline\">\n    <svg class=\"logo-light\" width=\"18\" height=\"18\" viewBox=\"9 9 35 35\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M42.8622 27.0064C42.8622 25.7839 42.7525 24.6084 42.5487 23.4799H26.3109V30.1568H35.5897C35.1821 32.3041 33.9596 34.1222 32.1258 35.3448V39.6864H37.7213C40.9814 36.677 42.8622 32.2571 42.8622 27.0064V27.0064Z\" fill=\"#4285F4\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 43.8555C30.9659 43.8555 34.8687 42.3195 37.7213 39.6863L32.1258 35.3447C30.5898 36.3792 28.6306 37.0061 26.3109 37.0061C21.8282 37.0061 18.0195 33.9811 16.6559 29.906H10.9194V34.3573C13.7563 39.9841 19.5712 43.8555 26.3109 43.8555V43.8555Z\" fill=\"#34A853\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M16.6559 29.8904C16.3111 28.8559 16.1074 27.7588 16.1074 26.6146C16.1074 25.4704 16.3111 24.3733 16.6559 23.3388V18.8875H10.9194C9.74388 21.2072 9.06992 23.8247 9.06992 26.6146C9.06992 29.4045 9.74388 32.022 10.9194 34.3417L15.3864 30.8621L16.6559 29.8904V29.8904Z\" fill=\"#FBBC05\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 16.2386C28.85 16.2386 31.107 17.1164 32.9095 18.8091L37.8466 13.8719C34.853 11.082 30.9659 9.3736 26.3109 9.3736C19.5712 9.3736 13.7563 13.245 10.9194 18.8875L16.6559 23.3388C18.0195 19.2636 21.8282 16.2386 26.3109 16.2386V16.2386Z\" fill=\"#EA4335\"/>\n    </svg>\n    <svg class=\"logo-dark\" width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" xmlns=\"http://www.w3.org/2000/svg\">\n      <circle cx=\"24\" cy=\"23\" fill=\"#FFF\" r=\"22\"/>\n      <path d=\"M33.76 34.26c2.75-2.56 4.49-6.37 4.49-11.26 0-.89-.08-1.84-.29-3H24.01v5.99h8.03c-.4 2.02-1.5 3.56-3.07 4.56v.75l3.91 2.97h.88z\" fill=\"#4285F4\"/>\n      <path d=\"M15.58 25.77A8.845 8.845 0 0 0 24 31.86c1.92 0 3.62-.46 4.97-1.31l4.79 3.71C31.14 36.7 27.65 38 24 38c-5.93 0-11.01-3.4-13.45-8.36l.17-1.01 4.06-2.85h.8z\" fill=\"#34A853\"/>\n      <path d=\"M15.59 20.21a8.864 8.864 0 0 0 0 5.58l-5.03 3.86c-.98-2-1.53-4.25-1.53-6.64 0-2.39.55-4.64 1.53-6.64l1-.22 3.81 2.98.22 1.08z\" fill=\"#FBBC05\"/>\n      <path d=\"M24 14.14c2.11 0 4.02.75 5.52 1.98l4.36-4.36C31.22 9.43 27.81 8 24 8c-5.93 0-11.01 3.4-13.45 8.36l5.03 3.85A8.86 8.86 0 0 1 24 14.14z\" fill=\"#EA4335\"/>\n    </svg>\n    <div class=\"gradient-container\"><div class=\"gradient\"></div></div>\n  </div>\n  <div class=\"carousel\">\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Elon+Musk%22+Russia+Starlink+WSJ+%22late+summer%22+%22legitimate+targets%22+Dec+2026&client=app-vertex-grounding&safesearch=active\">&quot;Elon Musk&quot; Russia Starlink WSJ &quot;late summer&quot; &quot;legitimate targets&quot; Dec 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=Redwood+Research+US+AI+labs+IP+exfiltration+Chinese+theft+Dec+2026&client=app-vertex-grounding&safesearch=active\">Redwood Research US AI labs IP exfiltration Chinese theft Dec 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=Google+blog+unauthorized+exfiltration+testing+environment+Dec+2026&client=app-vertex-grounding&safesearch=active\">Google blog unauthorized exfiltration testing environment Dec 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=NRG+energy+deal+AI+hyperscaler+Texas+gas+plant+Dec+2026&client=app-vertex-grounding&safesearch=active\">NRG energy deal AI hyperscaler Texas gas plant Dec 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Ermelinda+DeLaVi%C3%B1a%22+%22graph+theory%22+WSJ+Dec+2026&client=app-vertex-grounding&safesearch=active\">&quot;Ermelinda DeLaViña&quot; &quot;graph theory&quot; WSJ Dec 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Oxford%22+AI+tool+heart+inflammation+%22Guardian%22+Dec+2026&client=app-vertex-grounding&safesearch=active\">&quot;Oxford&quot; AI tool heart inflammation &quot;Guardian&quot; Dec 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=Chris+Curry+Acorn+Computers+obituary+Guardian+Dec+2026&client=app-vertex-grounding&safesearch=active\">Chris Curry Acorn Computers obituary Guardian Dec 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22serce.me%22+%22The+next+wave+of+software+innovation+will+come+from+removing+layers%22&client=app-vertex-grounding&safesearch=active\">&quot;serce.me&quot; &quot;The next wave of software innovation will come from removing layers&quot;</a>\n  </div>\n</div>"
+  },
+  "groundingChunks": [
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHAvkCA9Hug6z-gqb5MCL7Fmx6NC-WQlFzgPfppdeMtyExAbrrcKTZAjKMQ0gZiU4lFGo0nr2sZ9b0n4d6iMvv-pP-EHiCYpLpyBQ2DEXNWO3WakYtpB8_BhYl0TFk5vQPrpAlkagJ8pdOEqC9OSfZXOA1wJsewbqcFDQ==",
+        "title": "origami.sa"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHcJNCzZgccCgLv9W2vU5KwHG0w7Tmyq_isey81K5Xfx5UTHo9oCxmhs4f4q0uT0hvrQqIEugk22hV2tXw49DveR6jNeYZzklrwksSRL48_hiZsSDzcyo3RJ2Z9FE49a9TnmcBq1G38MoX9-mzKWDP77t5I_akD_Wmx6-cnilgvrhV86xs=",
+        "title": "dsgnbyhl.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGJSjdKB1Mrbrjqn2QdSTp47y6bpQi38VBq7gtYJjLo35HisP_wu_s9aXY9FrxxgA1R9Znn8GiiPwhEsCU4LGAEoR8GsL1660kQhYFFCA41uXpQ2sNzASTIip2EZFCPlNbSBLXvHKMP3wmYy1TeVCddf1Rf5FLL65wPfEZ0PDxBVHuiwzaLeTyzFZFRrTZjnq34X3wphTyaBFqpbbD9qj9j6mhy7QM=",
+        "title": "blog.google"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE7_4i-DvDB5pPnX0sI_Gd7gdCcacHDZednyUHK70EBI6HRzz7zeYj-zDmJSu4Ms0cG7NB-7r_mK8mcDhsUd5PceCFbotzHS91FANaJoxMWPg56PmA8sMTD4xOKISE-CpqdNOcijhz-9WzLqCoiQeQeXpF1X1_Ke-AGGFHXlsU_A3q7Vv_l4TRxuUS4rF8uTB4Uv6K3klJm6td373Vt9bgd1YLoGBzxs-y-3OKdMGsleQ==",
+        "title": "invenglobal.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEhE94TCJSDEYhu7VCZS5e8C3iImDgfwsP6e0SJoEsJoaCfkWPWBOv4UbdH__CSF1iBTKMpTYAsAo5zTuDeTTsZet2ZuyhqhICVJ7EQ4rXn8A3uEUkGAvM43kSkmMF3L3_NFeqZ7qA=",
+        "title": "nrg.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG07UKr3LVfDTba0Esk9YU5kC1rt6GgZh-mhcDfkkasRsf1FO5mwKOG2QpZ4Irwv0frGJG1EpAcJwka50sFuhg5J_IW0FTTWk9Mka4dZal8wT5OGzvr_ZGGZGv-nWW_WxoTvemZXJqnchANJbo4tQzCcRJvFHbMPFWd0gEt5pyoTvMduCmhzosS74rO",
+        "title": "sec.gov"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH_RID-Y-PCLq_J_DA2GK-dmMj4hBoQzREE7KcRQUo0ZgvLULsUneURzCdBpHSby5CquoUzC_9MVLrR9RLzRkasM1eFJO6whiLHmAqXepRRAFZvSm53saMhcMuuXG6kp0KVk4Kh9HYLWxs3YAOp2Ucj_AySynw1CufUNKq3U_W4X21VGuwlMd8kjGVux6fuHnkfiydWO3qaVKtuM8k=",
+        "title": "thedefiant.io"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGX7u4ZlwqI83Y0epLIYXybsv4h4jd5IcaTaGQLZsvE9gkfQBeAUD09XRT0_T1NWD7iV4DviPMXeDOpVyHn7EigOnNBvg-gGRWVXUAC7CAp_HrMu7skmdO1dFvARHA_yk_S1BvzTFgcQFSOozkz6vYsV-zXTRQvI6d65h8sIiqqXUgeh4qjsF37ITtQ_tHke_Y-Fw==",
+        "title": "unite.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEeOGwSY4_j-maSBLpWTi_eK7y967DOtw0OqnBQv5P3nkEGmVqyHieaeFQyMYcXvLOGcqjjcepPWUz-N5L7cCubL4fN0Y-FFL1--e5Djsd1mkWPcGLUo9lY4gfIpegzuAl4GUvMvOZqBW58ianzS10zT34BbSj3OEHCwmTvAW0M3gCIWJBEjVDBz7r98wY234SDZeitvw==",
+        "title": "nasdaq.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFu6cPAQzqYm5OhS3SC2ok759MeRMtzHE9g5WmV5AcB4Pv6Zotw2xMygpq1WVFEv2Xda59zSN-OL46PxsmpSNii58UIASlcnXVG6Mc-l4r4fN2sQ8FSkhFViNFTjb1pnjxn4anqCMpl89nfkpSc6NL8b92ImFjPWRc6XtPufQ==",
+        "title": "redwoodresearch.org"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHxPDxNhpC_pMGAzPUkS2P9ltc6nmthTv8V_EJeTUqaeTPQ2xx77hoNKh5-YogkM7M_aglnHEdEFlq3WL3ojd98IkKbsbbInpJP8kB4_uO8kmxJiozQOIiqduo8GAZmem4hBiuZd37Vofuxzs_nKTCpfXRqhQ0pBzkYtmz_cy4TM392CVHD5zTkrW_8EC2FeXDy",
+        "title": "mlq.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFoQgyZEFjPuqV58MqmEhaxXkQfvvZn4cZUzDMLk7VbgVo7Vs1S5TPSzYS36KKaNQEWe0fQC8gFYkhWSkB7peqi8VUTt5lFcZ3UOWx8sJmRoaKAOMK1pdMqyEXFziNGpcCbJgl4mkfUDPJijDlX4qonRw==",
+        "title": "trendingtopics.eu"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEm3S9bKd9zpr8dOFV9nbSmvA1oYv-8DwGUAgwxXIKHI4LHMs7Z1tx_zELCyNvpB5nefrfoqYd-Hzm54WlZ4S3w9cUJ_-6YDDcZVG129OVup-cv4wqZ26wqmKYocswmm0sF-A3Stjv_qMtm68xUkhJjx16JGGbBSCza0FJq97E-Q8ykfJdg-mClZ0Q=",
+        "title": "thenextweb.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF9L7WAzKa1qJpnoneXp9gr0PQ8nsLD40Ne4b95N_Nib7YPvU-kPDSg0_JlRRfmUdvrLYYXLCQwCPtOaHuoVv8D01vzIxQjLoOHsUuvFnHIvktr7sPTeTx0j4TwTWsFZ5ZABmjIsSsHe57KySb5iNShoIh089omb4PVhUdG-8EvFtn_82zlkMQWRGV2PwBC_duDHA==",
+        "title": "thedefiant.io"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG2u-Ji8i0nOj1SvbAMDTcSmgzJ4Wqr0s37vi5Wvg-6peZnNzVwvRdvnMw-oHuI0oYg3b6gaiPzHSDwXg3CUdd5FfvaZF8629eF7fxLSTwES--kO1vDsm0aLFQ6WLtDzyqjZe8c_JzZUnSkAP4=",
+        "title": "pravda.com.ua"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG4-PtYMrqGJ4ae9xTGphh2s--lyqyY6bhiQ0zNdzS6YiWlX3pyqev3ioJxiFZzSIemZo-YtvrubkfwVLvGy4a_Kn5zLhY_alZTrSityAYLiUMT1BusFicEisKElPYoj-Hg1eSUx6n9V9yT9tMIBbYESIJyD-uz-XSBy--8_6L5HFOMxZUHjZqjRt8a-TxrZU0ZwQrnA5jZPBEXBI0XBo8JUzf3LZhxfZnRt-qVsO_C3nKfjYXZGyTmwlJSCWu2-7-2WxK4",
+        "title": "meduza.io"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHiH5rVf_1rw5XYGDBosWOfl3qHsJD1JHeH21_dUOyD2YTbWf1W9XhRX0yMKVUKU1IeRm05opUzxIZQb-YbtERRZfIzTHmA72dfoMCqa1oJ3QMRXLyVjRG93w==",
+        "title": "kyivpost.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEvKIOdo7T5FN9rF4gML1yTz5oX_aFFZeYfLpo2-JTgSLNvNDNRimCMKbZIKnF6_A48k5LRMlsnSsQZMYERyHVAOfeoLp2JpSIs5iyVd6E-niYe-q6jrJ4PkvoYGoDu31KDSgbK01aiRiLM0X_bs_4s83xk8hDNP-xDn0O5nu-Bw_pwzrDCOauHduuxzztCkMGVqyTILfx10aHTJZs0GfNcyHStxbRNjOmRv5v1X-YkqbZkw-gkLmXSQPc=",
+        "title": "newscord.org"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGevyFlk0KtmKMF9C6Sj9UFOpN6p7PnPhCdUZVZwwh-bVEHwnHEntlLl8Sajd6k-A1BF4OH_3gOHgcRsKc_JOt93326nqIsqbwIoQbMr9js9YTVbt21eQX5LhNUpxpjJaWNuW9doMLGo7kVG-dHPk4wYiFVOEAaURX1c3lYRWAfYMcBBy-AVTTNVGpGbr9OducSasTzEkqnTPyKnejbldSVCrrQc8Ap_xmBiY_R-Z4XgB5_",
+        "title": "nv.ua"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGK3GP7eGkY_23mrjrCBHkxeDheJ958h4RLpWB_rLBDRaWX4eWwlJUOO4Nb46te4dKzBmk-XarTG9uZYRiVKvR9qlNq_LaFp0sWNYHw2aUR1WurYgRK5nzwo7idTEUndvLA89lkaIeZNlhAeXrFDCMwRrMXYlCVDS7gXFJwQSr_yNM9l-jZCZY=",
+        "title": "moomoo.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEMyzF2VDQCeTgFiVLymarlCFtktUoknGjdZlZ8ymUAMUoD97ZBzJO-41Jqgu3mo-DAS-qqi5Z-VcevDnb0Tj9CDJCe3MH76pye5boWS61kisfTM3WIZtri5m0=",
+        "title": "toolify.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFxbrJq0GvdVUSNrW4omhO3Z3Y4mdJufA8tPDdiuwM5M-99BvV29mIYBg4eRiXDMCHzFAJD9xOTx8Q9IFtHjyZJjoad7HPZUL9sB5WKOZqMt3RBckGOhfjzpBmYW0ZXvow9-30DqtTUDVePbwaw3SS3hyPjjhBZcffShjtgmFy1FW11Z8jcq_adEHdRU7S7n2J8NlgAMG66XoMxwfWL",
+        "title": "aiweekly.co"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFxbrJq0GvdVUSNrW4omhO3Z3Y4mdJufA8tPDdiuwM5M-99BvV29mIYBg4eRiXDMCHzFAJD9xOTx8Q9IFtHjyZJjoad7HPZUL9sB5WKOZqMt3RBckGOhfjzpBmYW0ZXvow9-30DqtTUDVePbwaw3SS3hyPjjhBZcffShjtgmFy1FW11Z8jcq_adEHdRU7S7n2J8NlgAMG66XoMxwfWL",
+        "title": "aiweekly.co"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEMyzF2VDQCeTgFiVLymarlCFtktUoknGjdZlZ8ymUAMUoD97ZBzJO-41Jqgu3mo-DAS-qqi5Z-VcevDnb0Tj9CDJCe3MH76pye5boWS61kisfTM3WIZtri5m0=",
+        "title": "toolify.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHAR4wOZ180nBdKad_IToxv5xKknxsd37e5hwn9_zI71ozzIa72sFa6K_5rIexnLOY2x36CuFtr7F4yYYUbD64Nj27GlDBICbvT-wLHpDpoe2ElXafzior-W97lKpg1IShd6_m8jO4TpKr1U_Ogp3TQs6FcC42TqdmeYNJSarXk0Fu1aKJMBjzao8OW0DddgnzuIzzjddXAuc15IewA2kZ8ZLJejiNO7LruDlj7njyPL4U=",
+        "title": "theguardian.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH-F5J-fIPWnS6Ly6nfJNyYmWi7LkWPBmvYoxFKQ3u8Xmf8WIX5obcbBVYX_A0hTke8ryLvzMXNXBmHtePOoh8VSv-RtNjzwsAMujVkuBgH1X3cGGZkmlvPpB7Yz8lgFwlgj-fO0Ny3w1pAW2rHZzazkh-YOpVVnmK8IJ4IyV7ydtApvLU=",
+        "title": "remio.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGW6h38wQ4f9UFTMLGCOfYXhni-JgfGFNrGl4qAzv2ORBjb6nZX9Wr2fyzPN7WC4AXiJaQTn2Yi6b6rUdKWCE_RmcxRWDlyzNUIQHtGcfhUuvQEkqjDQmDLNvGWeMsA1w2mzoyA5dodgp3cJJjsryRjZ_lDjDwzE5E00sBxezPURf4myq-19SyBDXgIWbgy_OUtL4MQZjYpSfG5pFnntop0Qc85HDPSNte8",
+        "title": "superpowerdaily.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGDbHAvvIUqH6IpNxKQOqwieSS0IBnVke4JAl07HUYv4yzxnrbx5C5qsxyJLTCTIEuju_Qq_XHnJjLtpJeZxTRsGaEqepdl3BCD8fAcRkcBABlGgTzNKLKQb-bP6eyoha0=",
+        "title": "youtube.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHM6C_dbtryZyk8qDCU9Noi6G2d8Z7EPUzqtGz84vWw73yfb8yFYBVM9Dt-9oWG757sVuWenHP-RhCpsormYy_v1VmhBxOxVxjoM82yMWVWLlWJ8LFgTwWMzvBMDFkgUnUJcY07zQ1xh5sJ2LIeRK1mQkMaFU-XQVCMrAQToXUYVmCxDyp7XE3fkVSFQhhfJuEdWfmkWyMoi127UU86Kw==",
+        "title": "geo.tv"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGVHbdH6VsnCu1uN74Z0c3OtiYlpRHzY_Qhk75DTXccT89u0WzX176ojn6AaluomiCZg3Y0l3Ex0ll4oivj22dRQpy6ynwY8_7cAu-7X0OWH9lo4gxBBxFoZhDDx8DBhivWzUpahGGLWLm50LgieiYfzMv1U1kEPLg7-Lgiog==",
+        "title": "theguardian.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG0L-ErikUW__xyL0vFvT1WZNyqv3ieGyEjx3nvPypmotSRppanVWERvqvqyJtVw_kxFVtuQqubE_T1ibMmQPs7oDtIpEIKatI5mYd_GWphaXub8fTR_uOcXVEtL-u4_K5L7rEX6vmKqPR1uKxftvofBxuh",
+        "title": "wikipedia.org"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFmmbNz1nR9ijBIU_eGezHeFSpulccOLxAxW7D69QEyD6XVdRYmrxihPlb6zV0MiaFkqh5NZU8f2X8EH7g-tU_AKYeFDpHrW9RY2UAv9TSgs3Sn2fUgnz98-SRxbzQ3ig-IIQPUEYb6ynuQ9yZP7JD_OorOff9vsde1qpXdCoudcaSh0mlkGoZondcr5hIgt45dUnDVjk4PHruXMsNIkD_uoohC3q-A2Usos9j88XSCbM_NUOxJlLilvv3H89CRUVB1n99KMGLRUVuW6eM9ZwSjH7SbnSOwZhz1QNE8wpV2CTlemxuJgxbYboVDIHXI3b40Hg==",
+        "title": "tomshardware.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEQFaqHvp2l27vgYyl9rrkp0UZYIjlGGEbh4FYfYt1gN_I654LIb7Y9zQzLT0SCvnzYLg1YXwDi8XUQKMZ3p-lCZYeAsXDeCS90yjmNoJ5SQhbZUemrPwajd-6gq5p813arPjaVnF2ZgmsS1xt4kTNQOYL2uQGibyCTjbZ5fyPAOEiC_4G4XmCFsBbqaiAn2F-VkljaPOCjxj4jmg==",
+        "title": "serce.me"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGKKOct_-61MROHRLLijUmhNIioJNFcnOHVlkKXnLg5-VqHveWnhdZk5m0FfID_rHUuNTsgTZXxqzHw1X5BbS-D3p7MQp6t5w==",
+        "title": "serce.me"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHiwks9D_iGb4uzpjf4QGKUEJAMI-nTmlj3zwoUjq_DKwJpiw4G11tINqnwZ9HbxsyPpB9Wg5VGGNVv4aSEoBuu2JYZNWXtcgABnG9TEr1I81QTDvNe5xL-1xAvCdBKfTkZbK5XWgepWW_k9mu9tpkXmcw=",
+        "title": "tldr.tech"
+      }
+    }
+  ],
+  "groundingSupports": [
+    {
+      "segment": {
+        "startIndex": 177,
+        "endIndex": 229,
+        "text": "**Publisher / Source:** `blog.google` / SEC Form 8-K"
+      },
+      "groundingChunkIndices": [
+        0,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 264,
+        "endIndex": 521,
+        "text": "**What is Confirmed:** On 29 December 2026, Google disclosed via a security advisory (by VP Heather Adkins and CISO Chris Betz) and an official SEC Form 8-K filing that external attackers breached a standalone cloud testing environment over 24–25 December"
+      },
+      "groundingChunkIndices": [
+        2,
+        3,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 523,
+        "endIndex": 667,
+        "text": "The intruder exploited compromised employee credentials to copy code for two publicly available AI models: Gemini 4 Hydrogen and Gemini 4 Carbon"
+      },
+      "groundingChunkIndices": [
+        2,
+        0,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 669,
+        "endIndex": 867,
+        "text": "Google blocked access, alerted law enforcement, and confirmed there was no evidence of model tampering, insider involvement, access to customer/user data, or compromise of unreleased next-gen models"
+      },
+      "groundingChunkIndices": [
+        2,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 871,
+        "endIndex": 981,
+        "text": "**Important Caveats:** Google’s public statement and 8-K filing state that \"copies of code\" were exfiltrated"
+      },
+      "groundingChunkIndices": [
+        0,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 871,
+        "endIndex": 1062,
+        "text": "**Important Caveats:** Google’s public statement and 8-K filing state that \"copies of code\" were exfiltrated, but do not explicitly confirm whether model weights were among the stolen files"
+      },
+      "groundingChunkIndices": [
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1064,
+        "endIndex": 1116,
+        "text": "Live customer services and APIs remain uncompromised"
+      },
+      "groundingChunkIndices": [
+        2,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1286,
+        "endIndex": 1359,
+        "text": "**Publisher / Source:** Reuters / NRG Energy SEC Form 8-K & Press Release"
+      },
+      "groundingChunkIndices": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1394,
+        "endIndex": 1621,
+        "text": "**What is Confirmed:** On 30 December 2026 (agreement executed 29 Dec), NRG Energy announced a 15-year Power Purchase Agreement (PPA) with an unnamed investment-grade cloud and AI hyperscaler to supply ~1 GW of data center load"
+      },
+      "groundingChunkIndices": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1623,
+        "endIndex": 1833,
+        "text": "NRG will build, own, and operate a $3.2 billion, 1.2 GW natural gas power plant (two combined-cycle units) near Donie, Texas under its \"Bring Your Own Power\" strategy, making ~200 MW available to the ERCOT grid"
+      },
+      "groundingChunkIndices": [
+        4,
+        7,
+        8,
+        6
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1835,
+        "endIndex": 1881,
+        "text": "Operations are scheduled to begin in late 2029"
+      },
+      "groundingChunkIndices": [
+        5,
+        7
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1885,
+        "endIndex": 1965,
+        "text": "**Important Caveats:** The identity of the AI hyperscaler has not been disclosed"
+      },
+      "groundingChunkIndices": [
+        7,
+        6
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1967,
+        "endIndex": 2015,
+        "text": "Power delivery will not commence until late 2029"
+      },
+      "groundingChunkIndices": [
+        7,
+        8
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2017,
+        "endIndex": 2148,
+        "text": "Discussions regarding a potential follow-on deal for an additional 2.4 GW at another Texas site remain preliminary and uncontracted"
+      },
+      "groundingChunkIndices": [
+        8
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2345,
+        "endIndex": 2390,
+        "text": "**Publisher / Source:** Redwood Research blog"
+      },
+      "groundingChunkIndices": [
+        9
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2425,
+        "endIndex": 2881,
+        "text": "**What is Confirmed:** On 30 December 2026, AI safety organization Redwood Research published an analytical paper by James Lucassen and Buck Shlegeris examining how theft of non-weight intellectual property (codebases, synthetic data generation pipelines, research notes, and algorithmic secrets) could allow rival state-backed projects (e.g., China) to close the AI capability gap in ~4 months (with network access) or ~7 months (via insider verbal leaks)"
+      },
+      "groundingChunkIndices": [
+        9,
+        10,
+        11
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2885,
+        "endIndex": 3041,
+        "text": "**Important Caveats:** This is a theoretical modeling and policy paper from an independent research group, not an empirical investigation of a specific hack"
+      },
+      "groundingChunkIndices": [
+        10,
+        11
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3043,
+        "endIndex": 3133,
+        "text": "However, its publication directly aligns with public context surrounding the Google breach"
+      },
+      "groundingChunkIndices": [
+        9,
+        11
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3352,
+        "endIndex": 3399,
+        "text": "**Publisher / Source:** The Wall Street Journal"
+      },
+      "groundingChunkIndices": [
+        12,
+        13
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3434,
+        "endIndex": 3765,
+        "text": "**What is Confirmed:** On 29–30 December 2026, *The Wall Street Journal* reported that senior Kremlin officials contacted Elon Musk in late summer 2026, warning that SpaceX’s Starlink satellites would be considered \"legitimate targets\" if Ukraine continued using them to direct drone strikes into Russian-controlled territories"
+      },
+      "groundingChunkIndices": [
+        12,
+        13,
+        14
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3767,
+        "endIndex": 3860,
+        "text": "Ukrainian forces subsequently encountered speed restrictions on Starlink/Starshield terminals"
+      },
+      "groundingChunkIndices": [
+        15,
+        16,
+        17
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3864,
+        "endIndex": 4050,
+        "text": "**Important Caveats:** Kremlin spokesman Dmitry Peskov publicly denied the WSJ report, stating Russia made no such threats and reiterating that Musk considers Starlink a peaceful project"
+      },
+      "groundingChunkIndices": [
+        12,
+        14,
+        15
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4052,
+        "endIndex": 4129,
+        "text": "The story relies on accounts from anonymous former Russian and U.S. officials"
+      },
+      "groundingChunkIndices": [
+        12,
+        13,
+        18
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4357,
+        "endIndex": 4404,
+        "text": "**Publisher / Source:** The Wall Street Journal"
+      },
+      "groundingChunkIndices": [
+        19,
+        20
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4439,
+        "endIndex": 4724,
+        "text": "**What is Confirmed:** WSJ reported on 29–30 December 2026 that University of Houston-Downtown mathematics professor Ermelinda DeLaViña received ~200 proof submissions in 2026 for her \"Written on the Wall II\" graph theory conjecture database (generated by her program *Graffiti.pc*)"
+      },
+      "groundingChunkIndices": [
+        21,
+        19,
+        22
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4726,
+        "endIndex": 4784,
+        "text": "Historically, she received only 1–2 submissions per year"
+      },
+      "groundingChunkIndices": [
+        19,
+        20,
+        22
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4786,
+        "endIndex": 4887,
+        "text": "The surge was driven by researchers and enthusiasts prompting frontier LLMs from OpenAI and Anthropic"
+      },
+      "groundingChunkIndices": [
+        21,
+        22
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4891,
+        "endIndex": 5086,
+        "text": "**Important Caveats:** The ~200 count reflects total *submitted* candidate proofs; it does not reflect how many have undergone rigorous peer verification or been validated as mathematically sound"
+      },
+      "groundingChunkIndices": [
+        20,
+        23
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5298,
+        "endIndex": 5354,
+        "text": "**Publisher / Source:** The Guardian / *JAMA Cardiology*"
+      },
+      "groundingChunkIndices": [
+        24,
+        25
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5389,
+        "endIndex": 5608,
+        "text": "**What is Confirmed:** University of Oxford researchers developed an AI tool that evaluates the fat attenuation index (FAI) to detect hidden coronary artery inflammation from routine, non-contrast CT heart calcium scans"
+      },
+      "groundingChunkIndices": [
+        24,
+        26
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5610,
+        "endIndex": 5764,
+        "text": "In a trial involving >19,000 patients tracked over ~7 years, the tool identified risk factors without requiring contrast dye injections or extra radiation"
+      },
+      "groundingChunkIndices": [
+        24,
+        27,
+        26
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5768,
+        "endIndex": 5860,
+        "text": "**Important Caveats:** While *The Guardian* reported on the breakthrough on 29 December 2026"
+      },
+      "groundingChunkIndices": [
+        24,
+        25
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5768,
+        "endIndex": 5937,
+        "text": "**Important Caveats:** While *The Guardian* reported on the breakthrough on 29 December 2026, the underlying study was published in *JAMA Cardiology* on 11 November 2026"
+      },
+      "groundingChunkIndices": [
+        25,
+        27,
+        28
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5939,
+        "endIndex": 6114,
+        "text": "It is an observational risk-prediction study, not a clinical trial proving that acting on the AI's output prevents heart attacks, nor is it an active commercial NHS deployment"
+      },
+      "groundingChunkIndices": [
+        25,
+        26,
+        28
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6328,
+        "endIndex": 6364,
+        "text": "**Publisher / Source:** The Guardian"
+      },
+      "groundingChunkIndices": [
+        29
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6399,
+        "endIndex": 6584,
+        "text": "**What is Confirmed:** Chris Curry, co-founder of Acorn Computers and key figure behind the BBC Micro and the origin of the ARM processor/Arm Holdings, died on 5 December 2026 at age 80"
+      },
+      "groundingChunkIndices": [
+        29,
+        30,
+        31
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6586,
+        "endIndex": 6650,
+        "text": "*The Guardian* published his formal obituary on 29 December 2026"
+      },
+      "groundingChunkIndices": [
+        29
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6654,
+        "endIndex": 6713,
+        "text": "**Important Caveats:** Curry passed away on 5 December 2026"
+      },
+      "groundingChunkIndices": [
+        29,
+        30
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6654,
+        "endIndex": 6785,
+        "text": "**Important Caveats:** Curry passed away on 5 December 2026; publication today is driven by *The Guardian's* comprehensive obituary"
+      },
+      "groundingChunkIndices": [
+        29
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6964,
+        "endIndex": 7147,
+        "text": "**Candidate [15] (\"The next wave of software innovation will come from removing layers\" - `serce.me`):** Confirmed as a blog post by Canva engineer Sergey Tselovalnikov on 29 Dec 2026"
+      },
+      "groundingChunkIndices": [
+        32,
+        33
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 7149,
+        "endIndex": 7254,
+        "text": "It is an opinion piece/essay on architectural abstraction rather than breaking news or empirical research"
+      },
+      "groundingChunkIndices": [
+        32,
+        34
+      ]
+    }
+  ],
+  "webSearchQueries": [
+    "\"Elon Musk\" Russia Starlink WSJ \"late summer\" \"legitimate targets\" Dec 2026",
+    "Redwood Research US AI labs IP exfiltration Chinese theft Dec 2026",
+    "Google blog unauthorized exfiltration testing environment Dec 2026",
+    "NRG energy deal AI hyperscaler Texas gas plant Dec 2026",
+    "\"Ermelinda DeLaViña\" \"graph theory\" WSJ Dec 2026",
+    "\"Oxford\" AI tool heart inflammation \"Guardian\" Dec 2026",
+    "Chris Curry Acorn Computers obituary Guardian Dec 2026",
+    "\"serce.me\" \"The next wave of software innovation will come from removing layers\""
+  ]
+}

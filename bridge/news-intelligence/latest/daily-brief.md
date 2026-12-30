@@ -1,54 +1,54 @@
 # Sapiver Forge Daily Brief
 
-A quiet end to the year for some, but a busy one for security teams and robotics investors. We are tracking a significant code exfiltration at Google, new data-training policies at Sony, and a massive funding round for humanoid robotics.
+Welcome to the final briefing of 2026. Today, we look at the reality of AI security, the massive energy demands of the next generation of infrastructure, and how AI is quietly changing the way we do mathematics.
 
-## 1. Google confirms Gemini 4 code theft
+## 1. Google confirms exfiltration of AI model code
 
-**Confirmed:** Google reported that an attacker used compromised employee credentials to access a standalone testing environment between December 24 and 25, exfiltrating code for Gemini 4 Hydrogen and Carbon models. The company stated that production operations, customer data, and training datasets remain unaffected.
+**Confirmed:** Google disclosed that external attackers breached a standalone cloud testing environment on 24–25 December, exfiltrating code for its Gemini 4 Hydrogen and Gemini 4 Carbon models. The company confirmed no evidence of model tampering, insider involvement, or access to customer data.
 
-**Why it matters:** The breach of unreleased model code highlights the persistent vulnerability of testing environments to credential-based attacks, even at major AI labs.
+**Why it matters:** While the breach was contained to a testing environment, it highlights the persistent vulnerability of AI development pipelines to external intrusion.
 
-**Sapiver Forge interpretation:** While Google maintains that core assets were not compromised, the theft of model code provides a blueprint for competitors or bad actors to analyse the architecture of their latest AI systems.
+**Sapiver Forge interpretation:** The distinction between 'code' and 'model weights' remains a critical ambiguity in the official disclosure, leaving the full extent of the intellectual property loss unclear.
 
-**Source:** [Google](https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/) · discovered via Techmeme · confidence 95%
+**Source:** [blog.google](https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/) · discovered via Hacker News · confidence 95%
 
-## 2. Sony updates privacy policy to include AI training
+## 2. NRG Energy secures 15-year PPA for 1GW AI data centre load
 
-**Confirmed:** Sony Interactive Entertainment updated its privacy policy in September to allow the use of user account and gameplay data for AI and machine learning model training, with notifications sent to users in late December. The policy does not provide a mechanism for users to opt out of this data ingestion while maintaining online access.
+**Confirmed:** NRG Energy has signed a 15-year agreement to supply ~1 GW of power to an unnamed AI hyperscaler from a new $3.2 billion natural gas plant in Texas. The facility is scheduled to begin operations in late 2029.
 
-**Why it matters:** This change signals a shift toward using consumer gameplay data as a resource for AI development, raising questions about user consent and data transparency in gaming ecosystems.
+**Why it matters:** This deal underscores the massive, long-term energy infrastructure commitments required to support large-scale AI operations, with the project also contributing 200 MW to the local ERCOT grid.
 
-**Sapiver Forge interpretation:** Sony is positioning its vast library of user interaction data as a strategic asset for future AI initiatives, effectively making data contribution a condition of service.
+**Sapiver Forge interpretation:** The 'Bring Your Own Power' strategy suggests a shift where hyperscalers are increasingly bypassing existing grid constraints by directly funding dedicated generation capacity.
 
-**Source:** [notebookcheck.net](https://www.notebookcheck.net/New-PlayStation-Privacy-Policy-lets-Sony-train-AI-on-personal-data-with-no-opt-out.1488073.0.html) · discovered via Hacker News · confidence 90%
+**Source:** [Pranav Mathur/Reuters](http://www.reuters.com/) · discovered via Techmeme · confidence 90%
 
-## 3. Ant Group-backed Robbyant secures $840M
+## 3. AI drives 200x surge in graph theory proof submissions
 
-**Confirmed:** Kane Wu/Reuters reports, citing people familiar with the matter, that chinese humanoid robotics startup Robbyant, a 2024 spin-out from Ant Group, has raised approximately $840 million in a Series A funding round, valuing the company at roughly $3 billion.
+**Confirmed:** University of Houston-Downtown professor Ermelinda DeLaViña received ~200 proof submissions for her graph theory conjecture database in 2026, compared to the usual 1–2 per year. The increase is attributed to researchers and enthusiasts using frontier LLMs to generate proofs.
 
-**Why it matters:** The massive capital injection underscores significant investor appetite for humanoid robotics, despite the high costs and technical hurdles associated with developing both hardware and integrated AI models.
+**Why it matters:** This represents a practical, high-volume application of AI in scientific research, though it creates a significant bottleneck for human peer verification.
 
-**Sapiver Forge interpretation:** The scale of this investment suggests that major financial backers are betting heavily on the convergence of robotics and AI as a primary growth sector in China.
+**Sapiver Forge interpretation:** The sheer volume of AI-generated submissions suggests that the challenge for academia is no longer just finding solutions, but efficiently validating the output of automated systems.
 
-**Source:** [Kane Wu/Reuters](https://www.reuters.com/world/asia-pacific/ant-group-founded-ai-firm-robbyant-raises-840-million-funding-round-2026-12-29/) · discovered via Techmeme · confidence 85%
+**Source:** [Ben Cohen/Wall Street Journal](https://www.wsj.com/articles/ai-math-problems-2026-openai-anthropic-d1c8b313?st=Yf7uYN&reflink=desktopwebshare_permalink) · discovered via Techmeme · confidence 85%
 
-## 4. Anthropic disables hidden telemetry module
+## 4. Kremlin reportedly threatened SpaceX over Starlink use in Ukraine
 
-**Confirmed:** Anthropic confirmed that a fraud-prevention module codenamed 'Umber Finch' ran on less than 10% of Claude Desktop users' machines between December 15 and 27. The company is purging the collected data and has disabled the test following developer scrutiny.
+**Confirmed:** The Wall Street Journal reported that Russian officials warned Elon Musk in late summer 2026 that Starlink satellites would be considered legitimate targets if used for drone strikes in Russian-controlled territory. Kremlin spokespeople have publicly denied the report.
 
-**Why it matters:** The incident highlights the tension between platform security measures and user privacy, particularly when telemetry code is deployed without clear user notification.
+**Why it matters:** The report highlights the precarious position of commercial satellite infrastructure when it becomes a critical component of modern defense operations.
 
-**Sapiver Forge interpretation:** Anthropic's rapid response to the discovery suggests they are sensitive to the optics of 'hidden' code, even when that code is intended for security rather than data harvesting.
+**Sapiver Forge interpretation:** The intersection of private commercial interests and geopolitical conflict creates a complex environment where infrastructure providers may face direct pressure from state actors.
 
-**Source:** [github.com](https://github.com/LayoutXML/Umber-Finch-check) · discovered via Hacker News · confidence 90%
+**Source:** [Wall Street Journal](https://www.wsj.com/world/elon-musk-superpower-ukraine-3e9fbe8a?st=12Z5cV) · discovered via Techmeme · confidence 75%
 
 ## Practical takeaway
 
-Review your privacy settings on gaming platforms and be aware that your interaction data may now be used for AI training. For those concerned about local software telemetry, community-led tools like those used to identify the 'Umber Finch' module can provide visibility into background processes.
+As AI development becomes a primary target for IP theft, organisations should treat their non-weight assets—such as training pipelines and research notes—with the same security rigour as their model weights. Meanwhile, the energy-intensive nature of AI infrastructure suggests that long-term power availability will remain a significant bottleneck for large-scale deployments.
 
 ## What to watch next
 
-Monitor whether other major gaming platforms follow Sony's lead in mandating AI training data collection, and watch for further disclosures regarding the security of AI testing environments following the Google breach.
+Monitor how the surge in AI-generated mathematical proofs influences peer-review standards and whether the industry develops automated verification tools to keep pace with the volume of submissions.
 
 ---
 

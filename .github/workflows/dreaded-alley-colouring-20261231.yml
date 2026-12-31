@@ -1,0 +1,22 @@
+name: Dreaded Alley colouring page
+on:
+  push:
+    branches: [ops/dreaded-alley-colouring-20261231]
+    paths: [.github/workflows/dreaded-alley-colouring-20261231.yml]
+permissions:
+  contents: read
+jobs:
+  deploy:
+    if: github.run_attempt == 1 && github.repository == 'sapiverpress-studio/SapiverForge' && github.actor_id == '240132468'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            dreaded-alley-colouring-20261231
+      - name: Preserve current site, preview and verify download, then deploy
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: python dreaded-alley-colouring-20261231/deploy.py

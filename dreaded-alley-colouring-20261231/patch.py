@@ -7,19 +7,29 @@ old="<a data-page='ideas' href='/ideas'>Where we're heading</a>"
 pages=[]
 for f in root.rglob('*.html'):
     s=f.read_text(encoding='utf-8')
-    if old not in s: continue
-    assert s.count(old)==1
-    s=s.replace(old,old+'\n      '+link)
+    nav=re.search(r'<nav\b[^>]*>.*?</nav>',s,re.I|re.S)
+    if not nav: continue
+    body=nav.group()
+    a=re.search(r'<a\b[^>]*href\s*=\s*["\']/?ideas(?:/|\.html)?["\'][^>]*>.*?</a>',body,re.I|re.S)
+    if not a:
+        print('No ideas link:',f.relative_to(root),body[:900],flush=True)
+        continue
+    new=body[:a.end()]+"\n      "+link+body[a.end():]
+    s=s[:nav.start()]+new+s[nav.end():]
     if f.relative_to(root).as_posix()=='index.html':
-        needle="<a href='/ideas'>See where we're heading <span aria-hidden=\"true\">→</span></a>"
-        assert s.count(needle)==1
-        s=s.replace(needle,needle+"\n        <a href='/colouring/'>Download our free colouring page <span aria-hidden=\"true\">→</span></a>")
+        a=re.search(r'<div\b[^>]*class=["\']simple-links["\'][^>]*>.*?</div>',s,re.I|re.S)
+        if a:
+            n=a.group().rfind('</div>')
+            new=a.group()[:n]+'<a href="/colouring/">Download our free colouring page <span aria-hidden="true">→</span></a>\n'+a.group()[n:]
+            s=s[:a.start()]+new+s[a.end():]
     f.write_text(s,encoding='utf-8')
     pages.append(f.relative_to(root).as_posix())
+if len(pages)<5:
+    print("Available HTML:",[(str(f.relative_to(root)),f.read_text(encoding='utf-8')[:600]) for f in root.rglob('*.html')],flush=True)
 assert len(pages)>=5,pages
 home=(root/'index.html').read_text()
-header=home.split('<header>',1)[1].split('</header>',1)[0]
-footer=home.split('<footer>',1)[1].split('</footer>',1)[0]
+header=re.search(r'<header\b[^>]*>(.*?)</header>',home,re.I|re.S).group(1)
+footer=re.search(r'<footer\b[^>]*>(.*?)</footer>',home,re.I|re.S).group(1)
 folder=root/'colouring'; folder.mkdir(exist_ok=False)
 page='''<!doctype html>
 <html lang="en">

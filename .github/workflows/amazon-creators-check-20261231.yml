@@ -1,0 +1,81 @@
+name: Amazon Creators API read-only access check
+on:
+  push:
+    branches: [ops/amazon-creators-check-20261231]
+    paths: [.github/workflows/amazon-creators-check-20261231.yml]
+permissions: {}
+jobs:
+  check:
+    if: github.repository == 'sapiverpress-studio/SapiverForge' && github.ref == 'refs/heads/ops/amazon-creators-check-20261231' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify saved credentials without exposing values
+        env:
+          CREATOR_ID: ${{ secrets.AMAZON_CREATORS_CREDENTIAL_ID || secrets.AMAZON_CREATORS_API_CREDENTIAL_ID || secrets.AMAZON_CREDENTIAL_ID || secrets.CREATORS_API_CREDENTIAL_ID || secrets.AMAZON_CREATORS_CLIENT_ID || secrets.AMAZON_CREATORS_API_CLIENT_ID || secrets.AMAZON_CLIENT_ID || secrets.CREATORS_API_CLIENT_ID || secrets.AMAZON_API_CREDENTIAL_ID }}
+          CREATOR_SECRET: ${{ secrets.AMAZON_CREATORS_CREDENTIAL_SECRET || secrets.AMAZON_CREATORS_API_CREDENTIAL_SECRET || secrets.AMAZON_CREDENTIAL_SECRET || secrets.CREATORS_API_CREDENTIAL_SECRET || secrets.AMAZON_CREATORS_CLIENT_SECRET || secrets.AMAZON_CREATORS_API_CLIENT_SECRET || secrets.AMAZON_CLIENT_SECRET || secrets.CREATORS_API_CLIENT_SECRET || secrets.AMAZON_API_CREDENTIAL_SECRET }}
+          CREATOR_VERSION: ${{ secrets.AMAZON_CREATORS_VERSION || secrets.AMAZON_CREATORS_API_VERSION || secrets.AMAZON_CREDENTIAL_VERSION || secrets.CREATORS_API_VERSION || vars.AMAZON_CREATORS_VERSION || vars.AMAZON_CREDENTIAL_VERSION }}
+          LEGACY_ACCESS: ${{ secrets.AMAZON_ACCESS_KEY || secrets.AMAZON_ACCESS_KEY_ID || secrets.AMAZON_PAAPI_ACCESS_KEY || secrets.PAAPI_ACCESS_KEY || secrets.AMAZON_PA_API_ACCESS_KEY || secrets.AMAZON_API_ACCESS_KEY }}
+          LEGACY_SECRET: ${{ secrets.AMAZON_SECRET_KEY || secrets.AMAZON_SECRET_ACCESS_KEY || secrets.AMAZON_PAAPI_SECRET_KEY || secrets.PAAPI_SECRET_KEY || secrets.AMAZON_PA_API_SECRET_KEY || secrets.AMAZON_API_SECRET_KEY }}
+          PARTNER_TAG: ${{ secrets.AMAZON_PARTNER_TAG || secrets.AMAZON_ASSOCIATE_TAG || secrets.AMAZON_ASSOCIATES_TAG || vars.AMAZON_PARTNER_TAG || vars.AMAZON_ASSOCIATE_TAG }}
+        run: |
+          python3 - <<'PY'
+          import json,os,time
+          from urllib.request import HTTPRedirectHandler,Request,build_opener
+          from urllib.error import HTTPError,URLError
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self,*a,**k): return None
+          opener=build_opener(NoRedirect())
+          def present(k): return bool(os.environ.get(k,'').strip())
+          for name in ('CREATOR_ID','CREATOR_SECRET','CREATOR_VERSION','LEGACY_ACCESS','LEGACY_SECRET','PARTNER_TAG'):
+              print(name+': '+('present' if present(name) else 'not available'),flush=True)
+          if not (present('CREATOR_ID') and present('CREATOR_SECRET')):
+              print('CREATORS_CHECK: missing new credential pair under checked secret names; no Amazon network request made.')
+              raise SystemExit(0)
+          version=os.environ.get('CREATOR_VERSION','').strip() or '3.2'
+          hosts={'3.1':'api.amazon.com','3.2':'api.amazon.co.uk','3.3':'api.amazon.co.jp'}
+          if version not in hosts:
+              print('CREATORS_CHECK: unsupported credential version; no Amazon network request made.')
+              raise SystemExit(0)
+          def call(url,payload,headers):
+              try:
+                  with opener.open(Request(url,data=json.dumps(payload).encode(),headers={'Content-Type':'application/json',**headers},method='POST'),timeout=15) as r:
+                      return r.status,json.load(r)
+              except HTTPError as e:
+                  try: return e.code,json.load(e)
+                  except Exception: return e.code,{}
+              except Exception: return 0,{}
+          code,res=call('https://'+hosts[version]+'/auth/o2/token',{'client_id':os.environ['CREATOR_ID'],'client_secret':os.environ['CREATOR_SECRET'],'grant_type':'client_credentials','scope':'creatorsapi::default'},{})
+          token=res.get('access_token') if isinstance(res,dict) else None
+          print('OAuth: HTTP '+str(code)+'; token '+('received' if token else 'not received'),flush=True)
+          if not token: raise SystemExit(0)
+          tag=os.environ.get('PARTNER_TAG','').strip() or 'sapiverpres03-21'
+          headers={'Authorization':'Bearer '+token,'x-marketplace':'www.amazon.co.uk'}
+          common={'marketplace':'www.amazon.co.uk','partnerTag':tag}
+          resources=['itemInfo.title','images.primary.small','offersV2.listings.price','offersV2.listings.availability','browseNodeInfo.browseNodes','parentASIN']
+          def api(op,data):
+              time.sleep(1.2)
+              c,d=call('https://creatorsapi.amazon/catalog/v1/'+op,{**common,**data},headers)
+              reason=d.get('reason') if isinstance(d,dict) else None
+              known={'AccessDenied','InvalidAssociate','InvalidPartnerTag','InvalidCredential','InvalidParameterValue','TooManyRequests','AssociateNotEligible','Ineligible','Unauthorized'}
+              print(op+': HTTP '+str(c)+(' '+reason if reason in known else ''),flush=True)
+              return c,d
+          c,d=api('searchItems',{'keywords':'children rhythm instruments','itemCount':1,'resources':resources})
+          if c!=200: raise SystemExit(0)
+          items=(d.get('searchResult') or {}).get('items') or []
+          print('SearchItems returned '+str(len(items))+' item(s).')
+          if not items: raise SystemExit(0)
+          item=items[0]
+          asin=item.get('asin')
+          if not asin: raise SystemExit(0)
+          c,d=api('getItems',{'itemIds':[asin],'itemIdType':'ASIN','resources':resources})
+          result=((d.get('itemsResult') or {}).get('items') or [])
+          if c==200 and result:
+              item=result[0]
+              print('GetItems: title='+str(bool((item.get('itemInfo') or {}).get('title')))+' image='+str(bool((item.get('images') or {}).get('primary')))+' offers='+str(bool((item.get('offersV2') or {}).get('listings')))+' link='+str(bool(item.get('detailPageURL'))),flush=True)
+              nodes=(item.get('browseNodeInfo') or {}).get('browseNodes') or []
+              if nodes and nodes[0].get('id'): api('getBrowseNodes',{'browseNodeIds':[nodes[0]['id']]})
+              else: print('GetBrowseNodes: not tested; no browse node returned.')
+              if item.get('parentASIN'): api('getVariations',{'asin':item['parentASIN'],'variationCount':1,'resources':['itemInfo.title']})
+              else: print('GetVariations: not tested; no parent ASIN returned.')
+          PY

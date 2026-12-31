@@ -1,0 +1,76 @@
+### Out-of-Scope Candidates
+Candidates **[0]**, **[3]**, **[4]**, **[5]**, **[6]**, **[9]**, **[10]**, and **[14]** were marked **OUT OF SCOPE** in the candidate feed and are excluded from recommendation.
+
+---
+
+### In-Scope Candidate Evidence Notes
+
+#### **[7] Claude Desktop Sift Tracker Exposes Private Chat Titles**
+* **Publisher / Source:** David Bellamy (GitHub / X), corroborated by *The Next Web*, *AI Weekly*, and technical audits.
+* **What is confirmed:** Security researcher David Bellamy published unedited Chromium cache files from the macOS Claude Desktop app. The data shows that telemetry sent to `s-cdn.anthropic.com` resolved via CNAME cloaking directly to Sift Science’s infrastructure (`b-0.hexagon-cdn.com`). A cached beacon from 11 September 2026 transmitted a user's plaintext chat title (summarising a personal health query), conversation URL, account ID, and ~75 hardware/browser fingerprinting parameters. Anthropic lists Sift on its public subprocessor disclosure for fraud detection.
+* **Important caveats:** The transmitted beacon included conversation titles and metadata, but did **not** include message body text or conversation content. Independent checks indicate Anthropic updated the Desktop client or script logic later in December to prevent chat titles from being passed in Sift beacons.
+* **Publication suitability:** **Suitable for publication today.** (High-impact security and privacy story directly concerning a major AI vendor).
+
+---
+
+#### **[8] WhatsApp Mac Client Metadata Collection Study**
+* **Publisher / Source:** Symbolic Software.
+* **What is confirmed:** Applied cryptography firm Symbolic Software reverse-engineered WhatsApp for Mac (v27.1.19) and identified extensive interaction metadata tracking. The app logs 198-field analytics records per conversation, including timestamps when users start typing or erase un-sent draft text, ambient noise/microphone volume during voice note recordings, failed attempts to screenshot "View Once" media, and voice note playback rates. Analytics events across seven reporting routines share a common monthly conversation ID.
+* **Important caveats:** Symbolic Software explicitly noted that **end-to-end encryption of message contents remains intact**—no message text, images, or audio transcripts are exposed or decrypted. The study examined local client code behavior; researchers could not independently verify how Meta processes or aggregates these logs on its servers.
+* **Publication suitability:** **Suitable for publication today.**
+
+---
+
+#### **[11] FT: Major AI Hardware Push Shifts to 2027 and CES 2027**
+* **Publisher / Source:** *Financial Times* (Tim Bradshaw).
+* **What is confirmed:** Tech companies (including OpenAI and Apple) are pushing their flagship physical AI hardware launches to 2027, with CES 2027 expected to be a major showcase. Reporting indicates OpenAI’s screenless audio device (developed with Jony Ive) has slipped to a targeted March/April 2027 window. Apple’s 2027 pipeline includes smart glasses, camera-equipped AirPods, a swivel-screen tabletop robot, and home security devices.
+* **Important caveats:** These timelines represent forward-looking strategic roadmaps and target dates, which remain subject to internal shifts and model readiness.
+* **Publication suitability:** **Suitable for publication today.**
+
+---
+
+#### **[1] WSJ: Car Buyers Using AI Agents to Negotiate with Dealers**
+* **Publisher / Source:** *Wall Street Journal* (Christopher Otts).
+* **What is confirmed:** Consumers are increasingly adopting automated AI buying agents (such as CarEdge and CoPilot) to conduct dealer haggling via automated emails and text messages. The bots request itemized out-the-door prices, challenge hidden add-on fees, and remain immune to common showroom pressure tactics. The *WSJ* highlighted real-world cases, including an AI agent negotiating ~$1,000 off a three-year Kia lease across five dealerships. CarEdge reports over 183,000 dealer outreach sessions since July 2025.
+* **Important caveats:** Savings figures rely on individual case studies and vendor reports rather than broad independent market studies. Auto dealer software vendors (e.g., DriveCentric) are actively building tools to identify and filter out automated AI buyer inquiries.
+* **Publication suitability:** **Suitable for publication today.**
+
+---
+
+#### **[13] FT: Hedge Funds Face Worst Year Since 2022 as AI Trade Unwinds**
+* **Publisher / Source:** *Financial Times*.
+* **What is confirmed:** Global hedge fund managers are on track for their weakest annual performance since the 2022 tech stock sell-off. The downturn was primarily triggered by an unwinding of concentrated AI investment trades and tech stock pullbacks during the second half of 2026.
+* **Important caveats:** Finalized full-year fund performance statistics will settle in early January 2027 as final accounting closes.
+* **Publication suitability:** **Suitable for publication today.**
+
+---
+
+#### **[12] Soulless Analysis: Spotify AI Artists Suffer 66% Audience Drop**
+* **Publisher / Source:** Soulless Music.
+* **What is confirmed:** Tracking data from human-music advocacy site Soulless Music showed that the top 18 AI-generated musical acts on Spotify saw their combined monthly listeners drop 66%—from 14.3 million on June 29, 2026, to 4.9 million by December 30, 2026. Seventeen of the 18 acts declined sharply (e.g., V A E L O R A dropped 87%), whereas AI country acts held up comparatively better.
+* **Important caveats:** Data originates from an independent third-party tracker monitoring a specific 18-artist cohort rather than internal Spotify data releases. While streaming platforms tightened anti-spam guidelines over the period, the exact split between platform suppression and natural listener fatigue cannot be isolated.
+* **Publication suitability:** **Suitable for publication today.**
+
+---
+
+#### **[15] FT: Chinese Smartphone Share Drops in Europe and UK**
+* **Publisher / Source:** *Financial Times* (Kieran Smith) / CCS Insight.
+* **What is confirmed:** Market data from CCS Insight shows Chinese smartphone manufacturers accounted for 19% of smartphone sales in Europe in 2026 (down from 25% in 2025) and 12% in the UK (down from 16% in 2025). Sharp increases in memory chip prices severely squeezed profit margins on low-cost, budget-tier handsets where Chinese brands historically competed strongly.
+* **Important caveats:** Figures represent market intelligence estimates prior to final Q4 2026 consolidated figures.
+* **Publication suitability:** **Suitable for publication today.**
+
+---
+
+#### **[2] Tamil Guardian: Sri Lankan 'Academy' Training AI Content Creators**
+* **Publisher / Source:** *Tamil Guardian*.
+* **What is confirmed:** *Tamil Guardian* published an article alleging a Sri Lankan operation run by Geeth Sooriyapura is training individuals to produce AI-generated racist content targeting UK audiences.
+* **Important caveats:** **Single-source narrative.** There is currently no independent corroboration from major UK national media, law enforcement, or established intelligence/security research organizations regarding the scale or impact of this operation.
+* **Publication suitability:** **Hold / Not recommended for lead briefing today** without broader independent corroboration.
+
+---
+
+#### **[16]–[19] Hugging Face Pre-print Research Papers**
+* **Candidates:** **[16]** (*Scene Graphs Survey*), **[17]** (*VividWorld 3D Generation*), **[18]** (*GiR Image Rendering*), **[19]** (*SessionFarmer SWE Benchmarks*).
+* **What is confirmed:** All four items are academic papers uploaded to arXiv / Hugging Face Papers in late December 2026.
+* **Important caveats:** These summaries reflect self-reported claims, algorithms, and benchmarks by the paper authors. None have undergone external commercial deployment verification.
+* **Publication suitability:** Suitable only as technical research highlights or paper roundups, clearly attributed as pre-print research.

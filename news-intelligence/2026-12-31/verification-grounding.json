@@ -1,0 +1,522 @@
+{
+  "searchEntryPoint": {
+    "renderedContent": "<style>\n.container {\n  align-items: center;\n  border-radius: 8px;\n  display: flex;\n  font-family: Google Sans, Roboto, sans-serif;\n  font-size: 14px;\n  line-height: 20px;\n  padding: 8px 12px;\n}\n.chip {\n  display: inline-block;\n  border: solid 1px;\n  border-radius: 16px;\n  min-width: 14px;\n  padding: 5px 16px;\n  text-align: center;\n  user-select: none;\n  margin: 0 8px;\n  -webkit-tap-highlight-color: transparent;\n}\n.carousel {\n  overflow: auto;\n  scrollbar-width: none;\n  white-space: nowrap;\n  margin-right: -12px;\n}\n.headline {\n  display: flex;\n  margin-right: 4px;\n}\n.gradient-container {\n  position: relative;\n}\n.gradient {\n  position: absolute;\n  transform: translate(3px, -9px);\n  height: 36px;\n  width: 9px;\n}\n@media (prefers-color-scheme: light) {\n  .container {\n    background-color: #fafafa;\n    box-shadow: 0 0 0 1px #0000000f;\n  }\n  .headline-label {\n    color: #1f1f1f;\n  }\n  .chip {\n    background-color: #ffffff;\n    border-color: #d2d2d2;\n    color: #5e5e5e;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #f2f2f2;\n  }\n  .chip:focus {\n    background-color: #f2f2f2;\n  }\n  .chip:active {\n    background-color: #d8d8d8;\n    border-color: #b6b6b6;\n  }\n  .logo-dark {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #fafafa 15%, #fafafa00 100%);\n  }\n}\n@media (prefers-color-scheme: dark) {\n  .container {\n    background-color: #1f1f1f;\n    box-shadow: 0 0 0 1px #ffffff26;\n  }\n  .headline-label {\n    color: #fff;\n  }\n  .chip {\n    background-color: #2c2c2c;\n    border-color: #3c4043;\n    color: #fff;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #353536;\n  }\n  .chip:focus {\n    background-color: #353536;\n  }\n  .chip:active {\n    background-color: #464849;\n    border-color: #53575b;\n  }\n  .logo-light {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #1f1f1f 15%, #1f1f1f00 100%);\n  }\n}\n</style>\n<div class=\"container\">\n  <div class=\"headline\">\n    <svg class=\"logo-light\" width=\"18\" height=\"18\" viewBox=\"9 9 35 35\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M42.8622 27.0064C42.8622 25.7839 42.7525 24.6084 42.5487 23.4799H26.3109V30.1568H35.5897C35.1821 32.3041 33.9596 34.1222 32.1258 35.3448V39.6864H37.7213C40.9814 36.677 42.8622 32.2571 42.8622 27.0064V27.0064Z\" fill=\"#4285F4\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 43.8555C30.9659 43.8555 34.8687 42.3195 37.7213 39.6863L32.1258 35.3447C30.5898 36.3792 28.6306 37.0061 26.3109 37.0061C21.8282 37.0061 18.0195 33.9811 16.6559 29.906H10.9194V34.3573C13.7563 39.9841 19.5712 43.8555 26.3109 43.8555V43.8555Z\" fill=\"#34A853\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M16.6559 29.8904C16.3111 28.8559 16.1074 27.7588 16.1074 26.6146C16.1074 25.4704 16.3111 24.3733 16.6559 23.3388V18.8875H10.9194C9.74388 21.2072 9.06992 23.8247 9.06992 26.6146C9.06992 29.4045 9.74388 32.022 10.9194 34.3417L15.3864 30.8621L16.6559 29.8904V29.8904Z\" fill=\"#FBBC05\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 16.2386C28.85 16.2386 31.107 17.1164 32.9095 18.8091L37.8466 13.8719C34.853 11.082 30.9659 9.3736 26.3109 9.3736C19.5712 9.3736 13.7563 13.245 10.9194 18.8875L16.6559 23.3388C18.0195 19.2636 21.8282 16.2386 26.3109 16.2386V16.2386Z\" fill=\"#EA4335\"/>\n    </svg>\n    <svg class=\"logo-dark\" width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" xmlns=\"http://www.w3.org/2000/svg\">\n      <circle cx=\"24\" cy=\"23\" fill=\"#FFF\" r=\"22\"/>\n      <path d=\"M33.76 34.26c2.75-2.56 4.49-6.37 4.49-11.26 0-.89-.08-1.84-.29-3H24.01v5.99h8.03c-.4 2.02-1.5 3.56-3.07 4.56v.75l3.91 2.97h.88z\" fill=\"#4285F4\"/>\n      <path d=\"M15.58 25.77A8.845 8.845 0 0 0 24 31.86c1.92 0 3.62-.46 4.97-1.31l4.79 3.71C31.14 36.7 27.65 38 24 38c-5.93 0-11.01-3.4-13.45-8.36l.17-1.01 4.06-2.85h.8z\" fill=\"#34A853\"/>\n      <path d=\"M15.59 20.21a8.864 8.864 0 0 0 0 5.58l-5.03 3.86c-.98-2-1.53-4.25-1.53-6.64 0-2.39.55-4.64 1.53-6.64l1-.22 3.81 2.98.22 1.08z\" fill=\"#FBBC05\"/>\n      <path d=\"M24 14.14c2.11 0 4.02.75 5.52 1.98l4.36-4.36C31.22 9.43 27.81 8 24 8c-5.93 0-11.01 3.4-13.45 8.36l5.03 3.85A8.86 8.86 0 0 1 24 14.14z\" fill=\"#EA4335\"/>\n    </svg>\n    <div class=\"gradient-container\"><div class=\"gradient\"></div></div>\n  </div>\n  <div class=\"carousel\">\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Sri+Lankan%22+%22academy%22+%22racist+AI+content%22+%22Britain%22+OR+%22Tamil+Guardian%22&client=app-vertex-grounding&safesearch=active\">&quot;Sri Lankan&quot; &quot;academy&quot; &quot;racist AI content&quot; &quot;Britain&quot; OR &quot;Tamil Guardian&quot;</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22CarEdge%22+%22negotiate%22+%22dealers%22+%22Wall+Street+Journal%22+OR+%22Otts%22&client=app-vertex-grounding&safesearch=active\">&quot;CarEdge&quot; &quot;negotiate&quot; &quot;dealers&quot; &quot;Wall Street Journal&quot; OR &quot;Otts&quot;</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22OpenAI,+Apple%22+%222027%22+%22CES+2027%22+%22Financial+Times%22+OR+%22Bradshaw%22&client=app-vertex-grounding&safesearch=active\">&quot;OpenAI, Apple&quot; &quot;2027&quot; &quot;CES 2027&quot; &quot;Financial Times&quot; OR &quot;Bradshaw&quot;</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Sift%22+%22Anthropic%22+%22David+Bellamy%22+OR+%22s-cdn.anthropic.com%22&client=app-vertex-grounding&safesearch=active\">&quot;Sift&quot; &quot;Anthropic&quot; &quot;David Bellamy&quot; OR &quot;s-cdn.anthropic.com&quot;</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22WhatsApp%27s+metadata+collection%22+%22symbolic.software%22&client=app-vertex-grounding&safesearch=active\">&quot;WhatsApp&#39;s metadata collection&quot; &quot;symbolic.software&quot;</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Spotify%22+%2218+AI+artists%22+%2266%25%22+%22Soulless%22+OR+%2214.3M%22&client=app-vertex-grounding&safesearch=active\">&quot;Spotify&quot; &quot;18 AI artists&quot; &quot;66%&quot; &quot;Soulless&quot; OR &quot;14.3M&quot;</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Hedge+funds+are+on+track+for+their+worst+year+since%22+%222022%22+%22Financial+Times%22&client=app-vertex-grounding&safesearch=active\">&quot;Hedge funds are on track for their worst year since&quot; &quot;2022&quot; &quot;Financial Times&quot;</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Chinese+manufacturers+accounted+for+just+19%25%22+%22CCS+Insight%22+%22Financial+Times%22&client=app-vertex-grounding&safesearch=active\">&quot;Chinese manufacturers accounted for just 19%&quot; &quot;CCS Insight&quot; &quot;Financial Times&quot;</a>\n  </div>\n</div>"
+  },
+  "groundingChunks": [
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFdgDvSTXwc8YR5f_YubTEkWhsdwUcFnkf8bNb00NLGzyuwudQbVhKaSZJI8DCTHLRkZoOtsOVvSKBKPJmQtw37v1Eh_wlQcYKJ0edr44I3w0ot6W7KzwkPT4MN0EeS3ZB3Cm0dg_CAYUJFw-wwriyMqxHr5VJ6x1x1GbHP9nrQfoKUpMXhEs_Mc-Zx",
+        "title": "aiweekly.co"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQELFCqPjhuugiXLbxe2TIjwXiKSr5eUBXFXLjmS1HftLrxsL5jOJ65zJ2RiB4fonsPRVdizkKe7kNr_oVq3LbmXDvGMhCbmswnTmLmDJWD3D0OK9ss82rJK8vQyZ-gY23CuoT1_poKasp0aSbgPNBTDQ2YPXOEhA9E7",
+        "title": "thenextweb.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGTBqvKh_JpVlJz4ytmqaYyPkqYAf3QB0QOjzYAhymC39qZLLispObsxWeB2b-yMVOab_K-Z1RfuFPvpTeyExgxlGwLem9niJZ_SN7HQ_PCF4_uHTYWnu5CZVjieMbwvR8pwFVYVpa1k-rGK2pcc3xC6ma7XTr9pC2GjOIKYfOpNh7jfPtctrqLaKUdaVFjB5Z3vk2KP1JOoDv8lkZV_3TZD1wMjSk4",
+        "title": "arageek.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFOJZ8mUG69ESmTusEGbT0j3amV77eB0no9KTfhjFtEe0NqkJhgKu59FZdHB7gSHwqKWGOTO_RfiujOXHSB10Yd3_tZIfEMw1YuIoyvCU2MEIzUeOJKL6sjBV49UlGh7EA6efId7KDV5npGfM0ym5krnLcxil3f05Bujq8QohquAha-2Lp0y8UaJRwV8T9aj5IPVmaXzNhxI2Il9O9byH5TnDTLl80ng13sgFHl6Y-0imUu-tyerChFOqffDFcCxS2VK3iBJeAydtN01cM9_PxMcGbeJm3_wSCZY3F5m1mSOgv6RnPULkA-N7_qxprqhnQ26wrvG8cjTG7cWK-vweqDTuRzDRZmVOFKRvCqqBQb-5utYbDBo6Zv08tPOqQ2Wu7zBffn7lPiHSTMQvO6fZflH2o9dXIJGmg2yd15pw==",
+        "title": "tomshardware.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGYm4dg3EiskJTj5k-ObYVBx2EmDjpCck801T79sSTQSbtvhRU576lPM4u0lLGV4_DrNDgQ4VHvTN7jae_uBh3u2dGperUPijoIbizuPTfHFy_qMscLcKrQ--FGaf6vP6mTkJnxRXkHwDo=",
+        "title": "symbolic.software"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHo9IJxhbfAHp4zpj_zqrC5a7z76JrikZZ4O2UdvNwcAbQWfD3Fe6lkwC4UMdUdWxl6Jurhep8SIKCrq8K1KhuRUco5QwMrUJ6DhUIcA6b66DpFaGDZ_2iZPpbentgIbpbDt-1hHGS69UcPzHOUxTQJ6iC1itd3gaZ_sOc-9nFJMTCfPX0k3Z8_EgVXp1zRcnUg7DERrpq9xdQ=",
+        "title": "mlq.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHZWxu0o2EjfqoJuP7AHLplfj3l6Xvn4nMm5r33xaXC-dZC0TVy9RbIZEDrpjm7qNtm195oLZ9OzGQUW3y_peJPbfX6ZpbxkDH-bL5VDZG7Qh2hN-vUL8V3",
+        "title": "techmeme.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQH1vuDtpdiw0P2Bq7ClDEUugj8FNOanHMHIhWD2NbByKo82EVT2Kr8nMpKp5VgE5E5eCfc5KlmLUliQ1Q5j4CbchHiTxlwvKsAK9RMJESQrKZsc_z4qV0ss7D1IunB5Oiz1_0AY1_MY17hPdSlcjbs_du6c0HSz6DUOR15P4vR82advTqBHnT46I_BZ4GBJMK-bFlFtKRE1o3Eqoq0PYWY=",
+        "title": "aiweekly.co"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFk4QaeqEVdUk3E5kZq2l5feBiRnRdYebJcwTOEic9PaB6gS4rkAWY3MAW_vjz36xAldcSKd4AwHAzSUb7Pk_wVI68trtuWXQpTqdjGCOw8rOklJvvZbGo3wFLm0PvR0xaSkHsg5sJodVXtxOcVFDPBMo_jRSbdzubHxzdpgpBGi1XhQCbsVCI=",
+        "title": "aiweekly.co"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHfihCP1hPStKNxda51lI75lBeTcfb_l_bjKhdb0dj1omTqS6lQMvCVlZpyh4WaLGCaJvqDo3rv0WWZJlKc5a3QGiXbAzWQXzxLYL8tQO6Fx_FmbR3Yfty4cYhT5Iee1vhm00iYVnNBzHgywQEmBpm_oXs7vWg3_pZGHaKB-38ipqqrNiZEWS0fO-CD16sGUfkL5CE=",
+        "title": "tmcnet.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFJ3uH9-C6uwk-pljyt3XMTCmAjGPh4KASiInyk7uzic_hhXiYcvbDYSDukkAuaz_XVjQrpLf7vOVKOqn501DieOG14SsX5xl_pv7qDYBR_1NCEaLV5ny1L6xqrfeTvx5P56foVMmJYMzE07bOsWQl5iWcZwkFQr-7KLtNIK9Hc-5vdYpQWv3TAB7WlSg==",
+        "title": "humanprogress.org"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEyamOpjbmoSwpnipV487Sh0ApS5XXnyIELVYIfadqyR_2PlE44Nlq6oExGRRW05MS2S1O9-1TsKe999Y7fNayWXLNUCIidU9nYB3jEMn1dUnPocno=",
+        "title": "digg.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGKTQjI5281RLytumV8tlmuWrFuhBL87N8J-qrytWoxrGPW2VoZtpPbfkUP2CY5OMYKw4RVo7yCcp5UInSb5J8lC8eZ8AHARbl8RGZPe6_CTVbeN68VbMI1pYcrAmusjazDTpgWzN3ZeN_TKmnJ3A1W1fX3qc7Pedv3TMCFKWlq-oD-ipjPYsogAw32rHPY6ZaKQVmVnyyvqmya9GqTyd4dhak2WpT1ETU9Dj-91g==",
+        "title": "explainx.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEa5uCTRv8pw04gulwCKfw0HFBK_6QrFjlOXEZXxz-Yurbv1lYPp4eTLaoqig3Et83V4kmM9IcEkWCQ3Ym1slzNZNFjL_ksYz-oWaxOmHVNFFLn5Zdam3PO",
+        "title": "techmeme.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFcrEmL6s45K6sHryJ-ioJxP-qNyf2z_YLvgaqLhG2Bl4FBnLfM2vrhLHOme5TGa7VaYmWfrLYfC2ShTTPRDx-tiydSx9SxB7ACVJYOeHxsdzv0mDHLqp8daZjMJQ9RdvOdLnqdSnak4KMqIqJJntUA-wuu",
+        "title": "trick.bd"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEQBsNSyUuoZVtqLkBdvvJlNBlwnz7QU6ap_2bMYHHz23oO8Ry0P9A3HadVc2WcaTBob5wVmY4zduZwS3VtnK342Tf8HfguiClaLnlQ6BOGXej-qk0aPnB_RmvAVy2WJv1CyK4CvtofsFHNRt_p8Tjd8ZbSThzijoFNYMDfpVbCTILCofFpecqnbaYMPxGRi6GEd6cWMldD6zKRtiBt5K-SzRUakfStzWUQiKncXmyHwg==",
+        "title": "aimusicpreneur.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFEf7pOJV-5zmZ8bY_b55biY1N9ViQXyIy1Oh1nyfF_Io0_tjTsfcFlwA-upt6P18WFjR0YiFO0xtoWaeN1f5ilVjucF8vYMRhGNStsvEUmhgWNNI9T6SPA",
+        "title": "techmeme.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGko22KbRzUQRO3ftFqIP2WgnnmYsvVWqYBgAnPK6hN9g3BBPdmftltQCI6BfNMwSBKlPVq3nChY-1Dx7E0X_z_WM4IIGRdepOwaSUM9NrjezLMoif1cSCX7G2ZtrpfKEaP6qiEQeznphrnAeniDru0f6xY-qXsnvG57Fqir0_9UbaHw9VccmkYKxJMrcYK1peo81yKn32XeHfKKrVMl7uxShwSbnIVoR1PCjcJHiSFkQNWBg==",
+        "title": "tamilguardian.com"
+      }
+    }
+  ],
+  "groundingSupports": [
+    {
+      "segment": {
+        "startIndex": 321,
+        "endIndex": 438,
+        "text": "**Publisher / Source:** David Bellamy (GitHub / X), corroborated by *The Next Web*, *AI Weekly*, and technical audits"
+      },
+      "groundingChunkIndices": [
+        0,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 442,
+        "endIndex": 572,
+        "text": "**What is confirmed:** Security researcher David Bellamy published unedited Chromium cache files from the macOS Claude Desktop app"
+      },
+      "groundingChunkIndices": [
+        0,
+        2
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 574,
+        "endIndex": 729,
+        "text": "The data shows that telemetry sent to `s-cdn.anthropic.com` resolved via CNAME cloaking directly to Sift Science’s infrastructure (`b-0.hexagon-cdn.com`)"
+      },
+      "groundingChunkIndices": [
+        0,
+        2
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 731,
+        "endIndex": 931,
+        "text": "A cached beacon from 11 September 2026 transmitted a user's plaintext chat title (summarising a personal health query), conversation URL, account ID, and ~75 hardware/browser fingerprinting parameters"
+      },
+      "groundingChunkIndices": [
+        0,
+        2
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 933,
+        "endIndex": 1011,
+        "text": "Anthropic lists Sift on its public subprocessor disclosure for fraud detection"
+      },
+      "groundingChunkIndices": [
+        0,
+        2
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1015,
+        "endIndex": 1169,
+        "text": "**Important caveats:** The transmitted beacon included conversation titles and metadata, but did **not** include message body text or conversation content"
+      },
+      "groundingChunkIndices": [
+        0,
+        2
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1171,
+        "endIndex": 1326,
+        "text": "Independent checks indicate Anthropic updated the Desktop client or script logic later in December to prevent chat titles from being passed in Sift beacons"
+      },
+      "groundingChunkIndices": [
+        1,
+        3
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1542,
+        "endIndex": 1583,
+        "text": "**Publisher / Source:** Symbolic Software"
+      },
+      "groundingChunkIndices": [
+        4
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1587,
+        "endIndex": 1755,
+        "text": "**What is confirmed:** Applied cryptography firm Symbolic Software reverse-engineered WhatsApp for Mac (v27.1.19) and identified extensive interaction metadata tracking"
+      },
+      "groundingChunkIndices": [
+        4
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1757,
+        "endIndex": 2030,
+        "text": "The app logs 198-field analytics records per conversation, including timestamps when users start typing or erase un-sent draft text, ambient noise/microphone volume during voice note recordings, failed attempts to screenshot \"View Once\" media, and voice note playback rates"
+      },
+      "groundingChunkIndices": [
+        4
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2032,
+        "endIndex": 2119,
+        "text": "Analytics events across seven reporting routines share a common monthly conversation ID"
+      },
+      "groundingChunkIndices": [
+        4
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2123,
+        "endIndex": 2319,
+        "text": "**Important caveats:** Symbolic Software explicitly noted that **end-to-end encryption of message contents remains intact**—no message text, images, or audio transcripts are exposed or decrypted"
+      },
+      "groundingChunkIndices": [
+        4,
+        5
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2321,
+        "endIndex": 2469,
+        "text": "The study examined local client code behavior; researchers could not independently verify how Meta processes or aggregates these logs on its servers"
+      },
+      "groundingChunkIndices": [
+        5
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2615,
+        "endIndex": 2671,
+        "text": "**Publisher / Source:** *Financial Times* (Tim Bradshaw)"
+      },
+      "groundingChunkIndices": [
+        6
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2675,
+        "endIndex": 2853,
+        "text": "**What is confirmed:** Tech companies (including OpenAI and Apple) are pushing their flagship physical AI hardware launches to 2027, with CES 2027 expected to be a major showcase"
+      },
+      "groundingChunkIndices": [
+        7,
+        8
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2855,
+        "endIndex": 2985,
+        "text": "Reporting indicates OpenAI’s screenless audio device (developed with Jony Ive) has slipped to a targeted March/April 2027 window"
+      },
+      "groundingChunkIndices": [
+        7,
+        8
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2987,
+        "endIndex": 3117,
+        "text": "Apple’s 2027 pipeline includes smart glasses, camera-equipped AirPods, a swivel-screen tabletop robot, and home security devices"
+      },
+      "groundingChunkIndices": [
+        8
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3121,
+        "endIndex": 3282,
+        "text": "**Important caveats:** These timelines represent forward-looking strategic roadmaps and target dates, which remain subject to internal shifts and model readiness"
+      },
+      "groundingChunkIndices": [
+        8
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3430,
+        "endIndex": 3494,
+        "text": "**Publisher / Source:** *Wall Street Journal* (Christopher Otts)"
+      },
+      "groundingChunkIndices": [
+        9
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3498,
+        "endIndex": 3679,
+        "text": "**What is confirmed:** Consumers are increasingly adopting automated AI buying agents (such as CarEdge and CoPilot) to conduct dealer haggling via automated emails and text messages"
+      },
+      "groundingChunkIndices": [
+        9,
+        10
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3681,
+        "endIndex": 3811,
+        "text": "The bots request itemized out-the-door prices, challenge hidden add-on fees, and remain immune to common showroom pressure tactics"
+      },
+      "groundingChunkIndices": [
+        9,
+        10
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3813,
+        "endIndex": 3945,
+        "text": "The *WSJ* highlighted real-world cases, including an AI agent negotiating ~$1,000 off a three-year Kia lease across five dealerships"
+      },
+      "groundingChunkIndices": [
+        9,
+        11
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3947,
+        "endIndex": 4016,
+        "text": "CarEdge reports over 183,000 dealer outreach sessions since July 2025"
+      },
+      "groundingChunkIndices": [
+        9
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4020,
+        "endIndex": 4154,
+        "text": "**Important caveats:** Savings figures rely on individual case studies and vendor reports rather than broad independent market studies"
+      },
+      "groundingChunkIndices": [
+        9,
+        12
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4156,
+        "endIndex": 4289,
+        "text": "Auto dealer software vendors (e.g., DriveCentric) are actively building tools to identify and filter out automated AI buyer inquiries"
+      },
+      "groundingChunkIndices": [
+        11
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4443,
+        "endIndex": 4484,
+        "text": "**Publisher / Source:** *Financial Times*"
+      },
+      "groundingChunkIndices": [
+        13
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4488,
+        "endIndex": 4622,
+        "text": "**What is confirmed:** Global hedge fund managers are on track for their weakest annual performance since the 2022 tech stock sell-off"
+      },
+      "groundingChunkIndices": [
+        13
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4624,
+        "endIndex": 4769,
+        "text": "The downturn was primarily triggered by an unwinding of concentrated AI investment trades and tech stock pullbacks during the second half of 2026"
+      },
+      "groundingChunkIndices": [
+        13
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5058,
+        "endIndex": 5096,
+        "text": "**Publisher / Source:** Soulless Music"
+      },
+      "groundingChunkIndices": [
+        14
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5100,
+        "endIndex": 5362,
+        "text": "**What is confirmed:** Tracking data from human-music advocacy site Soulless Music showed that the top 18 AI-generated musical acts on Spotify saw their combined monthly listeners drop 66%—from 14.3 million on June 29, 2026, to 4.9 million by December 30, 2026"
+      },
+      "groundingChunkIndices": [
+        14
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5364,
+        "endIndex": 5493,
+        "text": "Seventeen of the 18 acts declined sharply (e.g., V A E L O R A dropped 87%), whereas AI country acts held up comparatively better"
+      },
+      "groundingChunkIndices": [
+        14
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5497,
+        "endIndex": 5657,
+        "text": "**Important caveats:** Data originates from an independent third-party tracker monitoring a specific 18-artist cohort rather than internal Spotify data releases"
+      },
+      "groundingChunkIndices": [
+        14
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5659,
+        "endIndex": 5825,
+        "text": "While streaming platforms tightened anti-spam guidelines over the period, the exact split between platform suppression and natural listener fatigue cannot be isolated"
+      },
+      "groundingChunkIndices": [
+        15,
+        14
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5968,
+        "endIndex": 6038,
+        "text": "**Publisher / Source:** *Financial Times* (Kieran Smith) / CCS Insight"
+      },
+      "groundingChunkIndices": [
+        16
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6042,
+        "endIndex": 6254,
+        "text": "**What is confirmed:** Market data from CCS Insight shows Chinese smartphone manufacturers accounted for 19% of smartphone sales in Europe in 2026 (down from 25% in 2025) and 12% in the UK (down from 16% in 2025)"
+      },
+      "groundingChunkIndices": [
+        16
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6256,
+        "endIndex": 6412,
+        "text": "Sharp increases in memory chip prices severely squeezed profit margins on low-cost, budget-tier handsets where Chinese brands historically competed strongly"
+      },
+      "groundingChunkIndices": [
+        16
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6686,
+        "endIndex": 6726,
+        "text": "**Publisher / Source:** *Tamil Guardian*"
+      },
+      "groundingChunkIndices": [
+        17
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6730,
+        "endIndex": 6933,
+        "text": "**What is confirmed:** *Tamil Guardian* published an article alleging a Sri Lankan operation run by Geeth Sooriyapura is training individuals to produce AI-generated racist content targeting UK audiences"
+      },
+      "groundingChunkIndices": [
+        17
+      ]
+    }
+  ],
+  "webSearchQueries": [
+    "\"Sri Lankan\" \"academy\" \"racist AI content\" \"Britain\" OR \"Tamil Guardian\"",
+    "\"CarEdge\" \"negotiate\" \"dealers\" \"Wall Street Journal\" OR \"Otts\"",
+    "\"OpenAI, Apple\" \"2027\" \"CES 2027\" \"Financial Times\" OR \"Bradshaw\"",
+    "\"Sift\" \"Anthropic\" \"David Bellamy\" OR \"s-cdn.anthropic.com\"",
+    "\"WhatsApp's metadata collection\" \"symbolic.software\"",
+    "\"Spotify\" \"18 AI artists\" \"66%\" \"Soulless\" OR \"14.3M\"",
+    "\"Hedge funds are on track for their worst year since\" \"2022\" \"Financial Times\"",
+    "\"Chinese manufacturers accounted for just 19%\" \"CCS Insight\" \"Financial Times\""
+  ]
+}

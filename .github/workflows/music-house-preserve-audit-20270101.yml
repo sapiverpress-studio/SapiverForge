@@ -1,0 +1,39 @@
+name: Music House release baseline check
+on:
+  push:
+    branches: [ops/music-house-preserve-audit-20270101]
+    paths: ['.github/workflows/music-house-preserve-audit-20270101.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read existing public deploy manifests without editing either site
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p audit
+          python - <<'PY'
+          import json,os,urllib.request
+          token=os.environ['NETLIFY_AUTH_TOKEN']
+          def get(path):
+              q=urllib.request.Request('https://api.netlify.com/api/v1'+path,headers={'Authorization':'Bearer '+token})
+              with urllib.request.urlopen(q,timeout=25) as r:return json.load(r)
+          for name,site,expected in [('music','d7b046b2-235b-40ca-8dbc-427280eb1c5a','6b2fddfa90d1cf5f7c7dd627'),('phonics','734f8229-d543-487d-82a7-dc088ce85a5c','6b2a6ddc7b116acbede484da')]:
+              info=get('/sites/'+site)
+              deploy=info.get('published_deploy') or {}
+              actual=deploy.get('id')
+              assert actual==expected,(name,actual,expected)
+              files=get('/deploys/'+actual+'/files')
+              rows=[{k:f.get(k) for k in ('path','sha','size','mime_type')} for f in files]
+              json.dump({'deploy':actual,'files':rows,'functions':deploy.get('functions'),'site':name},open('audit/'+name+'.json','w'))
+              print(name,'baseline',actual,'files',len(rows))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: exact-deployed-files
+          path: audit/
+          retention-days: 1

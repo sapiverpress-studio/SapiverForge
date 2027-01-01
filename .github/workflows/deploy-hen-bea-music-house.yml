@@ -52,7 +52,16 @@ jobs:
           test -f music-house/dist/styles.css
           test -f music-house/dist/keyboard/index.html
           test -f music-house/dist/keyboard.js
-          test -f music-house/dist/assets/art/18_G1_CH09_STORY_P02_8.5-square.webp
+          # The 1 January 2027 journey supersedes the old single-book UI.
+          # Never allow the legacy builder to overwrite the complete live release.
+          test -f music-house/dist/free-music/index.html
+          test -f music-house/dist/phonics-house/index.html
+          test -f music-house/dist/music-shop/index.html
+          test -f music-house/dist/grown-up-gate/index.html
+          test -f music-house/dist/colouring/index.html
+          test -f music-house/dist/phonics-house/books/first-sounds/index.html
+          test -f music-house/dist/play-along/exercises.json
+          test -f music-house/dist/sound-bank/bank.json
 
       - name: Deploy to existing Netlify production site
         env:

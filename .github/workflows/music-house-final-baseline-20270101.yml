@@ -1,0 +1,41 @@
+name: Fetch remaining 12 verified public static files
+on:
+  push:
+    branches: [ops/music-house-preserve-audit-20270101]
+    paths: ['.github/workflows/music-house-final-baseline-20270101.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Preserve remaining exact public files
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json,os,urllib.request,urllib.parse,hashlib,pathlib,time
+          plan=json.loads('''{"music":["/index.html","/music-stories/index.html","/rhythm/rhythm-help-qr.png","/rhythm/workbook.html","/sound-bank/sound-sources.md","/string-room/sound-sources.md"],"phonics":["/style.css","/grown-ups/signup.js","/fonts/andika-7/ofl.txt","/fonts/andika-7/andika-ofl.txt","/app.js","/netlify.toml"]}''')
+          token=os.environ['NETLIFY_AUTH_TOKEN']
+          def get(path,raw=False):
+              q=urllib.request.Request('https://api.netlify.com/api/v1'+path,headers={'Authorization':'Bearer '+token,'Accept':'application/octet-stream' if raw else 'application/json'})
+              with urllib.request.urlopen(q,timeout=45) as r: b=r.read()
+              return b if raw else json.loads(b)
+          for name,site,expected in [('music','d7b046b2-235b-40ca-8dbc-427280eb1c5a','6b2fddfa90d1cf5f7c7dd627'),('phonics','734f8229-d543-487d-82a7-dc088ce85a5c','6b2a6ddc7b116acbede484da')]:
+              info=get('/sites/'+site)
+              assert info['published_deploy']['id']==expected
+              files={f['path']:f for f in get('/deploys/'+expected+'/files')}
+              for path in plan[name]:
+                  b=get('/deploys/'+expected+'/files/'+urllib.parse.quote(path.lstrip('/'),safe='/')+'?raw=true',True)
+                  assert hashlib.sha1(b).hexdigest()==files[path]['sha'],path
+                  p=pathlib.Path('baseline')/name/path.lstrip('/')
+                  p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(b)
+              print(name,len(plan[name]),'exact files verified')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: final-static-site-baselines
+          path: baseline/
+          retention-days: 1

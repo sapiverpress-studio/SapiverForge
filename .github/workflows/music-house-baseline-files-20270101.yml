@@ -1,0 +1,46 @@
+name: Preserve complete static learning site baselines
+on:
+  push:
+    branches: [ops/music-house-preserve-audit-20270101]
+    paths: ['.github/workflows/music-house-baseline-files-20270101.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Download and checksum the two existing public static deploys
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json,os,urllib.request,urllib.parse,hashlib,pathlib,concurrent.futures
+          token=os.environ['NETLIFY_AUTH_TOKEN']
+          def get(path,raw=False):
+              q=urllib.request.Request('https://api.netlify.com/api/v1'+path,headers={'Authorization':'Bearer '+token,'Accept':'application/octet-stream' if raw else 'application/json'})
+              with urllib.request.urlopen(q,timeout=45) as r: b=r.read()
+              return b if raw else json.loads(b)
+          for name,site,expected in [('music','d7b046b2-235b-40ca-8dbc-427280eb1c5a','6b2fddfa90d1cf5f7c7dd627'),('phonics','734f8229-d543-487d-82a7-dc088ce85a5c','6b2a6ddc7b116acbede484da')]:
+              info=get('/sites/'+site)
+              deploy=info.get('published_deploy') or {}
+              assert deploy.get('id')==expected
+              files=get('/deploys/'+expected+'/files')
+              def copy(f):
+                  path=f['path'].lstrip('/')
+                  url='/deploys/'+expected+'/files/'+urllib.parse.quote(path,safe='/')+'?raw=true'
+                  try: b=get(url,True)
+                  except Exception as e: return (path,str(e))
+                  if hashlib.sha1(b).hexdigest()!=f['sha']:return (path,'digest mismatch')
+                  p=pathlib.Path('baseline')/name/path
+                  p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(b)
+              with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool: fails=[x for x in pool.map(copy,files) if x]
+              print(name,len(files),'files; failed',fails[:15])
+              assert not fails,(name,fails[:15])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: complete-static-site-baselines
+          path: baseline/
+          retention-days: 1

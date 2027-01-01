@@ -1,0 +1,39 @@
+name: Verify live Hen & Bea release path preservation
+on:
+  push:
+    branches: [ops/music-house-preserve-audit-20270101]
+    paths: ['.github/workflows/music-house-live-path-check-20270101.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Compare live deploy manifests to exact prior manifest
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json,os,urllib.request
+          token=os.environ['NETLIFY_AUTH_TOKEN']
+          def get(path):
+              q=urllib.request.Request('https://api.netlify.com/api/v1'+path,headers={'Authorization':'Bearer '+token})
+              with urllib.request.urlopen(q,timeout=25) as r:return json.load(r)
+          for name,site,prior,expected in [('music','d7b046b2-235b-40ca-8dbc-427280eb1c5a','6b2fddfa90d1cf5f7c7dd627','6b38367fbb6ff30dbb220208'),('phonics','734f8229-d543-487d-82a7-dc088ce85a5c','6b2a6ddc7b116acbede484da','6b3836b5a9802c15085145fb')]:
+              published=get('/sites/'+site)['published_deploy']
+              assert published['id']==expected,(name,published['id'],expected)
+              old={f['path']:f['sha'] for f in get('/deploys/'+prior+'/files')}
+              new={f['path']:f['sha'] for f in get('/deploys/'+expected+'/files')}
+              missing=sorted(set(old)-set(new))
+              assert not missing,(name,missing)
+              changed=[x for x in old if new[x]!=old[x]]
+              print(name,'previous paths',len(old),'all preserved; new total',len(new),'changed',len(changed))
+              if name=='music':
+                  for critical in ['/keyboard.js','/sound-bank/bank.json','/rhythm/patterns.json','/play-along/exercises.json','/rhythm/rhythm-workbook.pdf','/zoo/routes.json']:
+                      assert new[critical]==old[critical],critical
+              else:
+                  for critical in ['/app-audio.js','/audio-bank.js','/books.js']:
+                      assert new[critical]==old[critical],critical
+          PY

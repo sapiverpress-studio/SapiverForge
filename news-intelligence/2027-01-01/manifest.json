@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "type": "sapiver_forge_news_intelligence",
+  "date": "2027-01-01",
+  "generated_at": "2027-01-01T14:52:51.766Z",
+  "source_set": [
+    "Techmeme",
+    "Reuters",
+    "Hacker News",
+    "Hugging Face",
+    "Sifted"
+  ],
+  "source_status": [
+    {
+      "name": "Techmeme",
+      "ok": true,
+      "item_count": 12,
+      "elapsed_ms": 481,
+      "collection_mode": "rss",
+      "original_link_count": 12
+    },
+    {
+      "name": "Reuters",
+      "ok": false,
+      "item_count": 0,
+      "elapsed_ms": 327,
+      "error": "401 HTTP Forbidden"
+    },
+    {
+      "name": "Hacker News",
+      "ok": true,
+      "item_count": 10,
+      "elapsed_ms": 392,
+      "collection_mode": "api",
+      "original_link_count": 8
+    },
+    {
+      "name": "Hugging Face",
+      "ok": true,
+      "item_count": 12,
+      "elapsed_ms": 250,
+      "collection_mode": "api",
+      "original_link_count": 12
+    },
+    {
+      "name": "Sifted",
+      "ok": false,
+      "item_count": 0,
+      "elapsed_ms": 2180,
+      "error": "Sifted returned no usable articles: 404 Not Found"
+    }
+  ],
+  "healthy_source_count": 3,
+  "human_approval_required": true,
+  "approved_for_automatic_distribution": false,
+  "newsletter_ready_for_human_approval": true,
+  "quality_status": "ready_with_warnings",
+  "quality_warnings": [
+    "Reuters, Sifted unavailable during discovery; edition proceeded with 3/5 source families."
+  ],
+  "release_blockers": [],
+  "newsletter_subject": "Sapiver Forge Daily Brief — 2027-01-01",
+  "overall_confidence": 0.9,
+  "stories": [
+    {
+      "category": "lead",
+      "headline": "Anthropic confirms data leak to third-party vendor",
+      "confirmed_fact": "Anthropic admitted that plaintext chat titles, project names, and some mobile location data were unintentionally sent to fraud-prevention vendor Sift between June 2024 and December 2026. Head of Engineering Rahul Patil confirmed the incident and stated that the vendor is purging the data.",
+      "why_it_matters": "This breach highlights the risks of integrating third-party services into AI workflows. While full chat logs were not exposed, the incident underscores that even 'private' AI interactions can be subject to silent data leakage through background telemetry.",
+      "interpretation": "It is a reminder that 'privacy' in AI is often a complex web of vendor dependencies rather than a single, impenetrable wall. Anthropic's apology and promised audits are necessary, but they do not undo the fact that user data was being shared without explicit awareness.",
+      "confidence": 0.95,
+      "source": "github.com",
+      "discovered_via": "Hacker News",
+      "source_title": "Claude Sift Beacon Evidence",
+      "url": "https://github.com/DavidBellamy/claude-sift-beacon-evidence",
+      "discovery_url": "https://news.ycombinator.com/item?id=51134890",
+      "link_quality": "original",
+      "published_at": "2026-12-31T16:22:24.000Z",
+      "discovery_score": 8.183
+    },
+    {
+      "category": "ai",
+      "headline": "China proposes comprehensive AI regulation",
+      "confirmed_fact": "The Chinese government has published a draft Artificial Intelligence Law that mandates direct central oversight for 'critical AI' systems. The bill, currently in a 30-day public consultation phase, includes requirements for mandatory safety assessments and security officers.",
+      "why_it_matters": "The law aims to formalise state control over foundational AI systems. For businesses operating in or with China, this signals a shift toward a highly regulated environment where administrative shutdown authority and compliance with national security standards will be standard.",
+      "interpretation": "The definition of 'critical AI' remains intentionally broad, leaving significant power in the hands of regulators to shape the industry's trajectory. It suggests a future where AI development in the region is inseparable from state policy.",
+      "confidence": 0.9,
+      "source": "Huizhong Wu/Associated Press",
+      "discovered_via": "Techmeme",
+      "source_title": "A draft for China's new AI law says \"critical AI\", or systems that serve a foundational role across multiple industries, will be controlled by the government (Huizhong Wu/Associated Press)",
+      "url": "https://apnews.com/article/china-proposal-ai-regulations-law-security-e34d158cbfe2de7c2b17d6243a0eba77",
+      "discovery_url": "https://www.techmeme.com/270101/p6",
+      "link_quality": "original",
+      "published_at": "2027-01-01T11:00:59.000Z",
+      "discovery_score": 7.859
+    },
+    {
+      "category": "technology",
+      "headline": "US enacts 15-year ban on foreign-connected automotive tech",
+      "confirmed_fact": "President Trump has signed the Connected Vehicle Security Act of 2026, which prohibits the import, assembly, and sale of connected vehicles and automotive AI software tied to China, Russia, Iran, or North Korea for 15 years.",
+      "why_it_matters": "This is a major disruption to global automotive supply chains. By targeting the software and AI modules that power modern vehicles, the law forces manufacturers to decouple their technology stacks from these nations or face exclusion from the US market.",
+      "interpretation": "The legislation treats automotive software as a national security asset rather than a consumer commodity. It effectively mandates a bifurcated global market for vehicle intelligence.",
+      "confidence": 0.95,
+      "source": "Collin Binkley/Associated Press",
+      "discovered_via": "Techmeme",
+      "source_title": "Trump signs a bill banning imports, production, and sales of cars and automotive tech like AI tied to China, Russia, Iran, or North Korea, for at least 15 years (Collin Binkley/Associated Press)",
+      "url": "https://apnews.com/article/trump-chinese-car-ban-bill-c5a9fdb08871ad61013e6ed2a78d191d",
+      "discovery_url": "https://www.techmeme.com/270101/p3",
+      "link_quality": "original",
+      "published_at": "2027-01-01T06:55:04.000Z",
+      "discovery_score": 7.449
+    },
+    {
+      "category": "research",
+      "headline": "OpenAI researchers explore AI-driven mathematical proofs",
+      "confirmed_fact": "OpenAI researchers have released 39 preprints claiming progress on major mathematical conjectures, including the extended Riemann hypothesis, using AI agent frameworks and a method described as 'arithmetic tensor geometry'.",
+      "why_it_matters": "If these proofs hold up to peer review, it would mark a significant shift in how theoretical science is conducted. Using AI to generate novel mathematical frameworks suggests that the technology's utility may extend far beyond pattern matching.",
+      "interpretation": "While the results are intriguing, they are currently just preprints. The mathematics community is notoriously rigorous, and until these proofs are fully verified, they remain a fascinating experiment rather than a solved problem.",
+      "confidence": 0.85,
+      "source": "Cade Metz/New York Times",
+      "discovered_via": "Techmeme",
+      "source_title": "Many longtime skeptics now say AI can create new ideas, like \"tensor geometry\", which OpenAI's agents used to solve the Riemann hypothesis and other problems (Cade Metz/New York Times)",
+      "url": "https://www.nytimes.com/2026/12/31/science/ai-new-ideas-revisited.html?unlocked_article_code=1.cFE.sxWO.6w4GGQEpfD34&smid=url-share",
+      "discovery_url": "https://www.techmeme.com/270101/p4",
+      "link_quality": "original",
+      "published_at": "2027-01-01T07:30:01.000Z",
+      "discovery_score": 7.553
+    }
+  ],
+  "practical_takeaway": "Review your current AI vendor list and data-sharing agreements, as the Anthropic incident shows that even well-regarded platforms can have silent data-leakage points. If your business relies on automotive or cross-border technology, prepare for significant supply chain adjustments following the new US import restrictions.",
+  "watch_next": "Monitor the public feedback on China's draft AI law to see which specific technical thresholds are proposed for 'critical AI', and keep an eye on the peer-review process for OpenAI's mathematical preprints to see if their 'tensor geometry' holds up to scrutiny.",
+  "daily_email_extras": {
+    "learn": {
+      "label": "Sapiver Learn · Day 034",
+      "title": "Fallbacks and Graceful Degradation",
+      "summary": "Learn how to design AI fallbacks and graceful degradation so workflows remain useful and safe when models, tools, data or external services fail.",
+      "url": "https://suite.sapiverpress.co.uk/learn/lessons/day-034/"
+    },
+    "parents": {
+      "label": "AI Inquisitive Parents · Day 114",
+      "title": "Dinner in Sync",
+      "summary": "Work backwards from a serving time to schedule family dishes with active and resting times on a visual timeline.",
+      "url": "https://suite.sapiverpress.co.uk/parents/projects/day-114/",
+      "image": "https://suite.sapiverpress.co.uk/parents/projects/day-114/poster.png"
+    }
+  },
+  "social": {
+    "date": "2027-01-01",
+    "lead_headline": "Anthropic confirms data leak to third-party vendor",
+    "facebook_post": "Anthropic confirms data leak to third-party vendor\n\nThis breach highlights the risks of integrating third-party services into AI workflows. While full chat logs were not exposed, the incident underscores that even 'private' AI interactions can be subject to silent data leakage through background telemetry.\n\nToday's Sapiver Forge Daily Brief covers 4 developments across AI, technology and business.\n\nhttps://suite.sapiverpress.co.uk/daily-brief/",
+    "pinterest_title": "Anthropic confirms data leak to third-party vendor",
+    "pinterest_description": "This breach highlights the risks of integrating third-party services into AI workflows. While full chat logs were not exposed, the incident underscores that even 'private' AI interactions can be subject to silent data leakage through background telemetry.\n\nRead today's Sapiver Forge Daily Brief: https://suite.sapiverpress.co.uk/daily-brief/",
+    "tiktok_caption": "Anthropic confirms data leak to third-party vendor. Today's Sapiver Forge Daily Brief separates what is confirmed from what it might mean. #SapiverForge #AI #Technology #Business",
+    "spoken_script": "Anthropic confirms data leak to third-party vendor. Anthropic admitted that plaintext chat titles, project names, and some mobile location data were unintentionally sent to fraud-prevention vendor Sift between June 2024 and December 2026. Read the Sapiver Forge Daily Brief."
+  },
+  "candidate_id": "6eb7c9d6fa491d9cd4eec84972af4c456a1d9cb965ea13b9c2e4e23ca4df55eb"
+}

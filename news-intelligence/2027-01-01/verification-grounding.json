@@ -1,0 +1,539 @@
+{
+  "searchEntryPoint": {
+    "renderedContent": "<style>\n.container {\n  align-items: center;\n  border-radius: 8px;\n  display: flex;\n  font-family: Google Sans, Roboto, sans-serif;\n  font-size: 14px;\n  line-height: 20px;\n  padding: 8px 12px;\n}\n.chip {\n  display: inline-block;\n  border: solid 1px;\n  border-radius: 16px;\n  min-width: 14px;\n  padding: 5px 16px;\n  text-align: center;\n  user-select: none;\n  margin: 0 8px;\n  -webkit-tap-highlight-color: transparent;\n}\n.carousel {\n  overflow: auto;\n  scrollbar-width: none;\n  white-space: nowrap;\n  margin-right: -12px;\n}\n.headline {\n  display: flex;\n  margin-right: 4px;\n}\n.gradient-container {\n  position: relative;\n}\n.gradient {\n  position: absolute;\n  transform: translate(3px, -9px);\n  height: 36px;\n  width: 9px;\n}\n@media (prefers-color-scheme: light) {\n  .container {\n    background-color: #fafafa;\n    box-shadow: 0 0 0 1px #0000000f;\n  }\n  .headline-label {\n    color: #1f1f1f;\n  }\n  .chip {\n    background-color: #ffffff;\n    border-color: #d2d2d2;\n    color: #5e5e5e;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #f2f2f2;\n  }\n  .chip:focus {\n    background-color: #f2f2f2;\n  }\n  .chip:active {\n    background-color: #d8d8d8;\n    border-color: #b6b6b6;\n  }\n  .logo-dark {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #fafafa 15%, #fafafa00 100%);\n  }\n}\n@media (prefers-color-scheme: dark) {\n  .container {\n    background-color: #1f1f1f;\n    box-shadow: 0 0 0 1px #ffffff26;\n  }\n  .headline-label {\n    color: #fff;\n  }\n  .chip {\n    background-color: #2c2c2c;\n    border-color: #3c4043;\n    color: #fff;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #353536;\n  }\n  .chip:focus {\n    background-color: #353536;\n  }\n  .chip:active {\n    background-color: #464849;\n    border-color: #53575b;\n  }\n  .logo-light {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #1f1f1f 15%, #1f1f1f00 100%);\n  }\n}\n</style>\n<div class=\"container\">\n  <div class=\"headline\">\n    <svg class=\"logo-light\" width=\"18\" height=\"18\" viewBox=\"9 9 35 35\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M42.8622 27.0064C42.8622 25.7839 42.7525 24.6084 42.5487 23.4799H26.3109V30.1568H35.5897C35.1821 32.3041 33.9596 34.1222 32.1258 35.3448V39.6864H37.7213C40.9814 36.677 42.8622 32.2571 42.8622 27.0064V27.0064Z\" fill=\"#4285F4\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 43.8555C30.9659 43.8555 34.8687 42.3195 37.7213 39.6863L32.1258 35.3447C30.5898 36.3792 28.6306 37.0061 26.3109 37.0061C21.8282 37.0061 18.0195 33.9811 16.6559 29.906H10.9194V34.3573C13.7563 39.9841 19.5712 43.8555 26.3109 43.8555V43.8555Z\" fill=\"#34A853\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M16.6559 29.8904C16.3111 28.8559 16.1074 27.7588 16.1074 26.6146C16.1074 25.4704 16.3111 24.3733 16.6559 23.3388V18.8875H10.9194C9.74388 21.2072 9.06992 23.8247 9.06992 26.6146C9.06992 29.4045 9.74388 32.022 10.9194 34.3417L15.3864 30.8621L16.6559 29.8904V29.8904Z\" fill=\"#FBBC05\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 16.2386C28.85 16.2386 31.107 17.1164 32.9095 18.8091L37.8466 13.8719C34.853 11.082 30.9659 9.3736 26.3109 9.3736C19.5712 9.3736 13.7563 13.245 10.9194 18.8875L16.6559 23.3388C18.0195 19.2636 21.8282 16.2386 26.3109 16.2386V16.2386Z\" fill=\"#EA4335\"/>\n    </svg>\n    <svg class=\"logo-dark\" width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" xmlns=\"http://www.w3.org/2000/svg\">\n      <circle cx=\"24\" cy=\"23\" fill=\"#FFF\" r=\"22\"/>\n      <path d=\"M33.76 34.26c2.75-2.56 4.49-6.37 4.49-11.26 0-.89-.08-1.84-.29-3H24.01v5.99h8.03c-.4 2.02-1.5 3.56-3.07 4.56v.75l3.91 2.97h.88z\" fill=\"#4285F4\"/>\n      <path d=\"M15.58 25.77A8.845 8.845 0 0 0 24 31.86c1.92 0 3.62-.46 4.97-1.31l4.79 3.71C31.14 36.7 27.65 38 24 38c-5.93 0-11.01-3.4-13.45-8.36l.17-1.01 4.06-2.85h.8z\" fill=\"#34A853\"/>\n      <path d=\"M15.59 20.21a8.864 8.864 0 0 0 0 5.58l-5.03 3.86c-.98-2-1.53-4.25-1.53-6.64 0-2.39.55-4.64 1.53-6.64l1-.22 3.81 2.98.22 1.08z\" fill=\"#FBBC05\"/>\n      <path d=\"M24 14.14c2.11 0 4.02.75 5.52 1.98l4.36-4.36C31.22 9.43 27.81 8 24 8c-5.93 0-11.01 3.4-13.45 8.36l5.03 3.85A8.86 8.86 0 0 1 24 14.14z\" fill=\"#EA4335\"/>\n    </svg>\n    <div class=\"gradient-container\"><div class=\"gradient\"></div></div>\n  </div>\n  <div class=\"carousel\">\n<a class=\"chip\" href=\"https://www.google.com/search?q=China+AI+law+draft+%22critical+AI%22+AP+News+2027+OR+2026&client=app-vertex-grounding&safesearch=active\">China AI law draft &quot;critical AI&quot; AP News 2027 OR 2026</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=Trump+signs+bill+Chinese+car+automotive+tech+AI+AP+News+2026+OR+2027&client=app-vertex-grounding&safesearch=active\">Trump signs bill Chinese car automotive tech AI AP News 2026 OR 2027</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Rahul+Patil%22+Anthropic+privacy&client=app-vertex-grounding&safesearch=active\">&quot;Rahul Patil&quot; Anthropic privacy</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Cade+Metz%22+%22tensor+geometry%22+%22Riemann+hypothesis%22+NYT+OR+%22New+York+Times%22&client=app-vertex-grounding&safesearch=active\">&quot;Cade Metz&quot; &quot;tensor geometry&quot; &quot;Riemann hypothesis&quot; NYT OR &quot;New York Times&quot;</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22River-1-Base%22+%222.66T%22+OR+%22river.ai%22&client=app-vertex-grounding&safesearch=active\">&quot;River-1-Base&quot; &quot;2.66T&quot; OR &quot;river.ai&quot;</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=US+data+center+developers+cash+payments+rebates+residents+FT&client=app-vertex-grounding&safesearch=active\">US data center developers cash payments rebates residents FT</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Meta%22+Texas+150M+%22Cambridge+Analytica%22+Bloomberg+Law&client=app-vertex-grounding&safesearch=active\">&quot;Meta&quot; Texas 150M &quot;Cambridge Analytica&quot; Bloomberg Law</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Sift%22+Claude+Anthropic+chat+titles+privacy&client=app-vertex-grounding&safesearch=active\">&quot;Sift&quot; Claude Anthropic chat titles privacy</a>\n  </div>\n</div>"
+  },
+  "groundingChunks": [
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEF_PqwoubKC6dJTqIdjNTMiHuyq64rhrvCohvucDwfP8LWTEQjgQkf2qR04CEkwbCpPim04Wi7MNaGzhaEGScxZalEC8pOBsj9Y2YRcI-BUac5DPtNO9qZnxqbESUUvbaoB-o3nLibmdKIN6WQriNMJergYxqld4yrScZMPBeG4mJo6udVjG33eDa5Y_56mEFZgBDheUNAwDXw72ByKqPnG8uXvKTzW3d2GkWY5nEq9N-l1-mYYHsg4w==",
+        "title": "claude.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHDfNRKTV8Fl4HKJDeay4QmWa2WEwM1ro7-taHgJ2BPIvyjttw0Ngh2LxAK9Eh50pZwLlt7hlH3fDD4VETySCvqA7czWBT1mThTvCEpUT-BukVIWoxvrFZRqa4m93qsFNzfpRjHLbiT94-s6l6-A-9-RDQf4WEWPn-Zpoprg0Rst-GLP84eY2BJqFK5N79xksiYFry1RnDoSkJcU7KP_R4c7E4=",
+        "title": "primexbt.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG3i56-KDXoY63_U_Fem1ubTosq8z4idJbvfVxYnpoWdCSn-rW3bTPeyCxX45WwgXJdlfs4XpIPiRsyuCrUiBu5t7rTCiU5Yifl114Nbr9x32S02AUmuMN2f7CHrlyA1yXlgP6Q68BrdoOvjyweDK1Du1N51XJroHl8mfnwokV5bp1X3jXg8flSMbVcepyRgeELuM5mnwuVP8jNeEZuiU3dCCtOqyCM7GQL2GhF",
+        "title": "forbes.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGqr4ChuXW70namQtSJWIv-MVy_L3UqGyP7HBwNcJ2Y4oYBV_GY8hxoNMXUPKAODkgvcPSNuxYlcUZBIJaHIrIZvylDoQtn4x-StD_y2M93ZHPtylDu7n_8yfAGMNT_trck9M8M-sm3V9wpfgttkFhxi5G-oqb6GcQ-qFfx1hGZ8EFgpYcD2D0yA2LTPnkRfYEqqWbiVUSJIzYKDkpB_IUQqTMWW8EgfDp32jek9ZjSibVf2OKu-4ZsF_vnU9_lT2jWp1ADHwUUC8Cx93CGk_OVEdsW_w4yVfHfe3rK56lX64ys0wf1WADiUE_iiT-nVsQfK2Xtxs4BS4JIajX4R7fH6TeffhjDPw9GJUkBmvAvEz_tOZCj_lqVzLbfeTCUIKY9a3ksdf9wDi7AX2brVAe75ixAHIqBTQ_5PBEX",
+        "title": "tomshardware.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGjQlFe6TOKgyZWTl-wv51eEDLDFqjdgseQExmWcFeZ_bLTpr1xLPdpEwLusLMwqC9ghFOmtxo2dNJlsDP84RO20ehY7UK-qLUs5z8PoymBPDYD-AZuewGYTvw986PVbw6W8nTZCJnwQV6fZLxRwLNvFz2v8iR0zZ9oTXI8G5L-dluUVgGiVcVXjrELN-mUaDGc3P3WhpNGSGd1i5yCTlgEz8WBoGdhORExBxpt-pnNQiGDJ3P8HA==",
+        "title": "aa.com.tr"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHrZywG8PXAF_UaXk1VCCD2Yq1f4icSB3sGlW0WKyqlCJst50nX9CF-5T8WxtTNxchb_PaxphNjdBHSMHxdvluKSgMz7YPNB-3XP2GsbZrTmGXWnTeV9P_UUHJTTmS3RrHrhtPEhfP5VSZJfE13MsCvYLVrLMHIpU6zbvhx96TTOJGStWIPj8cw_dvYnPgEzhEgHUdU_1i8XA==",
+        "title": "reddit.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQERg9_y4JWviJMaTWzuQ_eHq_huKBCIcWkGfKEMmN6y62jp5I-LoSu-O6dhjZ8dZqUYGf-CuPRBQFIOUTwiBDZQnEj_riw6Gp9p-vGpcDSSR2QExovLocFjXJ_n67MnMUQ=",
+        "title": "youtube.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEz5s41tkkkNySIF8FzmesYzdDhuE7VFiCq8PEMpsxA4arG5ho06qna2ZtYMhuwFV3DBfXSx__clJHmz3GOGX_kgnNVfxdT6eNNo__-fzL62YXmmymvovcigl9ZOMWo3zhGGfD_VmlBr9bGMomrNSu3CSCFSyTT0vYx0tz2Vy5icBw2jMe6xquFrBvYSRsVpxiFqVPL_m_8JodG",
+        "title": "aiweekly.co"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFIl8ihJn0R5TeLYwbV4VHD9LmfKYZaVmg3xK5eWDTO-WMj89RKANPzGk4hL3nE3BdVJyltNpyBtf1kBQe6mPhlY8kxnkbvK6zyJHoHugq7agPDsGPkVoMKuxl6oTt8C88vrRa4eHnuAwAzmvDjdMh1oARY0m_wayET8_bv99ZnpIsqFDgSYYSRKXwGIpGkEnjlNHK_-g-aBw==",
+        "title": "reddit.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEp_irA_ydINlTYtH7Dc-p5-eFmpWYHRIsbCBtMTaxXxkVNZe_q5Ma56kLKkCy7JtrSl-RORAR_qSFZ2clfY7bO_VHMWUgGW66fWcPtU5ezEdQCue4_10qyAiSacTlyCqzUNrDjc5W4f809s3irQIH5iBrvO38MB4FTqDo49EHGup3BNB5W1K18q7-x-gD1FpiijgKQbBHGFNLWyQ==",
+        "title": "apnews.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF_4VGiCAFbH8ydveKXcCuvZoavC9jvwGvxOLoRwfhXWc0CpyJl5ClcXYu5TANGoWJWpKMRjCXbb1cnbleUaLVZ5ixcdiZ4wITOwfnha3PnqKESPg==",
+        "title": "digg.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHlwnhVOqAPUzzYcHFaVPLdB0WRjnvVaO9naH5nh7bKY6dYOZRC3CqrW6pbizupDHIYlSYc2l37GIrW1fIFwje6RDCdtN0qef4ulvMujMga4_kG6xXp__8DzdlYiSje-ybwIlIcKro38ne5XMwkQti1E7vXGy7j-F2mEINpRgh1d3U8wVfHAff5fATo_U5kORXloygdubL4Mfrd12g=",
+        "title": "nacionale.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG4JQrHNWGRS3hD-Zz_195-Xeh_Kd7BCrtfEHkom3rtFo241iffGtSgk2CpZvvhRa0VI8LSmHmIDIvAuoJumN0MGuiCd3V2b_o7BCMPeyDdxlMb3zsH3a6JxxnaTOAzIaQwKpJMuHNrnd6M-8dIZT7lkUK8",
+        "title": "dataphoenix.info"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEv6PZ-Zn03iMJOUwd7LMxpjR6OoVGdLRma7rlge_wBlPUmaXheRt5Mcu6yIf5cVX_Jruch0J8-w7q_XqKs8CrCUZW6KRGwPRO28Ug8bPz9Srcr0vsidrlf_OHgLfd8",
+        "title": "kie.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHsIX11LPWg2OR8bRQIK8CVCMkP1IypF3wxF2L2LZ9ertFHq1aLP5J-FOA76gCYdsfINsjMinA7-j3ijr0uBO4-FhDgcS17ToL3tCbF2bX0AWHxsslGv6hsHrn-IHg5ngFw7MqAFZitwx_9U-a3xEuIVA==",
+        "title": "mindstudio.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGs_wb1ymiowsssl-Cz-o53QWlvjOuNfVcwBDxTXS-J6thPkmIeUXqxuqzwMHPhxMxfdKuROnAsuXBZTQdkVR-mE5lJSaT_hZBbllWLStbdBMDJLT3sMFcWdhricF9gVIvG",
+        "title": "youtube.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGw4ckdXXGMkjaynFZlituLOp-NGmn24GDTjmFJiWUVdWtnMq80jHBp4EWw7tyoRfbyWYolhrq5ppT6UcBkTYk7AD7EOlA3j7t8mnxFKZzf3rasWR4IpYEEk88gS4rn6JHPpuNqV2GWMPymqxaKzEXcNpuJpjUgg89gUiOMJlhP8EuxqeugkWpQ7vQK5E_cR3sxujUykU8=",
+        "title": "flipboard.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHAr48OsySiWyhCJDqIvRlAUudgyjpNm8eE6aOu1wgUR1lN28kEKpU9mQNap-96NmrKXx9EpkKkxAowSV_zc1w8sQ__cu3oSdscKmRvoDiMYXxTTm_rjHj7ESMzWzgvWaSMr8RiegEQQcolfosIkI74dYj88efttF2L",
+        "title": "github.io"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGhkB6mQseZT-mdJDuxTQbwdzdBkfk5LzXc8VSJccTcHS6eRCci1yb6k7tF897zeZlkeARSFcV7NKMRn1lvpx1CahpltbwLwl3JsuVXBfSxCV8u",
+        "title": "picx.dev"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEngq3C17li4SCATl6pk5prlSJbBcbMJu0AyHDFzUsLLyv9emJfwLXNtkybOpggFDzPMw4IO5BvtPLZHPd6iA3mCMKgsT2TBSl6fMED_89I_7lc50kp901QdqeT3HcBmiPsVkwps4dqRT-_EbXC17I9edBEtLoEIWI5qwQMYacIPJhJHcKy1zvuRfNFxrVbPFtZpcjx7Iusd_CrC19uut_EH-egRFw2RjZfN_TWWMNQneFM8bwdSBXImf-IkDvq1kTO8w==",
+        "title": "pbs.org"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGVAInLmUxZODgVszHjQcUvS2RKFzEtSWdq1_-0FjEYXpIrGrYTLe5Ndf-nfjaL1k2AWvWsLsa-wrovB8wmLcbla5MtX-O24nRn7KjkrQUZUnYLU4HxNXDrucl_b0e14tueZrI9pR5qBFfXVGleVwyc-Z3lrEPyH--0-dkhB-KAocTnFn76Ce3IXXh5Sb8W_n0=",
+        "title": "tmcnet.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFcc_iFw_3MH2Sm5S0FlfIJLhEi1GJEiIwXBj-qapbz1Soy6f47r4OmP94ua1z-m4R838eFacL2-8DX9MjrthqMKGOtCfsQxeH3UE5F1IwrLRzVa6GBkUxZwb30wiG6D6b-FdCEZ_OSDLIqpi8XXDLa6v38xhEt9x-3vgX_m-7Ivn5Ye-z0IkSnmJF43sfdBx0PKulRTbEUEXGBohV3Adf4VfoT8jtB2I9sfV53uEiS_C19QadP7BDQluQ=",
+        "title": "scmp.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEZP64rSqRBPyR2JDcKG3v0j0qHS3kun16A47a8dWFms8rkSqMcNuLxgHPxaHCprplLPoZSEryhC7prwUaVc0Harg7HzTk4RRWdP5jG_IjKg8aPUrF6Z0gnNn-3HlnIYkX6Sz7lnvLGMNxjn9qRDhMfTrghby4e4hiVBIwQ_aJBvzIst8shi5MAxlRhrhifmUzC2ma3c_uzmcGYBq1CBPWMuoq4FW3SRM3zsOmvgDqMjLDYLQE3hu-NO-UYgfFNyIylaHrKYhn2hx2aiP3tzNTnai0rH2fJacme-Aoik3Arh6IELcWoUnHLe2yb57Fqw9DyNJnbLzGFxnGgshMkFs-4Sl77hW8=",
+        "title": "tomshardware.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQElU6UXY2AU0MBtbYwit1ZqQPiMAm04-zGXmIk8KfMP57mTkX37GZNbdvVD5IRVTBeDBtoxXjbcl86uEfJh9Ue30O027eA0bIATTVgIJ0dBliJDXU-yEkMQfb4S2A85MVk7ItajSUSENkssBbTQUg3eq1PaPMacTxlLzwdE7rS93la4E_TLpNMRwQ==",
+        "title": "aiweekly.co"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGS1OaIQTjB--63ikvaSWJHhO7RFETAL0CubTKkV0gVd3n26-hk44ahyI8u-tz0YVVg06HSoWIcv5F8zjliiO7g8_njPR-CCTiqHXhuXnSlGzw5RnSvJarccGu29uNEPrPl_KZdSs7fqXjfOBnFYTGXQvVO2TCjgFYBZhr9aB4kdKZiFtH2Ozk=",
+        "title": "cbsnews.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF6mkwyekHpu4z_bVUWATlnOH6xjBNRwcH-jifEMRr8bTtBuFRVnaDEBS9cmBLTzNvdY0ofDaAK8eHtB7YhV19xDGQs9X_g-Rl_lLECc3zCLCo7aKB60OocWOV-fKsgJ8yEEl8-oFRPcMLEgt5xFkcam2vgnSGZyObZXU1OajgAyr_PPBkiobXJjy70xuhCn6vXUAjHwmEu7IDBdoGGIFu1y3dTQ6IL27pD0gKrcVU1",
+        "title": "the-independent.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEtUuWjoQsuq4-VpQ8lFgKunfCs0UBncuCBPUd-a8m2wI8oXAL341m2v94Mk4dBq1fpH40nohj4wtb4Anhp6VNzJSr-_ocPUihPkK6kSdlZ3D_m3zMnFT6Fk96GgElCt_rLGPgQ1jNwBpbAStSl4Cb1v_q3HVXCbKc7Oa5rIA==",
+        "title": "ground.news"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEsHivWXX9U4a5wfa0jYaKmAg85i2R3hUY45hDvEx3qkKOkZSYgjU2cFVYepDCV122QkcMS7ejGF0fAqNmnAkYWmasHA0VwOpbCUoQG2DFqFt4UzHt39rFt_7leZdjLM3-pKrttnIjBYpWw3ozYgaWy7l0AGOmiKvEewNBoEqjvAxUPLWDPw7zU0hQNYt5H3w==",
+        "title": "tradersunion.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGd01AbP-gMlc8DbstLqOV_pBgbBl0P2ZOXE2N9Wz8oEuMPZoAhW7x-bjVStmjoV_c9xerdgZ1p6uYubIlMFzCF6ngynINJFNANxQ_Z4-BFLyZ-7gq0z5Kvk3CesD8aj_nHnF-4xMbycKqXsHSniBMj6cMC0-Zx7WtXKQ8S3zomgVBDR_Yz24h1T5I1YMdj9N2A_VYaSUqPbw==",
+        "title": "futurism.com"
+      }
+    }
+  ],
+  "groundingSupports": [
+    {
+      "segment": {
+        "startIndex": 249,
+        "endIndex": 317,
+        "text": "**What is confirmed:** Anthropic confirmed via support documentation"
+      },
+      "groundingChunkIndices": [
+        0
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 249,
+        "endIndex": 381,
+        "text": "**What is confirmed:** Anthropic confirmed via support documentation and an executive statement from Head of Engineering Rahul Patil"
+      },
+      "groundingChunkIndices": [
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 249,
+        "endIndex": 627,
+        "text": "**What is confirmed:** Anthropic confirmed via support documentation and an executive statement from Head of Engineering Rahul Patil that it unintentionally transmitted plaintext chat, project, and artifact titles (and in limited cases, mobile location data) to third-party fraud-prevention vendor Sift across Claude on the web and Claude Desktop from June 2024 to December 2026"
+      },
+      "groundingChunkIndices": [
+        0,
+        2
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 629,
+        "endIndex": 766,
+        "text": "Independent technical audits (by David Bellamy and others) corroborated that Claude Desktop sent plaintext titles via a cloaked subdomain"
+      },
+      "groundingChunkIndices": [
+        1,
+        3
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 768,
+        "endIndex": 856,
+        "text": "Patil also apologized for a separate short-lived desktop anti-fraud test (\"Umber Finch\")"
+      },
+      "groundingChunkIndices": [
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 768,
+        "endIndex": 952,
+        "text": "Patil also apologized for a separate short-lived desktop anti-fraud test (\"Umber Finch\") and announced upcoming vendor audits, data collection reviews, and published privacy principles"
+      },
+      "groundingChunkIndices": [
+        1,
+        4
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 954,
+        "endIndex": 1033,
+        "text": "Sift confirmed the titles were not used for AI training and is purging the data"
+      },
+      "groundingChunkIndices": [
+        5,
+        0
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1037,
+        "endIndex": 1179,
+        "text": "**Important caveats:** Full chat logs and prompt transcripts were not transmitted (only generated/custom titles and pre-filled URL parameters)"
+      },
+      "groundingChunkIndices": [
+        0,
+        6
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1181,
+        "endIndex": 1267,
+        "text": "Enterprise API access, Bedrock, Vertex AI, and Claude for Government were not affected"
+      },
+      "groundingChunkIndices": [
+        0,
+        2
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1522,
+        "endIndex": 1764,
+        "text": "**What is confirmed:** The Standing Committee of China’s National People’s Congress (NPC) published an 81-article draft Artificial Intelligence Law on December 31, 2026, opening a 30-day public consultation window through January 29, 2027"
+      },
+      "groundingChunkIndices": [
+        7,
+        8
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1766,
+        "endIndex": 1903,
+        "text": "The bill formally defines \"critical AI\" as foundational, cross-industry systems and places them under direct central government oversight"
+      },
+      "groundingChunkIndices": [
+        9,
+        7
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1905,
+        "endIndex": 2097,
+        "text": "Requirements include mandatory safety assessments, designated security officers, administrative shutdown authority, and potential countermeasures against discriminatory foreign AI restrictions"
+      },
+      "groundingChunkIndices": [
+        7,
+        8,
+        10
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2101,
+        "endIndex": 2209,
+        "text": "**Important caveats:** This is a first-reading draft bill subject to public feedback and subsequent readings"
+      },
+      "groundingChunkIndices": [
+        8,
+        11
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2211,
+        "endIndex": 2309,
+        "text": "Exact technical thresholds defining \"critical AI\" are left to regulatory agencies to specify later"
+      },
+      "groundingChunkIndices": [
+        8
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2358,
+        "endIndex": 2472,
+        "text": "Significant geopolitical and regulatory development reported by Associated Press and official legislative trackers"
+      },
+      "groundingChunkIndices": [
+        9,
+        8
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2562,
+        "endIndex": 2690,
+        "text": "**What is confirmed:** Startup River AI (founded by former xAI co-founder Igor Babuschkin) released River-1-Base on Hugging Face"
+      },
+      "groundingChunkIndices": [
+        12,
+        13
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2692,
+        "endIndex": 2873,
+        "text": "The release features 2.66 trillion total parameters, 52.8 billion active parameters per token (a ~50x Mixture-of-Experts sparsity ratio), and a native 1-million-token context window"
+      },
+      "groundingChunkIndices": [
+        14,
+        13
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2877,
+        "endIndex": 3101,
+        "text": "**Important caveats:** All benchmark results and performance claims (including comparative evaluations against DeepSeek-V4-Pro-Base) originate solely from River AI and have not yet undergone independent external verification"
+      },
+      "groundingChunkIndices": [
+        13
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3103,
+        "endIndex": 3212,
+        "text": "The reported $7.5M pretraining cost is an estimated model calculation rather than an audited financial figure"
+      },
+      "groundingChunkIndices": [
+        13,
+        15
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3372,
+        "endIndex": 3558,
+        "text": "**What is confirmed:** *The New York Times* (Cade Metz) reported on researchers inside OpenAI using AI agent frameworks to attempt complex proofs in pure mathematics and computer science"
+      },
+      "groundingChunkIndices": [
+        16,
+        17
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3560,
+        "endIndex": 3797,
+        "text": "The piece highlights \"arithmetic tensor geometry\"—a hybrid mathematical framework used across a series of 39 preprints released by OpenAI in late December 2026 claiming progress on major conjectures like the extended Riemann hypothesis"
+      },
+      "groundingChunkIndices": [
+        18,
+        17
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3801,
+        "endIndex": 3976,
+        "text": "**Important caveats:** The mathematical proofs remain published preprints; they have not completed formal peer review or full verification by the broader mathematics community"
+      },
+      "groundingChunkIndices": [
+        17
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4187,
+        "endIndex": 4305,
+        "text": "**What is confirmed:** President Donald Trump signed the *Connected Vehicle Security Act of 2026* (H.R. 8730) into law"
+      },
+      "groundingChunkIndices": [
+        19,
+        20
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4307,
+        "endIndex": 4526,
+        "text": "The statute imposes a 15-year ban on the import, domestic assembly, and sale of connected vehicles, as well as vehicle hardware, wireless equipment, and automotive AI software tied to China, Russia, Iran, or North Korea"
+      },
+      "groundingChunkIndices": [
+        19,
+        20
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4530,
+        "endIndex": 4695,
+        "text": "**Important caveats:** The law targets automotive hardware/software supply chains broadly, but explicitly covers connected AI and autonomous driving software modules"
+      },
+      "groundingChunkIndices": [
+        21,
+        20
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4697,
+        "endIndex": 4762,
+        "text": "Primary enforcement obligations roll out in stages into the 2030s"
+      },
+      "groundingChunkIndices": [
+        20
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4811,
+        "endIndex": 4910,
+        "text": "Major US trade policy and tech regulation development confirmed by AP News and White House releases"
+      },
+      "groundingChunkIndices": [
+        19,
+        20
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4995,
+        "endIndex": 5207,
+        "text": "**What is confirmed:** Meta Platforms agreed to pay the state of Texas $150 million over eight years (starting January 2027) to settle state-level privacy claims stemming from the Cambridge Analytica data scandal"
+      },
+      "groundingChunkIndices": [
+        22,
+        23
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5209,
+        "endIndex": 5273,
+        "text": "The settlement was submitted to state court on December 31, 2026"
+      },
+      "groundingChunkIndices": [
+        23
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5277,
+        "endIndex": 5438,
+        "text": "**Important caveats:** Meta admitted no wrongdoing as part of the settlement, and the agreement requires no operational changes to Meta's data-handling practices"
+      },
+      "groundingChunkIndices": [
+        23
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5631,
+        "endIndex": 6028,
+        "text": "**What is confirmed:** Financial Times (Zehra Munir) reported on an expanding trend where US data center developers (such as Digital Realty and NorthPoint Development) are offering direct financial incentives to local residents—such as $1,000 annual tax/utility credits in Kansas or proposed $10,000 per-household payments in Pennsylvania—and hiring local liaisons to mitigate NIMBY opposition"
+      },
+      "groundingChunkIndices": [
+        24,
+        25,
+        26,
+        27
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6032,
+        "endIndex": 6247,
+        "text": "**Important caveats:** While cash incentives represent a novel developer tactic, local communities in several instances (e.g., Hazle Township, PA) have pushed back against the payments, characterizing them as bribes"
+      },
+      "groundingChunkIndices": [
+        25,
+        28
+      ]
+    }
+  ],
+  "webSearchQueries": [
+    "China AI law draft \"critical AI\" AP News 2027 OR 2026",
+    "Trump signs bill Chinese car automotive tech AI AP News 2026 OR 2027",
+    "\"Rahul Patil\" Anthropic privacy",
+    "\"Cade Metz\" \"tensor geometry\" \"Riemann hypothesis\" NYT OR \"New York Times\"",
+    "\"River-1-Base\" \"2.66T\" OR \"river.ai\"",
+    "US data center developers cash payments rebates residents FT",
+    "\"Meta\" Texas 150M \"Cambridge Analytica\" Bloomberg Law",
+    "\"Sift\" Claude Anthropic chat titles privacy"
+  ]
+}

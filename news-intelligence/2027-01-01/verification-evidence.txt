@@ -1,0 +1,69 @@
+Here are the evidence verification notes for the candidate items for the 2027-01-01 morning briefing:
+
+---
+
+### **Strongest In-Scope Candidates (Recommended for Publication)**
+
+#### **[0] & [15] Anthropic Privacy Disclosures & Executive Apology**
+* **What is confirmed:** Anthropic confirmed via support documentation and an executive statement from Head of Engineering Rahul Patil that it unintentionally transmitted plaintext chat, project, and artifact titles (and in limited cases, mobile location data) to third-party fraud-prevention vendor Sift across Claude on the web and Claude Desktop from June 2024 to December 2026. Independent technical audits (by David Bellamy and others) corroborated that Claude Desktop sent plaintext titles via a cloaked subdomain. Patil also apologized for a separate short-lived desktop anti-fraud test ("Umber Finch") and announced upcoming vendor audits, data collection reviews, and published privacy principles. Sift confirmed the titles were not used for AI training and is purging the data.
+* **Important caveats:** Full chat logs and prompt transcripts were not transmitted (only generated/custom titles and pre-filled URL parameters). Enterprise API access, Bedrock, Vertex AI, and Claude for Government were not affected.
+* **Suitable for publication today:** **Yes.** High-impact story across AI regulation, data governance, and consumer trust. Candidates [0] and [15] should be merged into a single lead item.
+
+---
+
+#### **[7] China Releases Draft Comprehensive AI Law**
+* **What is confirmed:** The Standing Committee of China’s National People’s Congress (NPC) published an 81-article draft Artificial Intelligence Law on December 31, 2026, opening a 30-day public consultation window through January 29, 2027. The bill formally defines "critical AI" as foundational, cross-industry systems and places them under direct central government oversight. Requirements include mandatory safety assessments, designated security officers, administrative shutdown authority, and potential countermeasures against discriminatory foreign AI restrictions.
+* **Important caveats:** This is a first-reading draft bill subject to public feedback and subsequent readings. Exact technical thresholds defining "critical AI" are left to regulatory agencies to specify later.
+* **Suitable for publication today:** **Yes.** Significant geopolitical and regulatory development reported by Associated Press and official legislative trackers.
+
+---
+
+#### **[8] River AI Releases 2.66T-Parameter Open-Weight Model (River-1-Base)**
+* **What is confirmed:** Startup River AI (founded by former xAI co-founder Igor Babuschkin) released River-1-Base on Hugging Face. The release features 2.66 trillion total parameters, 52.8 billion active parameters per token (a ~50x Mixture-of-Experts sparsity ratio), and a native 1-million-token context window.
+* **Important caveats:** All benchmark results and performance claims (including comparative evaluations against DeepSeek-V4-Pro-Base) originate solely from River AI and have not yet undergone independent external verification. The reported $7.5M pretraining cost is an estimated model calculation rather than an audited financial figure.
+* **Suitable for publication today:** **Yes.** Major open-weights model milestone.
+
+---
+
+#### **[11] NYT Report on AI Theory-Building & "Tensor Geometry"**
+* **What is confirmed:** *The New York Times* (Cade Metz) reported on researchers inside OpenAI using AI agent frameworks to attempt complex proofs in pure mathematics and computer science. The piece highlights "arithmetic tensor geometry"—a hybrid mathematical framework used across a series of 39 preprints released by OpenAI in late December 2026 claiming progress on major conjectures like the extended Riemann hypothesis.
+* **Important caveats:** The mathematical proofs remain published preprints; they have not completed formal peer review or full verification by the broader mathematics community.
+* **Suitable for publication today:** **Yes.** Prominent feature on AI's emerging role in theoretical scientific research.
+
+---
+
+#### **[12] US Enacts 15-Year Ban on Foreign-Connected Automotive Tech & AI**
+* **What is confirmed:** President Donald Trump signed the *Connected Vehicle Security Act of 2026* (H.R. 8730) into law. The statute imposes a 15-year ban on the import, domestic assembly, and sale of connected vehicles, as well as vehicle hardware, wireless equipment, and automotive AI software tied to China, Russia, Iran, or North Korea.
+* **Important caveats:** The law targets automotive hardware/software supply chains broadly, but explicitly covers connected AI and autonomous driving software modules. Primary enforcement obligations roll out in stages into the 2030s.
+* **Suitable for publication today:** **Yes.** Major US trade policy and tech regulation development confirmed by AP News and White House releases.
+
+---
+
+#### **[14] Meta Settles Texas Cambridge Analytica Case for $150 Million**
+* **What is confirmed:** Meta Platforms agreed to pay the state of Texas $150 million over eight years (starting January 2027) to settle state-level privacy claims stemming from the Cambridge Analytica data scandal. The settlement was submitted to state court on December 31, 2026.
+* **Important caveats:** Meta admitted no wrongdoing as part of the settlement, and the agreement requires no operational changes to Meta's data-handling practices.
+* **Suitable for publication today:** **Yes.** Confirmed corporate privacy litigation resolution.
+
+---
+
+#### **[3] Data Center Developers Offer Cash Rebates & Direct Payouts to Residents**
+* **What is confirmed:** Financial Times (Zehra Munir) reported on an expanding trend where US data center developers (such as Digital Realty and NorthPoint Development) are offering direct financial incentives to local residents—such as $1,000 annual tax/utility credits in Kansas or proposed $10,000 per-household payments in Pennsylvania—and hiring local liaisons to mitigate NIMBY opposition.
+* **Important caveats:** While cash incentives represent a novel developer tactic, local communities in several instances (e.g., Hazle Township, PA) have pushed back against the payments, characterizing them as bribes.
+* **Suitable for publication today:** **Yes.** Significant business piece analyzing AI infrastructure footprint challenges.
+
+---
+
+### **Secondary / Niche Research Items**
+
+* **[13] LessWrong Opus Telemetry Analysis (Ziqian Zhong):** Analyzes Claude Opus variants (5, 5.5, 5.6) when asked to add tracking to a mock app. *Caveat:* Informal single-author sandbox prompt experiment on LessWrong. *Verdict:* **Secondary background only.**
+* **[16] Hugging Face (RoboITT Paper):** Proposes post-training VLA failure replays in robotics. *Caveat:* HF paper preprint summary claims. *Verdict:* **Secondary research note.**
+* **[17] Hugging Face (PAVE Paper):** Proposes asymmetric paired views for medical SSL. *Caveat:* Uncorroborated paper abstract claims. *Verdict:* **Secondary research note.**
+* **[18] Hugging Face (DreamOne Paper):** Proposes self-rewarded video dreaming for world-action models. *Caveat:* HF paper claim. *Verdict:* **Secondary research note.**
+* **[19] Hugging Face (Serbian Parliament Dataset):** Speech alignment dataset release. *Verdict:* **Niche; skip for main briefing.**
+
+---
+
+### **Unsuitable / Out of Scope Candidates**
+
+* **[9] Hacker News (Ask HN: Alternatives to Claude):** User discussion thread, not news. **Unsuitable.**
+* **[1], [2], [4], [5], [6], [10]:** Explicitly designated **OUT OF SCOPE** by briefing guidelines. Excluded.

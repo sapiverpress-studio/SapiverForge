@@ -1,0 +1,606 @@
+{
+  "searchEntryPoint": {
+    "renderedContent": "<style>\n.container {\n  align-items: center;\n  border-radius: 8px;\n  display: flex;\n  font-family: Google Sans, Roboto, sans-serif;\n  font-size: 14px;\n  line-height: 20px;\n  padding: 8px 12px;\n}\n.chip {\n  display: inline-block;\n  border: solid 1px;\n  border-radius: 16px;\n  min-width: 14px;\n  padding: 5px 16px;\n  text-align: center;\n  user-select: none;\n  margin: 0 8px;\n  -webkit-tap-highlight-color: transparent;\n}\n.carousel {\n  overflow: auto;\n  scrollbar-width: none;\n  white-space: nowrap;\n  margin-right: -12px;\n}\n.headline {\n  display: flex;\n  margin-right: 4px;\n}\n.gradient-container {\n  position: relative;\n}\n.gradient {\n  position: absolute;\n  transform: translate(3px, -9px);\n  height: 36px;\n  width: 9px;\n}\n@media (prefers-color-scheme: light) {\n  .container {\n    background-color: #fafafa;\n    box-shadow: 0 0 0 1px #0000000f;\n  }\n  .headline-label {\n    color: #1f1f1f;\n  }\n  .chip {\n    background-color: #ffffff;\n    border-color: #d2d2d2;\n    color: #5e5e5e;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #f2f2f2;\n  }\n  .chip:focus {\n    background-color: #f2f2f2;\n  }\n  .chip:active {\n    background-color: #d8d8d8;\n    border-color: #b6b6b6;\n  }\n  .logo-dark {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #fafafa 15%, #fafafa00 100%);\n  }\n}\n@media (prefers-color-scheme: dark) {\n  .container {\n    background-color: #1f1f1f;\n    box-shadow: 0 0 0 1px #ffffff26;\n  }\n  .headline-label {\n    color: #fff;\n  }\n  .chip {\n    background-color: #2c2c2c;\n    border-color: #3c4043;\n    color: #fff;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #353536;\n  }\n  .chip:focus {\n    background-color: #353536;\n  }\n  .chip:active {\n    background-color: #464849;\n    border-color: #53575b;\n  }\n  .logo-light {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #1f1f1f 15%, #1f1f1f00 100%);\n  }\n}\n</style>\n<div class=\"container\">\n  <div class=\"headline\">\n    <svg class=\"logo-light\" width=\"18\" height=\"18\" viewBox=\"9 9 35 35\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M42.8622 27.0064C42.8622 25.7839 42.7525 24.6084 42.5487 23.4799H26.3109V30.1568H35.5897C35.1821 32.3041 33.9596 34.1222 32.1258 35.3448V39.6864H37.7213C40.9814 36.677 42.8622 32.2571 42.8622 27.0064V27.0064Z\" fill=\"#4285F4\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 43.8555C30.9659 43.8555 34.8687 42.3195 37.7213 39.6863L32.1258 35.3447C30.5898 36.3792 28.6306 37.0061 26.3109 37.0061C21.8282 37.0061 18.0195 33.9811 16.6559 29.906H10.9194V34.3573C13.7563 39.9841 19.5712 43.8555 26.3109 43.8555V43.8555Z\" fill=\"#34A853\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M16.6559 29.8904C16.3111 28.8559 16.1074 27.7588 16.1074 26.6146C16.1074 25.4704 16.3111 24.3733 16.6559 23.3388V18.8875H10.9194C9.74388 21.2072 9.06992 23.8247 9.06992 26.6146C9.06992 29.4045 9.74388 32.022 10.9194 34.3417L15.3864 30.8621L16.6559 29.8904V29.8904Z\" fill=\"#FBBC05\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 16.2386C28.85 16.2386 31.107 17.1164 32.9095 18.8091L37.8466 13.8719C34.853 11.082 30.9659 9.3736 26.3109 9.3736C19.5712 9.3736 13.7563 13.245 10.9194 18.8875L16.6559 23.3388C18.0195 19.2636 21.8282 16.2386 26.3109 16.2386V16.2386Z\" fill=\"#EA4335\"/>\n    </svg>\n    <svg class=\"logo-dark\" width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" xmlns=\"http://www.w3.org/2000/svg\">\n      <circle cx=\"24\" cy=\"23\" fill=\"#FFF\" r=\"22\"/>\n      <path d=\"M33.76 34.26c2.75-2.56 4.49-6.37 4.49-11.26 0-.89-.08-1.84-.29-3H24.01v5.99h8.03c-.4 2.02-1.5 3.56-3.07 4.56v.75l3.91 2.97h.88z\" fill=\"#4285F4\"/>\n      <path d=\"M15.58 25.77A8.845 8.845 0 0 0 24 31.86c1.92 0 3.62-.46 4.97-1.31l4.79 3.71C31.14 36.7 27.65 38 24 38c-5.93 0-11.01-3.4-13.45-8.36l.17-1.01 4.06-2.85h.8z\" fill=\"#34A853\"/>\n      <path d=\"M15.59 20.21a8.864 8.864 0 0 0 0 5.58l-5.03 3.86c-.98-2-1.53-4.25-1.53-6.64 0-2.39.55-4.64 1.53-6.64l1-.22 3.81 2.98.22 1.08z\" fill=\"#FBBC05\"/>\n      <path d=\"M24 14.14c2.11 0 4.02.75 5.52 1.98l4.36-4.36C31.22 9.43 27.81 8 24 8c-5.93 0-11.01 3.4-13.45 8.36l5.03 3.85A8.86 8.86 0 0 1 24 14.14z\" fill=\"#EA4335\"/>\n    </svg>\n    <div class=\"gradient-container\"><div class=\"gradient\"></div></div>\n  </div>\n  <div class=\"carousel\">\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Discovery+Loop%22+%22Jeff+Dean%22+2026+OR+2027&client=app-vertex-grounding&safesearch=active\">&quot;Discovery Loop&quot; &quot;Jeff Dean&quot; 2026 OR 2027</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Pragya+Singha+Roy%22+Livemint+Starlink+Jio+OneWeb&client=app-vertex-grounding&safesearch=active\">&quot;Pragya Singha Roy&quot; Livemint Starlink Jio OneWeb</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22TRELLIS.3%22+Microsoft+github&client=app-vertex-grounding&safesearch=active\">&quot;TRELLIS.3&quot; Microsoft github</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Stewart+Brand%22+obituary+New+York+Times&client=app-vertex-grounding&safesearch=active\">&quot;Stewart Brand&quot; obituary New York Times</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Travis+CI+online+platform+will+no+longer+be+available%22&client=app-vertex-grounding&safesearch=active\">&quot;Travis CI online platform will no longer be available&quot;</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22RedNote%22+%22dots3-note%22+OR+%22SCMP%22+AI&client=app-vertex-grounding&safesearch=active\">&quot;RedNote&quot; &quot;dots3-note&quot; OR &quot;SCMP&quot; AI</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Travis+CI%22+shutting+down+%222027%22+OR+%22June+30%22&client=app-vertex-grounding&safesearch=active\">&quot;Travis CI&quot; shutting down &quot;2027&quot; OR &quot;June 30&quot;</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Livemint%22+%22Starlink%22+%22Jio%22+%22OneWeb%22+satellite+spectrum&client=app-vertex-grounding&safesearch=active\">&quot;Livemint&quot; &quot;Starlink&quot; &quot;Jio&quot; &quot;OneWeb&quot; satellite spectrum</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22nearly+190+new+unicorns+were+minted+in+2026%22+OR+%22183+US+startups%22+TechCrunch&client=app-vertex-grounding&safesearch=active\">&quot;nearly 190 new unicorns were minted in 2026&quot; OR &quot;183 US startups&quot; TechCrunch</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Stewart+Brand%22+died+OR+dead+2027+OR+2026+NYT&client=app-vertex-grounding&safesearch=active\">&quot;Stewart Brand&quot; died OR dead 2027 OR 2026 NYT</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22EU+officials+say+they+are+seeking+ways+to+adapt+copyright+laws%22+FT&client=app-vertex-grounding&safesearch=active\">&quot;EU officials say they are seeking ways to adapt copyright laws&quot; FT</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Barbara+Moens%22+%22Financial+Times%22+EU+copyright+AI+labs&client=app-vertex-grounding&safesearch=active\">&quot;Barbara Moens&quot; &quot;Financial Times&quot; EU copyright AI labs</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22Pay+for+top+CISOs%22+%22Financial+Times%22+OR+%22Joshua+Franklin%22&client=app-vertex-grounding&safesearch=active\">&quot;Pay for top CISOs&quot; &quot;Financial Times&quot; OR &quot;Joshua Franklin&quot;</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22China%27s+lifestyle+app+RedNote+quietly+makes+AI+push%22+SCMP&client=app-vertex-grounding&safesearch=active\">&quot;China&#39;s lifestyle app RedNote quietly makes AI push&quot; SCMP</a>\n<a class=\"chip\" href=\"https://www.google.com/search?q=%22TRELLIS.3%22+3D+study+Microsoft&client=app-vertex-grounding&safesearch=active\">&quot;TRELLIS.3&quot; 3D study Microsoft</a>\n  </div>\n</div>"
+  },
+  "groundingChunks": [
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGuFUb6T0efhOoPEKQ7lwhi12W_Eqr-_a9PpKYMR3mU_1AIB--s5sl6ZBRK_R2gQNZglL1g_jyQ5PXXuqtOYSs7Ipsja3xlvrkFMU_J8RhhHEFE49MMafLfHcaxoOGBxkPgUOX9QQGOi5tm_qA9bG8gRn8QDPoys9ax0dclAuzBHlUxY_66FqreIoMRlw==",
+        "title": "dealroom.co"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGcqI_U94FAV4XbrGTrqEOyA1WEeb8zzsL5_nYm6W7dsXBXpVX8-uSi3-Wr38x33rIdhFyKOFzHlwLkXPZeWqwl5NRmUr8jY0BCNyE_9WPaRvTJMu_qfsOVGUE7oR0PyODyT_0bDgyhNn5N",
+        "title": "muckrack.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG1WXBxgwj78XBqGo-I-1MXuGat5tgpKJAqy36SupsGmIpw8BtdbqQ0cvfOdTkXx59-yr49VmoSRZOdNH71TYKj8E12Wn4LLv3ByISSLkcsoxEgef26JCrm6Z1ch-GTYdXL",
+        "title": "wikipedia.org"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHpIFu1nXKhnxlBdL0Nau-WYLppF5Nimht_dzVlUu8Mo1hyQPjpMIt_LfvTSB3s8EQVTvStNwRumZ-8GiDvZB_zc9d3RB2Q3qeIL7JfQs2vh-Oo1pdaZ-rond-zZw7Ca3F1",
+        "title": "youtube.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQG5ql8A6MFQ6AvF-a_UC3h9CwafZQg1N8U5YCuqmWRAPOajJHAXZXVmu0IChqd2XvY2O4FLZq6X1_zYdQ64ZVvmJMuhRSFzHc_hABwcRNKjJp0XeU-OJSikOm49XI7lNXci7Rn7Z1P-DbJcEXMU_ni-XAEsI_-vsD6Ws5110cjgEbDXuyqiByCJ",
+        "title": "gamesbeat.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFUnnoTKaJt_8CkuIcc778ng77fDShz_ZSY-jpqvrDegHGGtN6YFSwA1jrZTkWv0o2FCm6By0kd2CsbHLaclck3uCfKi754DAdBAbWxqDTY_wq3jA5hsh5DYI2zYotTTVmC75bDYprkUvLyrPSuEL3o5ulI1fGFVB0HAUGASkQRShojEs_LPBWKGXJBROiSOFpv8_iZKGIFoUBG3hhfOXx9UUCwhRnBYgGwiMnX32o=",
+        "title": "newsfilter.io"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGZNxKWKamq6Q9gHbFevGqUpgAIlUxkf9W_wY2VVFB_I037Mdob-glsYf-KJfyjEUC2C8d7_ODHNoWrKG41SyXXp5T-WTV5biDpM2anzhGfWqsJM1yCt2mKO32_oGdrWtAvho-lQjY4xJoceR4L4-rC0cR4ME_ro_58Qaf83O2I5KodcpdSPTOoNS_LoWyC2lSTDqbAFaB2Mh4=",
+        "title": "webnovare.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGB_FbMdIm24LGsDpNlXPFrgZ1SamE1VZs3hSb-O-1A0A7FuQpWX2-4DkICoelSDLLUkluRjHzwgppN6iduFqOV-lDCPQ1KzWYAO-1bUBKvpzImoJhsrAP1oUsltnj4YpFjSPBOGB_a3E294g0-PTGtwzo0XV9OurQskgEz6EwbhYIjh1191xtCzQ==",
+        "title": "mlq.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGQiSC5SUmqpqVxul9Q8aQbMAU9a2mm-ibIgxrR-KUdL4nAZF3dw0bNyrV0H0s18KgGBq6Nvz204tuKA_aLrv0w5oXyRHoSDDbRN4C6CWcy7p_GkjJnp3XTrLIOrkFBZAqbxKYH7YyC0ABXPFQLF7pvyp-hWyhGoa-t78tRQcr484hg5qEjCIJfmDqaoQtBANLPO5-DDqMz",
+        "title": "techcrunch.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE2S4Aa508K8zwnqta8Yqf1zrK_CAH_wMVtK8r4IbLDXylYeQ2nbcaTRa-dJQpKE5QS5hG-IbU3w3Xo4RwphhVk9kQy3xgP90gxdkRKSLVE0kzOBiril3rqQKh678sQ3zYBu7n7m-JeoTszA2y3MVXCeS9kUNzofsiQzLd6-qx2V44RHirbXcnvAfCzMdBU",
+        "title": "menastartupdigest.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGZWqEIGU9i63w7CqnDLNMzZNn1BvW_uTexap2ivyHMLcfry5VJ4qRZeCRnfnnLFVccm5QI9gp9whR2dc7ws-RH23nYhfNMKSM_uk7DXbOlWcWA-alg9VCt4ADTepsFGqo=",
+        "title": "youtube.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGTiSkrjd9lmG5s6OaQki0GSrfeg-6JyU-8PG4to614rnSeg619C-okhcsp30i-PjdNazfz4d-yRQ_LfIWrEi7rvBkRpmSRXdAnlNxwdadXAc6a_q00",
+        "title": "arxiv.org"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFv0r39psoB1h_lnnuv5kzMWThVNK5UXQ3yFa5APyiJfFQLMQdSDAiPs9JAdhc0csRHMZVXTM2ljOetil8dlgBzWk637psBHI6x0nYqUehLTs0I1UdoH6VGLl2dqZoIzA==",
+        "title": "youtube.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEqVp1wN8ETfb_ZuIfC4p3Y1OVBhOKlSMCgzBDXlZy_p-Si4JZga0P_3zH349wNTiLrvGqQ7hKbc_abtJAqu-2J6rmUuRKLy0y1FAbkl0xX7EU3AhApV1kF2ImcDMg7kHZDpUA=",
+        "title": "intragoals.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHq42nfKmLF29MpfuA1TJ3hi7tMkBXCJmLq4qO8j6x9jNRLgSPFXWO8TSdgN-L6PX-01mLzqkoe9bGbJi2tWEL-XCzPIiqXESfVMb1_bKo6IPwSYKD92f9jytXJpLzEw6K_N7_A1louzF-e4ZUgrFCy4spvjA_CAEViN0N8aUaPn-5fUBBvX7LnmNwr",
+        "title": "mlq.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE1m8LVoRpNFBPXSqiYn8FCO_5Duuk_v871wI8___Ou0YA5Yq31QIc9EEVmallC9ywjuy3M1SVpGkxcqMB9_H2sDRETf6a8_mZSTjUXCAEo2yaGDfiMjwPb3HArs8PM6Xva7jRht6-0X6rhgVOw4BhcQO_EpQHAKSjQlMRKTjZtT2v5Y3dhoO994tSes2EEJtH2GG8WfW-7nNckCQ61AsE=",
+        "title": "reddit.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHWhIZDXmHrpla1-3BKNl0ej_hB6unTF7tmiYeQUR_tFk38BNTIkzNh64BeziDOAp_cq03Uqc9Eb1IHtM85irh0QyCZz0PJ9WtyqgcxaQk_dzKQ9t4SB9pnTPjNpJX4wrRsg5xvli5p3IngmtClguL3XoH7Ulr-b22GT8imMT66xt6P9LgSyarweY-eaQ==",
+        "title": "aiweekly.co"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGungNbXtXOxQzwkeSLl7yAejHPXMKHaHtgM6uJC1YDBD0VAF3mHJG9J83J4NR1efZj7o-wS81aJIOL71nouN2ZTeBVs4UjYREID5HM5u8AZqtisB9rgMuVDfcMEuQUPKz9rEP7KiD45dNAsN_2vq9WBx8GFMEm57efVXThwPsy7dPVPmLrmjoq2dz8XM3INJNGG68X4ZvqEh6S1OaZJzHxtcZJT3BgN59TqUiMyQ==",
+        "title": "superpowerdaily.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFktRd-xko_bIPZ3JDUVtkkIpx34CESSvjYg8MINKfX9bJg7Q-kc7Ipd5Vh3Ky4oCwmn9SO8DchCRSAiATGjYAZkiRa-Emzy1A0c-ov1Hhzgbwdyari",
+        "title": "techmeme.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFQDVzNbf_THQ-qvG7HFlHUILEDthY-b4y3nxLx0ZGMCbLdAZGrFaRQOSTMEulH23-m1-psmvbYJyruGUsxvMNdygoeMvjaz1SXtnixHyvlLYwvj28LtOY52g==",
+        "title": "techmeme.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGm7_ea6iJwPUllxf84shds6-eUdZ6NJCTZd5mGEDiflHy9tiDdaPW7K8nKL11otQ5zHrwvnyeBA_mwGgZk9950sR0lO7KViGeHZdetssUFPvm-RgXjutVOaNsqpNKcx7Bt5hhfXaBsiGsHrqU4mmgHWmz6XpwDnLLDeUV1mVGKxRH-OC4D4XeNEByaRHsGx3bwnJg7gW6Dyl5wV9gDATxLbl8egycJyDF7lw==",
+        "title": "scmp.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFDjmaxO9XLRDY0HA3CkXXlkJLg5W6yK-3eXviIYRJ_7IFPPOMh7pOMMMLP-hFx7dLSNvWSy-WXUFitLeVJPrdKcolWoWEGIc-kSQq3Kt3Y0t6RolPkvA5emQ37llM89jw=",
+        "title": "scmp.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFbYnzHTlaMTV-Nv1QRx1ButNqNxe76Yw2QGOF0mpxsngCBqMXwkFQdYdhtNmVUMZsBoQMDtVInHA0xyyBvzM6mJs3nUhFNWP4UZTmF4q0bRweGErEXIo5atteW_5LY",
+        "title": "scmp.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHs5sqDeblF4kcSQdxum1v5P8UMQd7kdXdzrpw_9mgoJ7PJIkvm-TcUbKpwqQQWnoNje1h37eH9Fi7QLJZVSqenDaDH2KhjxlhghUj3OsfqtNwpulM74ziso7ByyOoAIGpqPDzZ9tEsCV8PB8NE7zQoXw8GNlozUBq25GSHxJ221WGI0fHHzYFDig==",
+        "title": "aiweekly.co"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFYhrdyaXbySb2qzWYH0F5EuLoee7vWNGexNFgEdQg5YHjmLcgN2EGbpcATzzArxvRTPtTl3fOX6Ygt4piQQ5xpKfFRspMq9xkGd6BqHeeegtwBAK5H-uwmhf8UOuO7OKAvkck=",
+        "title": "ycombinator.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEJ79nc8iXY2WEHXdH2NXPpzHrfAmRIk-mhhXBFEKJgtLHertlg0W1tHJZsjFUquphqcD8UAcuonINFmJm0WCRTMp7696fDjzlXqabl3UiFmFvgLdcskN90D5tk8Mpo",
+        "title": "getbytecraft.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFKmyANAnCy2XT1CjzGRjvcxcXbKcPRZqPiR71lIVUNAwA2kOeWVw0f8SwEVcvznFFY-Otl16qWDM5A2sMerQiDQrRss03B0hYYjS-SODOeNsSHAJ11_Eq0ICic-n8bEgg=",
+        "title": "juejin.cn"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFHnPfa_O0LFn8Le98JK0sxm8bxhsLbVlA19e_8C9D3FP8eFG9lcK-sNjkKEAYaviAxcPWkvHxnmGbI7jV-rJ-Owcf5OmSR9CYDpB6PTxUw7CmPbouKrA_hy0B0tBc983bgvFMNeICQ4-bfq69ntNuMXcqtYWhwZl8e_b8pzm8k7_u7ZzY=",
+        "title": "ft.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHqjwCETA0QR-YL0lWxcAHHEtzvlOgs-TQfErkzXJhOI2a-byLZXQW2zNYrZMDneXDhA98MbyOt29qV8lKx8twfrrBzXprrlkhSVYnRjBxRqP3sFB5x0esX",
+        "title": "techmeme.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFaMRwlnDZ4HnkeWEVqAsCCxISIu5A-MEFjDQGY57Sd2dgsNkQWGfBpWCzODAx3QGlApWkcsUm1LSX1f3Mf4DSSgQCcyUQafrQjlBwvXX957B4rTpCMEu_h4ak=",
+        "title": "toolify.ai"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGS3cX0JvwJFJz9FvaA5TMhryHAjf__uxphuzBPrPpH2DJ8suGM4_IKLFoqgYj9TtqF6TJ2I8iqZtaQQB6nwtAUy_DnoZOQC3xGEHwmf7gZuOtTBlmQgjp-FjukmT9TdDRtZ3437kEdPpFEV0qPIEOzQyJPitL_KvOWIViFCm8-Pe_4WYRZBJCfjJZErPm6p9PnVoyIOHVlP4IqWF3h1sUqPXrFTOkwmPv6MhVMiAh8L8X5EQ0-CDmvh_2T4s-NxMz4UQqfn1aLo6l47UMQSR-Obg05ksLRu1vaht0SgbK03ToIWKg=",
+        "title": "livemint.com"
+      }
+    },
+    {
+      "web": {
+        "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGS3cX0JvwJFJz9FvaA5TMhryHAjf__uxphuzBPrPpH2DJ8suGM4_IKLFoqgYj9TtqF6TJ2I8iqZtaQQB6nwtAUy_DnoZOQC3xGEHwmf7gZuOtTBlmQgjp-FjukmT9TdDRtZ3437kEdPpFEV0qPIEOzQyJPitL_KvOWIViFCm8-Pe_4WYRZBJCfjJZErPm6p9PnVoyIOHVlP4IqWF3h1sUqPXrFTOkwmPv6MhVMiAh8L8X5EQ0-CDmvh_2T4s-NxMz4UQqfn1aLo6l47UMQSR-Obg05ksLRu1vaht0SgbK03ToIWKg=",
+        "title": "livemint.com"
+      }
+    }
+  ],
+  "groundingSupports": [
+    {
+      "segment": {
+        "startIndex": 128,
+        "endIndex": 193,
+        "text": "**Publisher / Source:** *The New York Times* (Robert D. McFadden)"
+      },
+      "groundingChunkIndices": [
+        0,
+        1
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 196,
+        "endIndex": 339,
+        "text": "**Editorial Scope:** **IN SCOPE** (Tech pioneer, early personal computing & internet advocate, founder of *The WELL* and *Whole Earth Catalog*)"
+      },
+      "groundingChunkIndices": [
+        0,
+        2
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 342,
+        "endIndex": 450,
+        "text": "**What is confirmed:** Stewart Brand died on January 1, 2027, at his home in Petaluma, California, at age 88"
+      },
+      "groundingChunkIndices": [
+        0
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 452,
+        "endIndex": 549,
+        "text": "His wife, Ryan Phelan, confirmed his death and stated the cause was idiopathic pulmonary fibrosis"
+      },
+      "groundingChunkIndices": [
+        0,
+        3
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 551,
+        "endIndex": 719,
+        "text": "Brand was a major bridge between 1960s counterculture and the tech industry, coining the term \"personal computer\" and co-founding *The WELL* and the Long Now Foundation"
+      },
+      "groundingChunkIndices": [
+        0,
+        2,
+        4
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 921,
+        "endIndex": 973,
+        "text": "**Publisher / Source:** *TechCrunch* (Jagmeet Singh)"
+      },
+      "groundingChunkIndices": [
+        5,
+        6
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1065,
+        "endIndex": 1247,
+        "text": "**What is confirmed:** TechCrunch published a year-end audit showing 183 US venture-backed startups attained unicorn status ($1B+ valuation) in 2026, heavily driven by AI investments"
+      },
+      "groundingChunkIndices": [
+        7,
+        5
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1249,
+        "endIndex": 1424,
+        "text": "Highlighted companies include former Google Chief Scientist Jeff Dean’s startup Discovery Loop, which reached a ~$10B valuation following a $1.2B seed round in December 2026"
+      },
+      "groundingChunkIndices": [
+        7,
+        5,
+        8
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1428,
+        "endIndex": 1600,
+        "text": "**Important caveats:** Private market valuations rely on reported investment round terms and data from Crunchbase/PitchBook rather than audited public financial disclosures"
+      },
+      "groundingChunkIndices": [
+        7,
+        9
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1720,
+        "endIndex": 1800,
+        "text": "**Publisher / Source:** *Microsoft Research / GitHub / arXiv* (arXiv:2612.49085)"
+      },
+      "groundingChunkIndices": [
+        10,
+        11
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 1887,
+        "endIndex": 2006,
+        "text": "**What is confirmed:** Microsoft Research (alongside collaborators at Tsinghua University and USTC) published TRELLIS.3"
+      },
+      "groundingChunkIndices": [
+        12,
+        13
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2008,
+        "endIndex": 2140,
+        "text": "It is a 3.88-billion parameter VAE-free 3D Diffusion Transformer that performs flow matching directly on surface-displacement fields"
+      },
+      "groundingChunkIndices": [
+        10,
+        14
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2142,
+        "endIndex": 2342,
+        "text": "Designed for multi-turn AI agent workflows, it enables localized geometry generation, detail refinement, region-level editing, and part decomposition without modifying untouched surrounding structures"
+      },
+      "groundingChunkIndices": [
+        15,
+        11,
+        13
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2344,
+        "endIndex": 2389,
+        "text": "Inference code is hosted under an MIT license"
+      },
+      "groundingChunkIndices": [
+        10,
+        14
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2393,
+        "endIndex": 2562,
+        "text": "**Important caveats:** Pretrained model weights are gated and pending internal release approval, preventing independent local execution by external developers at present"
+      },
+      "groundingChunkIndices": [
+        10,
+        15,
+        16
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2564,
+        "endIndex": 2603,
+        "text": "Performance metrics are author-reported"
+      },
+      "groundingChunkIndices": [
+        10,
+        17
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2720,
+        "endIndex": 2779,
+        "text": "**Publisher / Source:** *Financial Times* (Joshua Franklin)"
+      },
+      "groundingChunkIndices": [
+        18,
+        19
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 2887,
+        "endIndex": 3084,
+        "text": "**What is confirmed:** Pay for top Chief Information Security Officers (CISOs) has surged up to 50% over the last three years, with top executive compensation extending into the millions of dollars"
+      },
+      "groundingChunkIndices": [
+        18,
+        19
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3086,
+        "endIndex": 3216,
+        "text": "Industry recruiters and executive surveys attribute this growth to corporate urgency in defending against AI-enabled cyber threats"
+      },
+      "groundingChunkIndices": [
+        18
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3539,
+        "endIndex": 3621,
+        "text": "**Publisher / Source:** *South China Morning Post* (Vincent Chow & Chong Ming Lee)"
+      },
+      "groundingChunkIndices": [
+        20,
+        21,
+        22
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3721,
+        "endIndex": 3869,
+        "text": "**What is confirmed:** Shanghai-based lifestyle app RedNote (Xiaohongshu) has quietly built up an in-house AI infrastructure unit called Dots Studio"
+      },
+      "groundingChunkIndices": [
+        20,
+        23
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 3871,
+        "endIndex": 4019,
+        "text": "Its open-weight model releases (such as dots3-note Preview, a 280B-parameter MoE model) have accumulated nearly 11 million downloads on Hugging Face"
+      },
+      "groundingChunkIndices": [
+        20,
+        23
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4021,
+        "endIndex": 4134,
+        "text": "The company recently released evaluation benchmarks tailored to human preference matching in design and animation"
+      },
+      "groundingChunkIndices": [
+        20,
+        23
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4138,
+        "endIndex": 4362,
+        "text": "**Important caveats:** RedNote positions its models primarily for practical, everyday productivity, optical character recognition (OCR), and platform features rather than competing directly as a frontier foundation model lab"
+      },
+      "groundingChunkIndices": [
+        20,
+        23
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4488,
+        "endIndex": 4550,
+        "text": "**Publisher / Source:** *Developer Notification / Hacker News*"
+      },
+      "groundingChunkIndices": [
+        24,
+        25
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4630,
+        "endIndex": 4792,
+        "text": "**What is confirmed:** Travis CI has issued email notifications to account holders stating that its online CI/CD platform will be discontinued after June 30, 2027"
+      },
+      "groundingChunkIndices": [
+        24,
+        25
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4794,
+        "endIndex": 4857,
+        "text": "Existing builds and services continue as normal until that date"
+      },
+      "groundingChunkIndices": [
+        24,
+        25
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4861,
+        "endIndex": 4967,
+        "text": "**Important caveats:** The announcement relies on verified customer email notices forwarded to tech forums"
+      },
+      "groundingChunkIndices": [
+        25,
+        26
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 4861,
+        "endIndex": 5083,
+        "text": "**Important caveats:** The announcement relies on verified customer email notices forwarded to tech forums; as of early January 2, 2027, Travis CI has not yet published a public blog post or press statement on its homepage"
+      },
+      "groundingChunkIndices": [
+        25,
+        26
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5270,
+        "endIndex": 5327,
+        "text": "**Publisher / Source:** *Financial Times* (Barbara Moens)"
+      },
+      "groundingChunkIndices": [
+        27,
+        28
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 5413,
+        "endIndex": 5688,
+        "text": "**What is confirmed:** European Commission officials are planning a review of the EU's copyright framework aimed at bolstering the bargaining power of media publishers, musicians, and creators when negotiating licensing compensation with AI model developers for training data"
+      },
+      "groundingChunkIndices": [
+        27,
+        29
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6013,
+        "endIndex": 6067,
+        "text": "**Publisher / Source:** *Livemint* (Pragya Singha Roy)"
+      },
+      "groundingChunkIndices": [
+        30,
+        31
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6158,
+        "endIndex": 6430,
+        "text": "**What is confirmed:** India’s Department of Telecommunications (DoT) granted satellite communication licenses (Unified Licences with Global Mobile Personal Communication by Satellite authorization) to SpaceX's Starlink, Reliance Jio (Jio Satellite), and Eutelsat OneWeb"
+      },
+      "groundingChunkIndices": [
+        30,
+        31
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6434,
+        "endIndex": 6513,
+        "text": "**Important caveats:** Commercial broadband operations cannot begin immediately"
+      },
+      "groundingChunkIndices": [
+        30,
+        31
+      ]
+    },
+    {
+      "segment": {
+        "startIndex": 6515,
+        "endIndex": 6677,
+        "text": "All three providers remain subject to technical security compliance checks and are awaiting administrative spectrum allocation before offering commercial services"
+      },
+      "groundingChunkIndices": [
+        30,
+        31
+      ]
+    }
+  ],
+  "webSearchQueries": [
+    "\"Discovery Loop\" \"Jeff Dean\" 2026 OR 2027",
+    "\"Pragya Singha Roy\" Livemint Starlink Jio OneWeb",
+    "\"TRELLIS.3\" Microsoft github",
+    "\"Stewart Brand\" obituary New York Times",
+    "\"Travis CI online platform will no longer be available\"",
+    "\"RedNote\" \"dots3-note\" OR \"SCMP\" AI",
+    "\"Travis CI\" shutting down \"2027\" OR \"June 30\"",
+    "\"Livemint\" \"Starlink\" \"Jio\" \"OneWeb\" satellite spectrum",
+    "\"nearly 190 new unicorns were minted in 2026\" OR \"183 US startups\" TechCrunch",
+    "\"Stewart Brand\" died OR dead 2027 OR 2026 NYT",
+    "\"EU officials say they are seeking ways to adapt copyright laws\" FT",
+    "\"Barbara Moens\" \"Financial Times\" EU copyright AI labs",
+    "\"Pay for top CISOs\" \"Financial Times\" OR \"Joshua Franklin\"",
+    "\"China's lifestyle app RedNote quietly makes AI push\" SCMP",
+    "\"TRELLIS.3\" 3D study Microsoft"
+  ]
+}

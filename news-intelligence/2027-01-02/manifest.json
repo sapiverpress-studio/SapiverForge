@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "type": "sapiver_forge_news_intelligence",
+  "date": "2027-01-02",
+  "generated_at": "2027-01-02T13:31:56.531Z",
+  "source_set": [
+    "Techmeme",
+    "Reuters",
+    "Hacker News",
+    "Hugging Face",
+    "Sifted"
+  ],
+  "source_status": [
+    {
+      "name": "Techmeme",
+      "ok": true,
+      "item_count": 12,
+      "elapsed_ms": 601,
+      "collection_mode": "rss",
+      "original_link_count": 12
+    },
+    {
+      "name": "Reuters",
+      "ok": false,
+      "item_count": 0,
+      "elapsed_ms": 291,
+      "error": "401 HTTP Forbidden"
+    },
+    {
+      "name": "Hacker News",
+      "ok": true,
+      "item_count": 10,
+      "elapsed_ms": 302,
+      "collection_mode": "api",
+      "original_link_count": 8
+    },
+    {
+      "name": "Hugging Face",
+      "ok": true,
+      "item_count": 12,
+      "elapsed_ms": 221,
+      "collection_mode": "api",
+      "original_link_count": 12
+    },
+    {
+      "name": "Sifted",
+      "ok": false,
+      "item_count": 0,
+      "elapsed_ms": 1510,
+      "error": "Sifted returned no usable articles: 404 Not Found"
+    }
+  ],
+  "healthy_source_count": 3,
+  "human_approval_required": true,
+  "approved_for_automatic_distribution": false,
+  "newsletter_ready_for_human_approval": true,
+  "quality_status": "ready_with_warnings",
+  "quality_warnings": [
+    "Reuters, Sifted unavailable during discovery; edition proceeded with 3/5 source families.",
+    "1 selected story uses a discovery fallback link because no direct publisher URL was resolved."
+  ],
+  "release_blockers": [],
+  "newsletter_subject": "Sapiver Forge Daily Brief — 2027-01-02",
+  "overall_confidence": 0.92,
+  "stories": [
+    {
+      "category": "lead",
+      "headline": "Stewart Brand, 1938–2027",
+      "confirmed_fact": "Stewart Brand, the visionary behind the Whole Earth Catalog and co-founder of The WELL, died on January 1, 2027, at age 88. His wife, Ryan Phelan, confirmed the cause was idiopathic pulmonary fibrosis.",
+      "why_it_matters": "Brand was a foundational figure in bridging 1960s counterculture with the birth of personal computing and the internet, shaping the ethos of the digital age.",
+      "interpretation": "His work helped define the 'hacker' spirit that still underpins much of today's tech industry, moving technology from institutional mainframes to individual empowerment.",
+      "confidence": 1,
+      "source": "Robert D. McFadden/New York Times",
+      "discovered_via": "Techmeme",
+      "source_title": "Stewart Brand, creator of the Whole Earth Catalog, co-founder of the online community the WELL, and an early champion of PCs and the internet, died at age 88 (Robert D. McFadden/New York Times)",
+      "url": "https://www.nytimes.com/2027/01/01/us/stewart-brand-dead.html?unlocked_article_code=1.clE.4t1h._p5kO8VjAkkF&smid=url-share",
+      "discovery_url": "https://www.techmeme.com/270101/p18",
+      "link_quality": "original",
+      "published_at": "2027-01-02T04:16:00.000Z",
+      "discovery_score": 7.314
+    },
+    {
+      "category": "business",
+      "headline": "CISO Pay Surges Amid AI Threat Anxiety",
+      "confirmed_fact": "Compensation for top Chief Information Security Officers has risen by up to 50% over the last three years, with executive pay packages now reaching into the millions.",
+      "why_it_matters": "Companies are aggressively bidding for security leadership to defend against the rising complexity of AI-enabled cyber threats.",
+      "interpretation": "This reflects a shift where cybersecurity is no longer just an IT cost centre but a critical board-level risk management priority.",
+      "confidence": 0.95,
+      "source": "Joshua Franklin/Financial Times",
+      "discovered_via": "Techmeme",
+      "source_title": "Surveys, recruiters, and security execs say pay for top CISOs has risen up to 50% over the past three years as firms seek help fighting AI-related cyber threats (Joshua Franklin/Financial Times)",
+      "url": "https://www.ft.com/content/ce45d2a7-d097-4354-b521-0bc5d2c99e72",
+      "discovery_url": "https://www.techmeme.com/270102/p4",
+      "link_quality": "original",
+      "published_at": "2027-01-02T07:31:09.000Z",
+      "discovery_score": 7.77
+    },
+    {
+      "category": "research",
+      "headline": "Microsoft Research Releases TRELLIS.3",
+      "confirmed_fact": "Microsoft Research has published TRELLIS.3, a 3.88-billion parameter 3D Diffusion Transformer designed for multi-turn AI agent workflows and localized geometry editing.",
+      "why_it_matters": "The model allows for region-level 3D editing without disturbing surrounding structures, a useful capability for complex AI-driven design tasks.",
+      "interpretation": "While the technical approach is promising, the current gating of model weights means external developers cannot yet verify these performance claims or integrate the model into local workflows.",
+      "confidence": 0.9,
+      "source": "microsoft.github.io",
+      "discovered_via": "Hacker News",
+      "source_title": "TRELLIS.3",
+      "url": "https://microsoft.github.io/TRELLIS.3/",
+      "discovery_url": "https://news.ycombinator.com/item?id=51148915",
+      "link_quality": "original",
+      "published_at": "2027-01-01T17:06:58.000Z",
+      "discovery_score": 7.92
+    },
+    {
+      "category": "technology",
+      "headline": "India Clears Satellite Broadband Licenses",
+      "confirmed_fact": "India’s Department of Telecommunications has granted satellite communication licenses to Starlink, Reliance Jio, and Eutelsat OneWeb.",
+      "why_it_matters": "This is a significant regulatory step for satellite internet in India, though commercial operations remain on hold pending security checks and spectrum allocation.",
+      "interpretation": "The move signals a major opening in the Indian broadband market, though the timeline for actual service delivery remains subject to further administrative hurdles.",
+      "confidence": 0.9,
+      "source": "Pragya Singha Roy/Livemint",
+      "discovered_via": "Techmeme",
+      "source_title": "The Indian government grants satellite communication licenses to SpaceX Starlink, Reliance Jio, and Eutelsat OneWeb, which are now awaiting spectrum allocation (Pragya Singha Roy/Livemint)",
+      "url": "https://www.livemint.com/technology/tech-news/india-clears-starlink-jio-and-oneweb-for-satellite-internet-services-but-spectrum-approval-is-still-pending-11798621232895.html",
+      "discovery_url": "https://www.techmeme.com/270102/p1",
+      "link_quality": "original",
+      "published_at": "2027-01-02T05:46:01.000Z",
+      "discovery_score": 7.457
+    },
+    {
+      "category": "developer",
+      "headline": "Travis CI to Discontinue Online Platform",
+      "confirmed_fact": "Travis CI has notified customers that its online CI/CD platform will be discontinued after June 30, 2027.",
+      "why_it_matters": "Teams relying on Travis CI for automated build and deployment pipelines will need to migrate their infrastructure before the mid-year deadline.",
+      "interpretation": "The decision highlights the intense competition in the developer tools space, where even established platforms face pressure to adapt or exit.",
+      "confidence": 0.85,
+      "source": "news.ycombinator.com",
+      "discovered_via": "Hacker News",
+      "source_title": "Tell HN: Travis CI shutting down by July 2027",
+      "url": "https://news.ycombinator.com/item?id=51150413",
+      "discovery_url": "https://news.ycombinator.com/item?id=51150413",
+      "link_quality": "discussion_fallback",
+      "published_at": "2027-01-01T18:48:35.000Z",
+      "discovery_score": 7.61
+    }
+  ],
+  "practical_takeaway": "If your team relies on Travis CI, start planning your migration strategy now to avoid disruption before the June 30 deadline. For those in security, expect continued upward pressure on talent costs as the market prioritises AI-resilient leadership.",
+  "watch_next": "Keep an eye on the EU's upcoming copyright framework reviews, which may fundamentally change how AI labs negotiate for training data, and monitor whether Microsoft releases TRELLIS.3 weights to the broader developer community.",
+  "daily_email_extras": {
+    "learn": {
+      "label": "Sapiver Learn · Day 034",
+      "title": "Fallbacks and Graceful Degradation",
+      "summary": "Learn how to design AI fallbacks and graceful degradation so workflows remain useful and safe when models, tools, data or external services fail.",
+      "url": "https://suite.sapiverpress.co.uk/learn/lessons/day-034/"
+    },
+    "parents": {
+      "label": "AI Inquisitive Parents · Day 114",
+      "title": "Dinner in Sync",
+      "summary": "Work backwards from a serving time to schedule family dishes with active and resting times on a visual timeline.",
+      "url": "https://suite.sapiverpress.co.uk/parents/projects/day-114/",
+      "image": "https://suite.sapiverpress.co.uk/parents/projects/day-114/poster.png"
+    }
+  },
+  "social": {
+    "date": "2027-01-02",
+    "lead_headline": "Stewart Brand, 1938–2027",
+    "facebook_post": "Stewart Brand, 1938–2027\n\nBrand was a foundational figure in bridging 1960s counterculture with the birth of personal computing and the internet, shaping the ethos of the digital age.\n\nToday's Sapiver Forge Daily Brief covers 5 developments across AI, technology and business.\n\nhttps://suite.sapiverpress.co.uk/daily-brief/",
+    "pinterest_title": "Stewart Brand, 1938–2027",
+    "pinterest_description": "Brand was a foundational figure in bridging 1960s counterculture with the birth of personal computing and the internet, shaping the ethos of the digital age.\n\nRead today's Sapiver Forge Daily Brief: https://suite.sapiverpress.co.uk/daily-brief/",
+    "tiktok_caption": "Stewart Brand, 1938–2027. Today's Sapiver Forge Daily Brief separates what is confirmed from what it might mean. #SapiverForge #AI #Technology #Business",
+    "spoken_script": "Stewart Brand, 1938–2027. Stewart Brand, the visionary behind the Whole Earth Catalog and co-founder of The WELL, died on January 1, 2027, at age 88. Read the Sapiver Forge Daily Brief."
+  },
+  "candidate_id": "97693f1d6fc4b2362ac5e37c5dc612bab74b2d47c8e3f75208796d440567c47b"
+}
